@@ -42,7 +42,7 @@ Split the layers into contiguous **stages**, one per GPU or group of GPUs, and p
 
 ### Expert parallelism (EP)
 
-In a [mixture-of-experts](../04-architectures/moe.md) model, place different experts on different GPUs. After the router picks experts for each token, an **all-to-all** sends each token to the GPUs that hold its experts and brings the results back. Attention can be replicated or tensor-parallel. EP spreads the huge expert weights and lets many tokens share each expert, which raises **throughput** (the book's framing). Its costs are the all-to-all traffic and load imbalance when popular experts get more tokens than others.
+In a mixture-of-experts (see [04 · Architectures](../04-architectures/architectures.md)) model, place different experts on different GPUs. After the router picks experts for each token, an **all-to-all** sends each token to the GPUs that hold its experts and brings the results back. Attention can be replicated or tensor-parallel. EP spreads the huge expert weights and lets many tokens share each expert, which raises **throughput** (the book's framing). Its costs are the all-to-all traffic and load imbalance when popular experts get more tokens than others.
 
 ### Combining them
 
