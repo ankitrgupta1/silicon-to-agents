@@ -11,7 +11,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 | Quantization | GPTQ, AWQ, FP8/FP4, GGUF | planned |
 | Speculative decoding | Draft models, Medusa, EAGLE, multi-token prediction heads | planned |
 | Serving engines | vLLM, SGLang, TensorRT-LLM, llama.cpp/Ollama, MLX | planned |
-| Disaggregated serving | Splitting prefill and decode; KV-aware routing | planned |
+| [Disaggregated serving](disaggregation.md) | Splitting prefill and decode, KV transfer, conditional disaggregation, xPyD, chunked prefill | **draft** |
 | Inference cost | Tokens per dollar, latency targets | planned |
 
 ## Try it
