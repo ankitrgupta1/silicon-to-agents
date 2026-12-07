@@ -42,7 +42,11 @@ Split the layers into contiguous **stages**, one per GPU or group of GPUs, and p
 
 ### Expert parallelism (EP)
 
-In a mixture-of-experts (see [04 · Architectures](../04-architectures/architectures.md)) model, place different experts on different GPUs. After the router picks experts for each token, an **all-to-all** sends each token to the GPUs that hold its experts and brings the results back. Attention can be replicated or tensor-parallel. EP spreads the huge expert weights and lets many tokens share each expert, which raises **throughput** (the book's framing). Its costs are the all-to-all traffic and load imbalance when popular experts get more tokens than others.
+In a mixture-of-experts (see [04 · Architectures](../04-architectures/architectures.md)) model, place different experts on different GPUs. After the router picks experts for each token, an **all-to-all** sends each token to the GPUs that hold its experts and brings the results back. Attention can be replicated or tensor-parallel. With 256 experts on 8 GPUs, each GPU holds 32 *whole* experts (not slices), plus its KV cache and a copy or shard of the shared attention. There are two all-to-alls per MoE layer: one to send tokens out to their experts, one to bring the results back.
+
+**Why EP is for throughput and TP for latency.** TP splits the *work* on each token, so each token finishes sooner. EP splits the *storage*: each GPU holds only its share of the experts, leaving lots of memory for KV cache and therefore very large batches. It doesn't make a single token faster, since each expert still runs whole on one GPU and tokens have to travel between GPUs.
+
+**Hot experts.** If the router keeps choosing experts that happen to sit on one GPU, that GPU becomes the bottleneck and every other GPU waits for it before the layer can finish. Besides training-time load balancing (see the MoE topic in [04 · Architectures](../04-architectures/architectures.md)), serving systems replicate the busiest experts onto other GPUs. DeepSeek's open-source [Expert Parallelism Load Balancer (EPLB)](https://github.com/deepseek-ai/eplb) duplicates heavily loaded experts and packs the copies across GPUs, and tries to keep experts of the same group on the same node to cut inter-node traffic.
 
 ### Combining them
 
@@ -50,7 +54,11 @@ A common layout is **TP inside each server and PP (or EP) across servers**. With
 
 ### Multi-node inference
 
-When even one 8-GPU server can't hold the model, it spans several nodes, and the slower inter-node network (InfiniBand or Ethernet) becomes the constraint. That is why the chattiest form of parallelism (TP) stays on NVLink and the less chatty ones (PP, EP's all-to-all) cross nodes. Rack-scale systems with NVLink across many GPUs blur this line.
+A **node** is one server, typically 8 GPUs joined by NVLink. Eight 80 GB H100s give about 640 GB, not enough for the largest models plus their KV caches, so the model spans several nodes. The link between nodes is the constraint: on HGX H100/H200 boards NVLink gives each GPU 900 GB/s, while each GPU's network card is typically 400 Gb/s (about 50 GB/s) InfiniBand or Ethernet ([NVIDIA multi-node NVLink guide](https://docs.nvidia.com/multi-node-nvlink-systems/multi-node-tuning-guide/overview.html)). So the chattiest form of parallelism (TP) stays inside a node, and the less chatty ones (PP, and EP's all-to-all) cross nodes.
+
+**Multi-node versus pipeline parallelism.** Pipeline parallelism is a *technique* (split by layers). Multi-node inference is a *situation* (one model on several servers), handled by combining techniques: usually TP inside each node and PP or EP between nodes. PP is one of the tools for multi-node, and it can also be used inside a single server.
+
+**Rack-scale NVLink.** NVIDIA's GB200 NVL72 joins 72 Blackwell GPUs in a single NVLink domain at 1.8 TB/s per GPU ([NVIDIA](https://docs.nvidia.com/multi-node-nvlink-systems/multi-node-tuning-guide/overview.html)), so to software it behaves much like one giant server. That lets large MoE models run their all-to-all at NVLink speed instead of over the network, with 72 GPUs' memory for experts and KV cache.
 
 > **Gap in the book.** *Inference Engineering* (Kiely, 2026) covers tensor and expert parallelism and multi-node inference but says little about pipeline parallelism, which is standard for spanning servers.
 
@@ -86,6 +94,7 @@ Lab notebook: planned.
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with pipeline parallelism added.
+- 2026-12: Added why EP suits throughput, hot experts and EPLB replication, interconnect numbers for multi-node, and NVL72.
 
 ## Open questions
 
@@ -98,6 +107,8 @@ Lab notebook: planned.
 - Huang et al., [*GPipe*](https://arxiv.org/abs/1811.06965) (2018) (P)
 - Lepikhin et al., [*GShard*](https://arxiv.org/abs/2006.16668) (2020; expert parallelism) (P)
 - Hugging Face, [*The Ultra-Scale Playbook*](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (P)
+- DeepSeek-AI, [*EPLB: Expert Parallelism Load Balancer*](https://github.com/deepseek-ai/eplb) (P)
+- NVIDIA, [*Multi-Node NVLink Tuning Guide: overview*](https://docs.nvidia.com/multi-node-nvlink-systems/multi-node-tuning-guide/overview.html) (GB200 NVL72) (P)
 - Philip Kiely, *Inference Engineering* (Baseten Books, 2026), section 5.4 (B, P)
 
 ## Check yourself
@@ -128,5 +139,14 @@ TP combines partial results twice per layer for every token, so with 80 layers t
 <summary>Answer</summary>
 
 Tensor parallelism inside each server over NVLink, and pipeline parallelism across servers: five pipeline stages, each a four-way TP group. Keep many requests in flight so the pipeline bubble stays small. For an MoE model, expert parallelism across servers is another option.
+
+</details>
+
+**4. With expert parallelism, why can one popular expert slow down every request?**
+
+<details>
+<summary>Answer</summary>
+
+The layer can't finish until every GPU has processed its share of tokens, so all GPUs wait for the most loaded one. If the router sends many tokens to experts on one GPU, that GPU becomes the bottleneck for everyone. Fixes: load balancing during training, and replicating hot experts onto other GPUs at serving time (as DeepSeek's EPLB does).
 
 </details>
