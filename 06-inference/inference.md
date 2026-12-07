@@ -9,7 +9,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 | Inference fundamentals | Prefill vs decode, batching, TTFT and throughput, sampling, structured output | planned |
 | [KV cache](kv-cache.md) | Sizing math, PagedAttention, prefix caching, KV quantization and offload | **draft** |
 | Quantization | GPTQ, AWQ, FP8/FP4, GGUF | planned |
-| Speculative decoding | Draft models, Medusa, EAGLE, multi-token prediction heads | planned |
+| [Speculative decoding](speculative-decoding.md) | Draft models, Medusa, EAGLE, multi-token prediction heads, n-gram lookup | **draft** |
 | Serving engines | vLLM, SGLang, TensorRT-LLM, llama.cpp/Ollama, MLX | planned |
 | Disaggregated serving | Splitting prefill and decode; KV-aware routing | planned |
 | Inference cost | Tokens per dollar, latency targets | planned |

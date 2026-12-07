@@ -40,6 +40,7 @@ project:
         - file: 06-inference/inference.md
           children:
             - file: 06-inference/kv-cache.md
+            - file: 06-inference/speculative-decoding.md
         - file: 07-applications/applications.md
           children:
             - file: 07-applications/prompting.md
