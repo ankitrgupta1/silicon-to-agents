@@ -33,5 +33,6 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Changed
 
+- [KV cache](06-inference/kv-cache.md): new section on prefix caching in practice (exact matching, prompt layout, pricing, preemption, cache-aware routing, long contexts) and two more *Check yourself* questions.
 - Layer overview pages are named after their layer (e.g. `00-hardware/hardware.md`) so site URLs are readable, like `/hardware`.
 - GitHub Actions updated to their Node 24 versions.
