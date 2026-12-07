@@ -1,0 +1,140 @@
+---
+id: systems.kernels-and-compilers
+title: Kernels, Fusion and Compilers
+layer: 01-systems
+pathways: [builder, practitioner]
+level: intro
+prereqs: [inference.fundamentals]
+status: evolving
+last_reviewed: 2026-12-06
+review_every_days: 120
+---
+
+# Kernels, Fusion and Compilers
+
+## TL;DR
+
+A model runs on a GPU as a long chain of small programs called **kernels** (a matrix multiply, a normalization, attention). Most kernels are written once by experts in CUDA or Triton and reused through libraries. Because memory is the slow part, the big wins come from **fusing** kernels so data makes fewer trips to memory (FlashAttention is the famous case) and from cutting **launch overhead** with CUDA graphs. Frameworks (PyTorch) choose and run kernels; compilers (`torch.compile`, TensorRT, XLA) generate fused ones.
+
+## Intuition
+
+A kernel is one small job the GPU knows how to do, like "multiply these two grids of numbers" or "apply this function to every number". Processing a token is not one big program; it is a list of these jobs in order: multiply, add, normalise, attention, multiply again, through every layer.
+
+Each job fetches its inputs from the storeroom (GPU memory) and puts its results back. Two jobs in a row mean two round trips. Fusing them into one job means one round trip for the same answer.
+
+## How it works
+
+### CUDA and kernel languages
+
+**CUDA** is NVIDIA's platform for programming its GPUs, essentially C++ with GPU extensions. NVIDIA ships tuned kernels in libraries such as cuBLAS (matrix maths) and cuDNN. **[Triton](https://triton-lang.org/)**, originally from OpenAI, lets you write kernels in a Python-like language that compiles to GPU code; many new kernels are written in it. Most engineers never write kernels by hand: they use ones someone has already optimised.
+
+### Kernel fusion
+
+The book's example: multiply a vector by 2, then by 3.
+
+- **Two kernels:** read, multiply by 2, write; read again, multiply by 3, write. Four memory trips.
+- **One fused kernel:** read, multiply by 6, write. Two trips, same answer, half the traffic.
+
+For memory-bound work, time follows bytes moved, so fusing k elementwise kernels cuts traffic about k times. **[FlashAttention](https://arxiv.org/abs/2205.14135)** fuses all of attention into one kernel that works in tiles held in fast on-chip memory, so the huge N × N score matrix is never written to GPU memory at all.
+
+### Frameworks: PyTorch
+
+**PyTorch** is where the model is written. In normal ("eager") mode, each operation you write calls a matching, already-compiled kernel as it runs; PyTorch is the conductor choosing kernels, not translating your code into new ones. **[`torch.compile`](https://docs.pytorch.org/docs/stable/torch.compiler.html)** is the exception: it captures the whole model, fuses operations, and generates new kernels (usually in Triton), while still calling library kernels for big matrix multiplications ([PyTorch 2 paper](https://doi.org/10.1145/3620665.3640366)).
+
+Released models are usually shared as **safetensors** files on Hugging Face and loaded with the **Transformers** library, which is great for trying a model but too slow for serving many users. That gap is what [inference engines](../06-inference/inference.md) fill.
+
+### Ahead-of-time compilers: TensorRT and ONNX
+
+**[TensorRT](https://developer.nvidia.com/tensorrt)** is NVIDIA's compiler. It takes a finished model (often exported to the standard **ONNX** format first) and builds an engine optimised for one specific GPU and configuration, with fused kernels and the fastest settings. It is faster than plain PyTorch but more rigid: change the GPU or key settings and you rebuild. TensorRT-LLM builds on it for language models.
+
+### CUDA graphs
+
+Each kernel launch from the CPU costs a few microseconds. A decode step can launch thousands of tiny kernels, and since each runs very briefly, launch overhead can be a big share of the step. A **[CUDA graph](https://developer.nvidia.com/blog/cuda-graphs/)** records the whole sequence once and replays it with a single launch. Serving engines capture graphs for common batch sizes at startup; this is part of the warm-up you see when vLLM starts.
+
+### Beyond NVIDIA
+
+- **AMD** GPUs (Instinct MI300 series and later) are programmed through **ROCm**, AMD's counterpart to CUDA, with HIP as its CUDA-like language. vLLM and SGLang run on ROCm, and Triton kernels can target both vendors. The gap has been software maturity: fewer tuned kernels and later support for new models.
+- **Google TPUs** are AI-specific chips programmed through frameworks such as **JAX**, compiled by **XLA** rather than with hand-picked kernels. Google serves Gemini on them, and vLLM has a TPU backend.
+- **The lock-in:** a great deal of AI software assumes CUDA, which makes switching away from NVIDIA costly and is a big part of its lead.
+
+### Profiling
+
+To find out why something is slow, profilers such as NVIDIA Nsight Systems and Nsight Compute, or the PyTorch profiler, show which kernels take the time and whether they are compute- or memory-bound (compare against the [roofline](../06-inference/inference.md)).
+
+## Code
+
+[`s2a.fusion`](../src/s2a/fusion.py): runs a chain of operations unfused and fused and counts memory traffic (the ×2, ×3 example is a test), plus traffic and launch-overhead estimates with and without CUDA graphs.
+
+```python
+import numpy as np
+from s2a.fusion import run_unfused, run_fused, launch_overhead_seconds
+
+ops = [lambda v: v * 2, lambda v: v * 3]
+run_unfused(np.array([1.0, 2.0, 3.0]), ops)   # ([6, 12, 18], 12 values moved)
+run_fused(np.array([1.0, 2.0, 3.0]), ops)     # ([6, 12, 18], 6 values moved)
+launch_overhead_seconds(2000)                 # 0.01 s of launches per step
+launch_overhead_seconds(2000, graphs=True)    # one launch
+```
+
+Lab notebook: planned.
+
+## Numbers that matter
+
+| Quantity | Value |
+|---|---|
+| Traffic saved by fusing k elementwise kernels | about k× |
+| Launch overhead, 2,000 kernels at ~5 µs each | ~10 ms per step, comparable to a whole decode step |
+| With a CUDA graph | one launch |
+
+## Current consensus (as of 2026-12)
+
+- Serving stacks combine library kernels (cuBLAS, CUTLASS), hand-written attention and MoE kernels (FlashAttention, FlashInfer), compiler-generated fusions (`torch.compile`) and CUDA graphs.
+- Triton is the most common way new kernels are written outside NVIDIA, and it helps portability to AMD.
+- Hardware choice is increasingly about software support as much as raw specs.
+
+## What changed
+
+- 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), chapter 4, with CUDA graphs, ROCm and TPUs added.
+
+## Open questions
+
+- How far will AI-written kernels and newer DSLs reduce CUDA lock-in?
+
+## Resources
+
+- Philip Kiely, *Inference Engineering* (Baseten Books, 2026), sections 4.1–4.2 (B, P)
+- Dao et al., [*FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*](https://arxiv.org/abs/2205.14135) (2022) (P)
+- Tillet, Kung & Cox, [*Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations*](https://doi.org/10.1145/3315508.3329973) (2019) (P)
+- Ansel et al., [*PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation*](https://doi.org/10.1145/3620665.3640366) (2024) (P)
+- NVIDIA, [*Getting Started with CUDA Graphs*](https://developer.nvidia.com/blog/cuda-graphs/) (P)
+
+## Check yourself
+
+Try each one before opening the answer.
+
+**1. Why does fusing two elementwise kernels speed things up even though the math is the same?**
+
+<details>
+<summary>Answer</summary>
+
+Each kernel reads its input from GPU memory and writes its output back. Two kernels mean two round trips; one fused kernel keeps the intermediate result on chip and makes a single round trip. For memory-bound work, time follows bytes moved, so halving the traffic roughly halves the time.
+
+</details>
+
+**2. Does PyTorch turn your model code into new CUDA kernels?**
+
+<details>
+<summary>Answer</summary>
+
+Normally no: in eager mode each operation calls a ready-made, already-compiled kernel (for example from cuBLAS). With `torch.compile`, PyTorch captures the model, fuses operations and generates new kernels (usually Triton), while still using library kernels for large matrix multiplications.
+
+</details>
+
+**3. What problem do CUDA graphs solve, and why does it matter most in decode?**
+
+<details>
+<summary>Answer</summary>
+
+Every kernel launch costs a few microseconds of CPU time. Decode steps run thousands of very short kernels, so launches can take a large share of the step. A CUDA graph records the sequence once and replays it with one launch, removing most of that overhead.
+
+</details>

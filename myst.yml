@@ -24,6 +24,8 @@ project:
             - file: prereqs/pytorch.md
         - file: 00-hardware/hardware.md
         - file: 01-systems/systems.md
+          children:
+            - file: 01-systems/kernels-and-compilers.md
         - file: 02-distributed/distributed.md
         - file: 03-foundations/foundations.md
           children:

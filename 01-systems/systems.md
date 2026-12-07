@@ -6,6 +6,7 @@ The software that turns hardware into fast tensor math: GPU programming, kernels
 
 | Topic | What it covers | Status |
 |---|---|---|
+| [Kernels, fusion and compilers](kernels-and-compilers.md) | What kernels are, CUDA and Triton, fusion and FlashAttention, PyTorch and `torch.compile`, TensorRT, CUDA graphs, ROCm and TPUs | **draft** |
 | CUDA programming model | Grids, blocks, threads, memory coalescing, shared memory, occupancy | planned |
 | Kernel languages | Triton, CUTLASS/CuTe, ThunderKittens, TileLang, ROCm/HIP, Pallas | planned |
 | Key kernels | GEMM, softmax, RMSNorm fusion, FlashAttention, MoE grouped GEMM | planned |
