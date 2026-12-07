@@ -69,7 +69,7 @@ The experts diverge because each one is updated only by the tokens it receives:
 - **Memory** must hold all N experts in every layer, because any token may need any of them.
 - **Memory traffic** is partly saved for a single sequence (only chosen experts' weights are read), but a large batch touches nearly every expert, so decode reads most of the weights anyway.
 
-This is why serving large MoE models leans on spreading experts across GPUs: see [Parallelism](../02-distributed/parallelism.md).
+This is why serving large MoE models leans on spreading experts across GPUs: see expert parallelism in [02 · Distributed](../02-distributed/distributed.md).
 
 ## Code
 
