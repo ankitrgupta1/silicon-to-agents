@@ -6,6 +6,8 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html), linked from `06-inference/quantization.md`.
+- Topic page: [Quantization](06-inference/quantization.md), with simulated FP4/FP8/INT block quantization (`s2a.quant`).
 - Topic page: [RAG basics](07-applications/rag.md), with chunking, BM25, dense and hybrid retrieval and evaluation (`s2a.rag`) and a [RAG lab](labs/rag.ipynb) that searches this repository.
 - Topic page: [Prompting](07-applications/prompting.md), with chat templates, constrained decoding and caching arithmetic (`s2a.prompting`) and a [prompting lab](labs/prompting.ipynb).
 - Topic page: [Probability & information](prereqs/probability.md), with entropy, cross-entropy and KL helpers (`s2a.info`) and a [probability lab](labs/probability.ipynb).
