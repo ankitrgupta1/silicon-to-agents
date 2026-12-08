@@ -56,18 +56,19 @@ A row of eight weights: four near 0.01 (0.012, 0.015, 0.011, 0.013) and four nea
 The block size is fixed by the format, not learned: **NVFP4 uses 16 values per block** with an FP8 (E4M3) scale plus a per-tensor scale ([NVIDIA](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)); the **OCP MX formats (MXFP8, MXFP6, MXFP4) use 32** with a power-of-two scale. "MX" means *microscaling* (the book's table expands it as "mixed-precision", which is not right). The scale costs little: one 8-bit scale per 16 weights makes NVFP4 about 4.5 bits per weight.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   R["Row of BF16 weights<br/>e.g. 4,096 values"]:::neutral --> B["Split into blocks<br/>of 16 (NVFP4) or 32 (MX)"]:::neutral
   B --> S["Per block:<br/>scale = max |w| ÷ 6<br/>(6 = FP4's top value)"]:::compute
   S --> Q["Divide by scale,<br/>round to nearest of<br/>±0, 0.5, 1, 1.5, 2, 3, 4, 6"]:::compute
   Q --> St[("Store: 4-bit codes<br/>+ one 8-bit scale per block<br/>≈ 4.5 bits per weight")]:::cache
   St --> U["At compute time:<br/>code × scale ≈ original"]:::memory
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *Block scaling in NVFP4. Each block's largest value lands on the grid's top value, so small blocks keep their small values distinct.*
@@ -83,6 +84,31 @@ flowchart LR
 | KV cache | FP8 is common | Halves the cache, so twice the users or context; errors show up first on long contexts. See [KV cache](kv-cache.md) |
 
 Post-training methods differ in how they protect sensitive values. [LLM.int8()](https://arxiv.org/abs/2208.07339) keeps outlier features in 16-bit, [SmoothQuant](https://arxiv.org/abs/2211.10438) moves activation outliers into the weights, [GPTQ](https://arxiv.org/abs/2210.17323) corrects rounding error using second-order information, and [AWQ](https://arxiv.org/abs/2306.00978) protects the weights that matter most to activations. Some layers (often embeddings, the output head, or the first and last blocks) are usually kept at higher precision.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  subgraph MEM["GPU memory"]
+    direction TB
+    W[("Weights<br/>FP4 codes + FP8 block scales")]:::memory
+    KV[("KV cache<br/>FP8")]:::cache
+  end
+  A["Activations in<br/>BF16 or FP8"]:::neutral --> TC
+  W --> TC["Tensor core<br/>multiplies low-bit values,<br/>applies block scales"]:::compute
+  TC --> ACC["Accumulate in FP32<br/>so rounding errors<br/>don't pile up"]:::compute
+  ACC --> OUT["Output activations<br/>back to BF16"]:::neutral
+  KV --> ATT["Attention<br/>reads the FP8 cache"]:::compute
+  KEEP["Often kept at 16-bit:<br/>embeddings, output head,<br/>norms, some first/last layers"]:::idle
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style MEM fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*Where each precision lives in a quantized deployment. Products are summed at higher precision, and the most sensitive pieces usually stay at 16 bits.*
 
 ### Why 16-bit was the starting point
 
@@ -137,6 +163,7 @@ Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with corrections and gaps filled in.
 - 2026-12: Added diagrams and an interactive widget.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
