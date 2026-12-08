@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: advanced
 prereqs: [inference.fundamentals, inference.kv-cache, distributed.parallelism]
 status: evolving
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 120
 ---
 
@@ -31,6 +31,25 @@ Prefill is the big prep: reading a whole new prompt. Decode is the plating: one 
 3. **Decode.** The decode engine takes the cache and first token and generates the rest, batched with many other users.
 
 What crosses the link is the KV cache plus the first token. Without the cache, the decode engine would have to redo the whole prefill.
+
+```mermaid
+flowchart LR
+  R["New request"]:::neutral --> RT{"Router<br/>long uncached prompt?"}:::net
+  RT -- "yes" --> P["<b>Prefill pool</b><br/>compute-bound<br/>builds KV cache + first token"]:::compute
+  RT -- "no: short or mostly cached" --> D
+  P == "KV cache + first token<br/>GPU-to-GPU via NIXL" ==> D["<b>Decode pool</b><br/>memory-bound<br/>large batches"]:::memory
+  D --> O["Streamed reply"]:::neutral
+  PL["Planner<br/>adjusts the mix, e.g. 5P3D → 4P4D"]:::cache -.-> P
+  PL -.-> D
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Disaggregated serving with conditional routing. New prompts never interrupt the decode pool; the price is moving the KV cache.*
 
 ### Tuning each side separately
 
@@ -87,6 +106,7 @@ For a Llama-3-8B-shaped model in BF16, an 8k-token prompt makes 1 GiB of cache. 
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with chunked prefill added as the lighter alternative.
+- 2026-12: Added diagrams.
 
 ## Open questions
 
