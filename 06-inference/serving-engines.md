@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [inference.kv-cache]
 status: evolving
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 90
 ---
 
@@ -25,6 +25,36 @@ vLLM and its peers are programs you install on a GPU server. You give one a mode
 ### vLLM and PagedAttention
 
 Before vLLM, engines reserved one contiguous chunk of memory per request for its KV cache, sized for the longest reply it might write. Most replies are shorter, so much of that memory sat empty and fewer users fit. **[PagedAttention](https://arxiv.org/abs/2309.06180)** stores the cache in small fixed-size blocks, like pages of virtual memory or a car park with small spaces instead of a reserved row per car, and hands a sequence a new block only when it needs one. Waste drops to the unused tail of each sequence's last block, so many more users fit, and identical blocks can be shared for prefix caching. vLLM adds continuous batching and supports most open models, which is why it is many teams' default.
+
+```mermaid
+flowchart LR
+  subgraph L["Request A's KV cache (logical order)"]
+    direction LR
+    l0["block 0<br/>tokens 0–15"]:::cache --> l1["block 1<br/>tokens 16–31"]:::cache --> l2["block 2<br/>tokens 32–37<br/>(partly full)"]:::cache
+  end
+  subgraph P["GPU memory (physical blocks)"]
+    direction TB
+    p7["#7"]:::cache
+    p2["#2"]:::cache
+    p9["#9"]:::cache
+    pf["free blocks"]:::idle
+  end
+  l0 -. "block table" .-> p7
+  l1 -.-> p2
+  l2 -.-> p9
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  style L fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
+  style P fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
+```
+
+*PagedAttention: a block table maps each sequence's logical blocks to any free physical blocks, so memory is handed out 16 tokens at a time and waste is at most part of one block.*
+
+> **Try it:** [PagedAttention: reserved vs paged](https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html) — press play and watch reserve-up-front memory fill with empty space while paged memory packs in several times as many requests.
 
 ### SGLang and RadixAttention
 
@@ -64,6 +94,27 @@ An engine makes one model fast on a few GPUs. **[Dynamo](https://github.com/ai-d
 3. **KV cache management:** offload cold cache to CPU memory, SSD or remote storage and bring it back on a hit.
 4. **Planner:** watch traffic and change how many engines do prefill versus decode (say 5P3D to 4P4D).
 
+```mermaid
+flowchart TB
+  C["Clients · OpenAI-compatible API"]:::neutral --> DY["<b>Orchestration: NVIDIA Dynamo</b><br/>KV-aware routing · disaggregation · KV tiers · planner"]:::net
+  DY --> V["Engine: vLLM"]:::compute
+  DY --> SG["Engine: SGLang"]:::compute
+  DY --> TR["Engine: TensorRT-LLM"]:::compute
+  V --> FW["Framework and compilers<br/>PyTorch · torch.compile · TensorRT"]:::neutral
+  SG --> FW
+  TR --> FW
+  FW --> K["Kernels<br/>cuBLAS · FlashAttention · Triton"]:::neutral
+  K --> G["GPUs"]:::memory
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*The serving stack: engines make one model fast on a few GPUs; an orchestrator coordinates many engines across a cluster.*
+
 ### Benchmarking and load testing
 
 One test request tells you very little; what matters is behaviour under load. A load test sends many requests at set concurrency levels (say 10, 50, 100) and records how the numbers move: total throughput rises while each user's tokens per second falls, the batching trade-off.
@@ -95,7 +146,7 @@ waste_fraction(reserved_tokens(lens, max_len=8192), lens)   # ~0.85 wasted
 waste_fraction(paged_tokens(lens, block_size=16), lens)     # <0.01 wasted
 ```
 
-Lab notebook: planned.
+Interactive widget: [PagedAttention: reserved vs paged](https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html). Lab notebook: planned.
 
 ## Numbers that matter
 
@@ -111,6 +162,7 @@ In the example above, reserving 8,192 slots per sequence uses about 6× more KV 
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), sections 4.3–4.5, with chunked prefill, structured output and cache-sharing security added.
+- 2026-12: Added diagrams and an interactive widget.
 
 ## Open questions
 
