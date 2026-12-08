@@ -37,6 +37,7 @@ So each pass yields between 1 and k + 1 tokens for k guesses. The checking is do
 > **A caution on the book's analogy.** *Inference Engineering* compares checking a guess to checking a sudoku: easy compared with solving it. Per position, checking costs the same compute as generating. The saving is that k + 1 positions share one read of the weights.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 sequenceDiagram
   autonumber
   participant D as Guesser (draft model or heads)
@@ -68,6 +69,30 @@ sequenceDiagram
 **What "reading the hidden state" means.** The big model is a stack of layers. At the top, each position holds a long vector (thousands of numbers) summarising everything so far: topic, grammar, where the sentence is heading. Normally only the final output layer reads it, to pick the next token. Medusa heads and EAGLE are extra small readers of that same vector, trained to guess tokens further ahead. They see the same context as the big model; they just answer a different question. Training them means running lots of text through the frozen big model, recording its hidden states and the tokens it went on to produce, and fitting only the small add-on to predict them.
 
 **The live loop, with heads.** Each pass (1) checks the previous round's guesses and (2) produces fresh hidden states from which the heads make the next round's guesses, at almost no extra cost.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  CTX["Context tokens"]:::neutral --> BIG
+  subgraph BIG["Big model · frozen weights"]
+    direction TB
+    LY["Transformer layers 1…N"]:::compute --> HS["Top-layer hidden state<br/>summary of everything so far"]:::compute
+  end
+  HS --> LM["Normal output head<br/>→ token t+1"]:::compute
+  HS --> M1["Medusa head 1<br/>→ guess for t+2"]:::net
+  HS --> M2["Medusa head 2<br/>→ guess for t+3"]:::net
+  HS --> EG["or: EAGLE layer<br/>chains guesses t+2, t+3, …"]:::net
+  M1 & M2 & EG --> NEXT["Guesses verified in the<br/>big model's next pass"]:::cache
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style BIG fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*Heads-based speculation. Only the small add-ons (violet) are trained; they read the big model's own hidden state, so guessing costs almost nothing extra.*
 
 ### How much faster: acceptance rate
 
@@ -123,6 +148,7 @@ The model's "best k" is optimistic: it assumes every guess is equally likely to 
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with gaps filled in.
 - 2026-12: Added diagrams and an interactive widget.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
