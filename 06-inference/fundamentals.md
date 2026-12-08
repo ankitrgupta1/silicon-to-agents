@@ -29,6 +29,35 @@ Picture a very fast chef (the GPU's compute units) whose ingredients sit in a st
 
 ### From hitting send to the first token
 
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart TB
+  subgraph HBM["GPU memory (HBM)"]
+    direction LR
+    WT[("Weights<br/>all layers")]:::memory
+    KVC[("KV cache<br/>K and V for every layer,<br/>every earlier token")]:::cache
+  end
+  IN["Token IDs"]:::neutral --> EMB["Embedding lookup"]:::compute
+  EMB --> L1
+  subgraph STACK["Transformer stack · e.g. 32–80 layers"]
+    direction TB
+    L1["Layer 1<br/>attention → MLP"]:::compute --> L2["Layer 2<br/>attention → MLP"]:::compute --> LN["… Layer N<br/>attention → MLP"]:::compute
+  end
+  LN --> HEAD["Output head<br/>scores for every vocabulary token"]:::compute --> SAMP["Sampler<br/>picks the next token"]:::neutral
+  WT -. "streamed through<br/>every step" .-> STACK
+  KVC <-. "each layer reads its own K,V<br/>and appends the new token's" .-> STACK
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style HBM fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style STACK fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*The model as it runs during inference: a stack of identical layers. Every step streams all the weights through the compute units, and each layer's attention reads and extends its own slice of the KV cache.*
+
 1. The text is split into tokens by the tokenizer.
 2. **Prefill:** all prompt tokens go through every layer in one parallel pass. The weights are already loaded in GPU memory. As the tokens pass through each layer, their keys and values are saved: the [KV cache](kv-cache.md) is built layer by layer during prefill, not after it.
 3. The first output token comes out at the end of prefill. That delay is the **time to first token (TTFT)**.
@@ -37,6 +66,7 @@ Picture a very fast chef (the GPU's compute units) whose ingredients sit in a st
 On the next turn of a chat, the new message is prefilled too. If the earlier turns are still cached, only the new part needs processing (prefix caching; see [KV cache](kv-cache.md)).
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   A["Prompt text"]:::neutral --> B["Tokenizer<br/>text → tokens"]:::neutral
   B --> C["<b>Prefill</b><br/>all prompt tokens<br/>in one parallel pass<br/><i>compute-bound</i>"]:::compute
@@ -46,12 +76,12 @@ flowchart LR
   KV <-- "read all · append one" --> E
   E -- "repeat until done" --> E
   E --> F["Streamed reply<br/><i>tokens per second</i>"]:::neutral
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *From send to reply: prefill builds the KV cache and the first token; decode then reads the whole cache and appends one entry per new token.*
@@ -89,17 +119,18 @@ Batching runs many users' sequences through the same step. One trip through the 
 Modern engines use **continuous batching** (introduced by [Orca](https://www.usenix.org/conference/osdi22/presentation/yu)): requests join and leave the running batch at every step instead of waiting for a group to form. The real cost of a bigger batch is that each step gets slower (more math, and more KV cache to read), so each user's tokens arrive a little more slowly, and every user's cache takes memory. Choosing the batch size trades total throughput against per-user speed.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   W[("Weights in HBM<br/>read once per step")]:::memory --> S{{"One decode step<br/>batch of 64"}}:::compute
   U["Users 1 … 64<br/>each needs its next token"]:::neutral --> S
   KV[("64 KV caches<br/>one per sequence")]:::cache --> S
   S --> O["64 new tokens<br/>for one weight read"]:::compute
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *Batching: every sequence in the batch shares one read of the weights, so total throughput rises while decode is memory-bound. Each sequence's own KV cache is still read separately.*
@@ -156,6 +187,7 @@ Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-t
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with gaps filled in.
 - 2026-12: Added diagrams and an interactive widget.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
