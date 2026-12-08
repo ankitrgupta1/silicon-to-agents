@@ -33,6 +33,7 @@ Prefill is the big prep: reading a whole new prompt. Decode is the plating: one 
 What crosses the link is the KV cache plus the first token. Without the cache, the decode engine would have to redo the whole prefill.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   R["New request"]:::neutral --> RT{"Router<br/>long uncached prompt?"}:::net
   RT -- "yes" --> P["<b>Prefill pool</b><br/>compute-bound<br/>builds KV cache + first token"]:::compute
@@ -41,12 +42,12 @@ flowchart LR
   D --> O["Streamed reply"]:::neutral
   PL["Planner<br/>adjusts the mix, e.g. 5P3D → 4P4D"]:::cache -.-> P
   PL -.-> D
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *Disaggregated serving with conditional routing. New prompts never interrupt the decode pool; the price is moving the KV cache.*
@@ -54,6 +55,42 @@ flowchart LR
 ### Tuning each side separately
 
 Because the phases no longer share hardware, each can use its own settings: for example a lower tensor-parallel degree for compute-bound prefill than for memory-bound decode (*Inference Engineering*, section 5.5). The two pools don't have to be the same size. A layout with five prefill engines and three decode engines is written **5P3D**, and the mix can be changed at runtime as prompts get longer or shorter.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart TB
+  FE["Frontend · OpenAI-compatible API"]:::neutral --> RT{"KV-aware router"}:::net
+  subgraph PF["Prefill workers · e.g. 5"]
+    direction LR
+    P1["engine"]:::compute
+    P2["engine"]:::compute
+    P3["…"]:::compute
+  end
+  subgraph DC["Decode workers · e.g. 3"]
+    direction LR
+    D1["engine"]:::memory
+    D2["engine"]:::memory
+    D3["…"]:::memory
+  end
+  RT --> PF
+  RT --> DC
+  PF == "KV transfer fabric<br/>NIXL over NVLink / RDMA" ==> DC
+  KVM[("KV tiers<br/>CPU memory · SSD")]:::cache <-.-> DC
+  KVM <-.-> PF
+  MET["Metrics: queue depth, TTFT, ITL"]:::neutral --> PL["Planner<br/>resizes pools"]:::cache
+  PL -.-> PF
+  PL -.-> DC
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style PF fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style DC fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*The architecture of a disaggregated cluster, as in NVIDIA Dynamo: separate prefill and decode pools, a transfer fabric between them, shared KV storage tiers, and a planner that resizes the pools from live metrics.*
 
 ### Conditional disaggregation
 
@@ -107,6 +144,7 @@ For a Llama-3-8B-shaped model in BF16, an 8k-token prompt makes 1 GiB of cache. 
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with chunked prefill added as the lighter alternative.
 - 2026-12: Added diagrams.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
