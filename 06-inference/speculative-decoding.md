@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: intermediate
 prereqs: [inference.fundamentals, inference.kv-cache]
 status: evolving
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 120
 ---
 
@@ -35,6 +35,25 @@ When a model processes several tokens in one pass, it produces a next-token pred
 So each pass yields between 1 and k + 1 tokens for k guesses. The checking is done by the big model itself plus a simple comparison in the serving engine; nothing is learned at this point. With sampling (temperature > 0), a rejection-sampling rule accepts or replaces guesses so the output has *exactly* the big model's distribution ([Leviathan et al.](https://arxiv.org/abs/2211.17192); [Chen et al.](https://arxiv.org/abs/2302.01318)).
 
 > **A caution on the book's analogy.** *Inference Engineering* compares checking a guess to checking a sudoku: easy compared with solving it. Per position, checking costs the same compute as generating. The saving is that k + 1 positions share one read of the weights.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant D as Guesser (draft model or heads)
+  participant T as Big model
+  participant E as Serving engine
+  Note over D,E: Text so far: "The cat sat on"
+  D->>T: guesses "the · mat · and · purred"
+  Note over T: one forward pass over all 4 guesses<br/>= one read of the weights
+  T->>E: its own pick at every position:<br/>"the · mat · while · it · slept"
+  E->>E: compare left to right, stop at first mismatch
+  E-->>D: keep "the mat", add "while", drop "purred"
+  Note over D,E: 3 tokens from 1 big-model pass (plain decode gives 1)
+```
+
+*One round of speculative decoding. The big model only ever writes tokens it agrees with, so with greedy decoding the output is identical.*
+
+> **Try it:** [Speculative decoding, step by step](https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html) — step through three rounds of the cat example, then drag the acceptance rate, draft length and draft cost to see the speedup and the best k.
 
 ### Where the guesses come from
 
@@ -80,7 +99,7 @@ expected_tokens_per_pass(0.8, 4)   # ~3.4 tokens per pass
 speedup(0.8, 4, draft_cost=0.05)   # ~2.8x
 ```
 
-Lab notebook: planned.
+Interactive widget: [Speculative decoding, step by step](https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html). Lab notebook: planned.
 
 ## Numbers that matter
 
@@ -103,6 +122,7 @@ The model's "best k" is optimistic: it assumes every guess is equally likely to 
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with gaps filled in.
+- 2026-12: Added diagrams and an interactive widget.
 
 ## Open questions
 
