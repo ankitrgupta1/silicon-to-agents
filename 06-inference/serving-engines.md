@@ -27,6 +27,7 @@ vLLM and its peers are programs you install on a GPU server. You give one a mode
 Before vLLM, engines reserved one contiguous chunk of memory per request for its KV cache, sized for the longest reply it might write. Most replies are shorter, so much of that memory sat empty and fewer users fit. **[PagedAttention](https://arxiv.org/abs/2309.06180)** stores the cache in small fixed-size blocks, like pages of virtual memory or a car park with small spaces instead of a reserved row per car, and hands a sequence a new block only when it needs one. Waste drops to the unused tail of each sequence's last block, so many more users fit, and identical blocks can be shared for prefix caching. vLLM adds continuous batching and supports most open models, which is why it is many teams' default.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   subgraph L["Request A's KV cache (logical order)"]
     direction LR
@@ -42,14 +43,14 @@ flowchart LR
   l0 -. "block table" .-> p7
   l1 -.-> p2
   l2 -.-> p9
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
-  style L fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
-  style P fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style L fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style P fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
 
 *PagedAttention: a block table maps each sequence's logical blocks to any free physical blocks, so memory is handed out 16 tokens at a time and waste is at most part of one block.*
@@ -59,6 +60,28 @@ flowchart LR
 ### SGLang and RadixAttention
 
 [SGLang](https://arxiv.org/abs/2312.07104) is similar in scope; its speciality is cache reuse. **RadixAttention** keeps cached prefixes in a tree, so any requests sharing an opening (a system prompt, earlier turns) automatically reuse the shared part. That makes it especially strong for agents and multi-turn chat, and it is widely used for large MoE models.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  API["API server<br/>OpenAI-compatible<br/>tokenize · validate"]:::neutral --> Q["Request queue"]:::neutral
+  Q --> SCH["<b>Scheduler</b> · every step<br/>continuous batching<br/>chunked prefill · preemption"]:::net
+  SCH <--> KVM["<b>KV cache manager</b><br/>block tables · prefix cache<br/>free list · CPU swap"]:::cache
+  SCH --> EX["<b>Model executor</b><br/>one forward pass for the batch<br/>CUDA graphs · attention kernels"]:::compute
+  EX --> W0["GPU worker 0"]:::compute
+  EX --> W1["GPU worker 1…n<br/>(tensor parallel)"]:::compute
+  EX --> SMP["Sampler<br/>+ structured-output mask"]:::compute
+  SMP --> DET["Detokenize · stream<br/>back to clients"]:::neutral
+  SMP -. "new tokens join<br/>next step's batch" .-> SCH
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Inside an inference engine such as vLLM or SGLang. Every step the scheduler picks which sequences run, the KV cache manager finds them memory, and the executor runs one batched forward pass.*
 
 ### TensorRT-LLM
 
@@ -95,6 +118,7 @@ An engine makes one model fast on a few GPUs. **[Dynamo](https://github.com/ai-d
 4. **Planner:** watch traffic and change how many engines do prefill versus decode (say 5P3D to 4P4D).
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart TB
   C["Clients · OpenAI-compatible API"]:::neutral --> DY["<b>Orchestration: NVIDIA Dynamo</b><br/>KV-aware routing · disaggregation · KV tiers · planner"]:::net
   DY --> V["Engine: vLLM"]:::compute
@@ -105,12 +129,12 @@ flowchart TB
   TR --> FW
   FW --> K["Kernels<br/>cuBLAS · FlashAttention · Triton"]:::neutral
   K --> G["GPUs"]:::memory
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *The serving stack: engines make one model fast on a few GPUs; an orchestrator coordinates many engines across a cluster.*
@@ -163,6 +187,7 @@ In the example above, reserving 8,192 slots per sequence uses about 6× more KV 
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), sections 4.3–4.5, with chunked prefill, structured output and cache-sharing security added.
 - 2026-12: Added diagrams and an interactive widget.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
