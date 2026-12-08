@@ -28,6 +28,40 @@ Each job fetches its inputs from the storeroom (GPU memory) and puts its results
 
 **CUDA** is NVIDIA's platform for programming its GPUs, essentially C++ with GPU extensions. NVIDIA ships tuned kernels in libraries such as cuBLAS (matrix maths) and cuDNN. **[Triton](https://triton-lang.org/)**, originally from OpenAI, lets you write kernels in a Python-like language that compiles to GPU code; many new kernels are written in it. Most engineers never write kernels by hand: they use ones someone has already optimised.
 
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart TB
+  subgraph GPU["H100 SXM GPU"]
+    direction TB
+    subgraph SMS["132 streaming multiprocessors (SMs)"]
+      direction LR
+      subgraph SM["Inside one SM"]
+        direction TB
+        TC["Tensor cores<br/>matrix multiply-accumulate"]:::compute
+        CC["CUDA cores<br/>elementwise maths"]:::compute
+        SFU["Special function units<br/>exp, etc."]:::compute
+        RF["Registers · 64K × 32-bit"]:::cache
+        SMEM["Shared memory / L1<br/>up to 228 KB"]:::cache
+      end
+      MORE["… 131 more SMs"]:::idle
+    end
+    L2["L2 cache · 50 MB · shared by all SMs"]:::cache
+    HBM[("HBM3 · 80 GB · 3.35 TB/s<br/>weights and KV cache")]:::memory
+  end
+  SMS <--> L2 <--> HBM
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style GPU fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style SMS fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style SM fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*GPU architecture from fastest-and-smallest to slowest-and-biggest. Fast kernels keep tiles in registers and shared memory and make as few trips to HBM as possible. Figures for the H100 SXM from NVIDIA's Hopper architecture blog and tuning guide.*
+
 ### Kernel fusion
 
 The book's example: multiply a vector by 2, then by 3.
@@ -38,6 +72,7 @@ The book's example: multiply a vector by 2, then by 3.
 For memory-bound work, time follows bytes moved, so fusing k elementwise kernels cuts traffic about k times. **[FlashAttention](https://arxiv.org/abs/2205.14135)** fuses all of attention into one kernel that works in tiles held in fast on-chip memory, so the huge N × N score matrix is never written to GPU memory at all.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart TB
   subgraph U["Two kernels · 4 memory trips"]
     direction LR
@@ -48,14 +83,14 @@ flowchart TB
     f1[("HBM: x")]:::memory -- "read" --> fk["kernel ×2 then ×3<br/>intermediate stays on chip"]:::compute -- "write" --> f3[("HBM: y")]:::memory
   end
   U ~~~ F
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
-  style U fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
-  style F fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style U fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style F fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
 
 *Kernel fusion: the same answer with half the memory traffic. FlashAttention applies the same idea to all of attention.*
@@ -67,6 +102,7 @@ flowchart TB
 Released models are usually shared as **safetensors** files on Hugging Face and loaded with the **Transformers** library, which is great for trying a model but too slow for serving many users. That gap is what [inference engines](../06-inference/inference.md) fill.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   M["Model code<br/>PyTorch"]:::neutral --> E["Eager mode<br/>each op calls a ready-made kernel"]:::compute
   M --> TC["torch.compile<br/>captures the graph, fuses ops"]:::compute
@@ -77,12 +113,12 @@ flowchart LR
   LIB --> G["GPU · launched one by one,<br/>or replayed as a CUDA graph"]:::memory
   GEN --> G
   OPT --> G
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *Three routes from model code to GPU kernels: flexible eager mode, compiled fusions, and rigid but fast ahead-of-time engines.*
@@ -140,6 +176,7 @@ Lab notebook: planned.
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), chapter 4, with CUDA graphs, ROCm and TPUs added.
 - 2026-12: Added diagrams.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
@@ -152,6 +189,7 @@ Lab notebook: planned.
 - Tillet, Kung & Cox, [*Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations*](https://doi.org/10.1145/3315508.3329973) (2019) (P)
 - Ansel et al., [*PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation*](https://doi.org/10.1145/3620665.3640366) (2024) (P)
 - NVIDIA, [*Getting Started with CUDA Graphs*](https://developer.nvidia.com/blog/cuda-graphs/) (P)
+- NVIDIA, [*NVIDIA Hopper Architecture In-Depth*](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/) and [*Hopper Tuning Guide*](https://docs.nvidia.com/cuda/archive/11.8.0/hopper-tuning-guide/index.html) (H100 SM count, 50 MB L2, 228 KB shared memory per SM; checked 2026-12) (P)
 
 ## Check yourself
 
