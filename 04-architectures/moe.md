@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: intermediate
 prereqs: [architectures.transformer]
 status: evolving
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 120
 ---
 
@@ -43,6 +43,33 @@ x = x + sum_j w_j * expert_j(norm(x)) # only the chosen experts run
 The structure (number of experts, their size, k, the router) is designed by engineers and written in code like any other layer. Only *what each expert becomes good at* emerges.
 
 One-sentence version for interviews: *an MoE layer replaces the dense FFN with N expert FFNs and a learned top-k gating network, so each token activates only k experts, decoupling total parameter count from per-token compute.*
+
+```mermaid
+flowchart LR
+  X["Token's hidden state"]:::neutral --> A["Shared attention<br/>same weights for every token"]:::compute
+  A --> R{"Router<br/>one score per expert"}:::net
+  R -- "top-k: weight 0.6" --> E3["Expert 3<br/>SwiGLU MLP"]:::compute
+  R -- "top-k: weight 0.4" --> E6["Expert 6<br/>SwiGLU MLP"]:::compute
+  R -. "not chosen: no compute" .-> E1["Expert 1"]:::idle
+  R -.-> E2["Expert 2"]:::idle
+  R -.-> E8["… Expert N"]:::idle
+  SH["Shared expert<br/>(some models)"]:::cache
+  A --> SH
+  E3 --> S(("Σ")):::neutral
+  E6 --> S
+  SH --> S
+  S --> N["Next layer<br/>routes afresh"]:::neutral
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*One MoE layer. Every token goes through the same attention; the router then picks k experts for that token, and only those run. Every expert must still be stored.*
+
+> **Try it:** [MoE routing and expert parallelism](https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html) — click words in "What is the colour of the sky?" to see which experts each one picks, change the layer to see it route afresh, and spread experts over GPUs to watch the load.
 
 ### How experts specialise
 
@@ -84,7 +111,7 @@ out, chosen = moe_forward(np.random.randn(5, 16), params, k=2)
 moe_param_counts(d_model=7168, d_ff=2048, n_experts=256, k=8, n_shared=1)
 ```
 
-Lab notebook: planned.
+Interactive widget: [MoE routing and expert parallelism](https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html). Lab notebook: planned.
 
 ## Numbers that matter
 
@@ -106,6 +133,7 @@ Per MoE layer, the expert weights in `s2a.moe.moe_param_counts` for that shape a
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), which covers MoE only briefly, with the training mechanics filled in.
+- 2026-12: Added diagrams and an interactive widget.
 
 ## Open questions
 
