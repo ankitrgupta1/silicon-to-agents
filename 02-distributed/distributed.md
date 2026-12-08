@@ -7,7 +7,7 @@ Training and serving models too big for one device: how work and memory are spli
 | Topic | What it covers | Status |
 |---|---|---|
 | Collectives | All-reduce, all-gather, all-to-all; NCCL; ring vs tree | planned |
-| Parallelism | Data, tensor, sequence/context, pipeline and expert parallelism | planned |
+| [Parallelism](parallelism.md) | Tensor, pipeline and expert parallelism for inference; data and context parallelism planned | **draft** |
 | ZeRO & FSDP | Sharding optimizer state, gradients and weights | planned |
 | Memory techniques | Activation checkpointing, gradient accumulation, mixed precision, FP8 training | planned |
 | Frameworks | Megatron-Core, DeepSpeed, TorchTitan, JAX/MaxText | planned |

@@ -25,6 +25,8 @@ project:
         - file: 00-hardware/hardware.md
         - file: 01-systems/systems.md
         - file: 02-distributed/distributed.md
+          children:
+            - file: 02-distributed/parallelism.md
         - file: 03-foundations/foundations.md
           children:
             - file: 03-foundations/tokenization.md
