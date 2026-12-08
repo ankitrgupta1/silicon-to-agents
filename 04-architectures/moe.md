@@ -45,6 +45,7 @@ The structure (number of experts, their size, k, the router) is designed by engi
 One-sentence version for interviews: *an MoE layer replaces the dense FFN with N expert FFNs and a learned top-k gating network, so each token activates only k experts, decoupling total parameter count from per-token compute.*
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   X["Token's hidden state"]:::neutral --> A["Shared attention<br/>same weights for every token"]:::compute
   A --> R{"Router<br/>one score per expert"}:::net
@@ -59,12 +60,12 @@ flowchart LR
   E6 --> S
   SH --> S
   S --> N["Next layer<br/>routes afresh"]:::neutral
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *One MoE layer. Every token goes through the same attention; the router then picks k experts for that token, and only those run. Every expert must still be stored.*
@@ -85,6 +86,33 @@ The experts diverge because each one is updated only by the tokens it receives:
 - **A feedback loop amplifies differences.** An expert slightly better at some kind of token gets routed more of them and gets better still.
 - **Load balancing prevents collapse.** Left alone, a few experts win early, get all the tokens, and the rest starve ("expert collapse"). The [Switch Transformer](https://arxiv.org/abs/2101.03961) adds an auxiliary loss, `N · Σᵢ fᵢ · Pᵢ`, where fᵢ is the fraction of tokens sent to expert i and Pᵢ its mean router probability; it is smallest when routing is even. This does not tell experts to learn different things; it forces them to *receive* different tokens, and that is what makes them specialise.
 - **Auxiliary-loss-free balancing.** DeepSeek-V3 instead adds a per-expert bias to the routing scores, nudged down when an expert is overloaded and up when it is underused.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart TB
+  T["Token IDs"]:::neutral --> E["Embedding"]:::compute
+  E --> D1
+  subgraph DENSE["First few layers: dense (DeepSeek-V3: 3)"]
+    D1["Attention → one MLP"]:::compute
+  end
+  D1 --> M1
+  subgraph MOE["Remaining layers: MoE (DeepSeek-V3: 58)"]
+    direction TB
+    M1["Attention (shared)"]:::compute --> R1{"Router"}:::net --> X1["8 of 256 routed experts<br/>+ 1 shared expert"]:::compute
+    X1 --> M2["Next layer: attention → router → experts …"]:::compute
+  end
+  M2 --> H["Output head"]:::compute --> NT["Next token"]:::neutral
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  style DENSE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style MOE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*A DeepSeek-V3-style MoE model end to end: a few dense layers, then many MoE layers, each with its own router and experts (layer counts from the DeepSeek-V3 report).*
 
 ### Following one request
 
@@ -134,6 +162,7 @@ Per MoE layer, the expert weights in `s2a.moe.moe_param_counts` for that shape a
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), which covers MoE only briefly, with the training mechanics filled in.
 - 2026-12: Added diagrams and an interactive widget.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
