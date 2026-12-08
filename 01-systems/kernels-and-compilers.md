@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intro
 prereqs: [inference.fundamentals]
 status: evolving
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 120
 ---
 
@@ -37,11 +37,55 @@ The book's example: multiply a vector by 2, then by 3.
 
 For memory-bound work, time follows bytes moved, so fusing k elementwise kernels cuts traffic about k times. **[FlashAttention](https://arxiv.org/abs/2205.14135)** fuses all of attention into one kernel that works in tiles held in fast on-chip memory, so the huge N × N score matrix is never written to GPU memory at all.
 
+```mermaid
+flowchart TB
+  subgraph U["Two kernels · 4 memory trips"]
+    direction LR
+    m1[("HBM: x")]:::memory -- "read" --> k1["kernel ×2"]:::compute -- "write" --> m2[("HBM: tmp")]:::memory -- "read" --> k2["kernel ×3"]:::compute -- "write" --> m3[("HBM: y")]:::memory
+  end
+  subgraph F["One fused kernel · 2 memory trips"]
+    direction LR
+    f1[("HBM: x")]:::memory -- "read" --> fk["kernel ×2 then ×3<br/>intermediate stays on chip"]:::compute -- "write" --> f3[("HBM: y")]:::memory
+  end
+  U ~~~ F
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  style U fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
+  style F fill:#f6f8fa,stroke:#d1d9e0,color:#59636e
+```
+
+*Kernel fusion: the same answer with half the memory traffic. FlashAttention applies the same idea to all of attention.*
+
 ### Frameworks: PyTorch
 
 **PyTorch** is where the model is written. In normal ("eager") mode, each operation you write calls a matching, already-compiled kernel as it runs; PyTorch is the conductor choosing kernels, not translating your code into new ones. **[`torch.compile`](https://docs.pytorch.org/docs/stable/torch.compiler.html)** is the exception: it captures the whole model, fuses operations, and generates new kernels (usually in Triton), while still calling library kernels for big matrix multiplications ([PyTorch 2 paper](https://doi.org/10.1145/3620665.3640366)).
 
 Released models are usually shared as **safetensors** files on Hugging Face and loaded with the **Transformers** library, which is great for trying a model but too slow for serving many users. That gap is what [inference engines](../06-inference/inference.md) fill.
+
+```mermaid
+flowchart LR
+  M["Model code<br/>PyTorch"]:::neutral --> E["Eager mode<br/>each op calls a ready-made kernel"]:::compute
+  M --> TC["torch.compile<br/>captures the graph, fuses ops"]:::compute
+  M --> TRT["Export (often ONNX) → TensorRT<br/>engine built for one GPU and setup"]:::compute
+  E --> LIB["Library kernels<br/>cuBLAS · cuDNN · FlashAttention"]:::neutral
+  TC --> GEN["Generated Triton kernels<br/>+ library kernels for big matmuls"]:::neutral
+  TRT --> OPT["Fused, tuned kernels<br/>fixed shapes and precision"]:::neutral
+  LIB --> G["GPU · launched one by one,<br/>or replayed as a CUDA graph"]:::memory
+  GEN --> G
+  OPT --> G
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Three routes from model code to GPU kernels: flexible eager mode, compiled fusions, and rigid but fast ahead-of-time engines.*
 
 ### Ahead-of-time compilers: TensorRT and ONNX
 
@@ -95,6 +139,7 @@ Lab notebook: planned.
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), chapter 4, with CUDA graphs, ROCm and TPUs added.
+- 2026-12: Added diagrams.
 
 ## Open questions
 
