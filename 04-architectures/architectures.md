@@ -7,7 +7,7 @@ What the network is: how the building blocks are arranged, and the alternatives 
 | Topic | What it covers | Status |
 |---|---|---|
 | [The transformer block](transformer.md) | Residual stream, pre-norm RMSNorm, GQA + RoPE, SwiGLU, where the parameters live | **draft** |
-| Mixture-of-Experts | Routing, shared experts, load balancing, fine-grained experts | planned |
+| [Mixture-of-Experts](moe.md) | Routing, shared experts, load balancing, how experts specialise | **draft** |
 | State-space & linear attention | Mamba, RWKV, DeltaNet and Gated DeltaNet | planned |
 | Hybrid models | Mixing linear and full attention layers | planned |
 | Other directions | Diffusion LMs, recurrent depth, byte-level models, long context | planned |
