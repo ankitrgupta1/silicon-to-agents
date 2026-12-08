@@ -105,6 +105,7 @@ Put stable content (instructions, tool definitions, documents) first and changin
 **What it costs.** Providers price cache hits well below fresh input. Anthropic, for example, charges cache reads at 0.1× the base input price on most models (lower on some newer ones) and cache writes at 1.25× for a 5-minute lifetime ([pricing, checked 2026-12](https://platform.claude.com/docs/en/about-claude/pricing)). Caching cuts the cost of *reading* context, not of generating output.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   SP["System prompt + tool definitions<br/><b>cached once, shared</b>"]:::cache --> DOC["100-page contract<br/>cached"]:::cache
   SP --> CH["Chat A: turns 1–9<br/>cached"]:::cache
@@ -112,12 +113,12 @@ flowchart LR
   DOC --> Q1["Q: termination clause?<br/>only this is prefilled"]:::compute
   DOC --> Q2["Q: who pays damages?<br/>only this is prefilled"]:::compute
   CH --> T10["Turn 10<br/>only this is prefilled"]:::compute
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *Prefix caching as a tree: requests reuse every cached block up to the first token that differs. Stable content first, changing content last.*
@@ -126,23 +127,44 @@ flowchart LR
 
 GPU memory is small, so engines move colder cache blocks to CPU memory or local SSD and pull them back on a hit; fetching is still much faster than recomputing a long prefill. When GPU memory is full, a server has three options: **queue** new requests, **offload** (swap) some running requests' caches to CPU memory, or **drop and recompute** their prefill when they resume ([vLLM](https://arxiv.org/abs/2309.06180) implements swapping and recomputation as preemption).
 
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  HOT["GPU HBM<br/>active and hot prefix blocks<br/>fastest · tens of GB"]:::cache
+  WARM["CPU memory<br/>recently used prefixes<br/>hundreds of GB"]:::memory
+  COLD["Local SSD / remote store<br/>long-lived shared prefixes<br/>TBs"]:::neutral
+  HOT -- "evict cold blocks" --> WARM
+  WARM -- "evict" --> COLD
+  COLD -. "prefetch on a hit" .-> WARM
+  WARM -. "copy back on a hit<br/>still faster than recompute" .-> HOT
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+```
+
+*KV-cache storage tiers: blocks move down as they cool and back up on a hit. Fetching a long prefix is usually much faster than prefilling it again.*
+
 ### Cache-aware routing
 
 A service runs many copies of a model, each with its own cache. If the next turn lands on a different server, that server doesn't hold the prefix and must prefill it all again; plain round-robin load balancing makes this the norm. **Cache-aware routing** sends each request to the server holding the longest matching prefix. It is like sticky sessions, but keyed on content rather than user, so two users sharing a system prompt can both land on the server that has it. It must also watch load: if that server is swamped, recomputing elsewhere can be faster than queueing. It pays off when there are several replicas, requests share long beginnings, and prefill is a big share of cost or latency.
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart LR
   REQ["Next turn of a chat<br/>or agent step"]:::neutral --> RT{"Cache-aware router<br/>longest matching prefix?<br/>is that replica overloaded?"}:::net
   RT -- "has the prefix: cache hit" --> A["Replica A<br/>holds this prefix"]:::cache
   RT -. "A swamped: recompute once" .-> C["Replica C<br/>prefills, then caches"]:::compute
   B["Replica B<br/>holds other prefixes"]:::idle
   RR["Round-robin balancer"]:::memory -. "lands anywhere: miss" .-> B
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
 ```
 
 *Cache-aware routing sends each request to the replica that already holds its prefix, while still watching load. Plain round-robin turns most turns into misses.*
@@ -164,6 +186,7 @@ At long context the cache, not the model, becomes the problem: one 128k-token co
 - 2026-11: Added the interactive calculator and hidden answers to *Check yourself*.
 - 2026-12: Added *Prefix caching in practice*: exact-match rules, prompt layout, pricing, storage tiers and preemption, cache-aware routing and long contexts, from study sessions on *Inference Engineering* (Kiely, 2026).
 - 2026-12: Added diagrams.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
