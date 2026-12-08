@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [inference.fundamentals, inference.kv-cache]
 status: evolving
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 120
 ---
 
@@ -55,6 +55,25 @@ A row of eight weights: four near 0.01 (0.012, 0.015, 0.011, 0.013) and four nea
 
 The block size is fixed by the format, not learned: **NVFP4 uses 16 values per block** with an FP8 (E4M3) scale plus a per-tensor scale ([NVIDIA](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)); the **OCP MX formats (MXFP8, MXFP6, MXFP4) use 32** with a power-of-two scale. "MX" means *microscaling* (the book's table expands it as "mixed-precision", which is not right). The scale costs little: one 8-bit scale per 16 weights makes NVFP4 about 4.5 bits per weight.
 
+```mermaid
+flowchart LR
+  R["Row of BF16 weights<br/>e.g. 4,096 values"]:::neutral --> B["Split into blocks<br/>of 16 (NVFP4) or 32 (MX)"]:::neutral
+  B --> S["Per block:<br/>scale = max |w| ÷ 6<br/>(6 = FP4's top value)"]:::compute
+  S --> Q["Divide by scale,<br/>round to nearest of<br/>±0, 0.5, 1, 1.5, 2, 3, 4, 6"]:::compute
+  Q --> St[("Store: 4-bit codes<br/>+ one 8-bit scale per block<br/>≈ 4.5 bits per weight")]:::cache
+  St --> U["At compute time:<br/>code × scale ≈ original"]:::memory
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Block scaling in NVFP4. Each block's largest value lands on the grid's top value, so small blocks keep their small values distinct.*
+
+> **Try it:** [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html) — start with one scale for the whole row and watch the tiny weights collapse to zero, then shrink the block size and see them survive.
+
 ### What gets quantized
 
 | Target | Typical choice | Notes |
@@ -97,7 +116,7 @@ per_block, scales = fake_quantize(row, FP4_E2M1, block_size=4)
 mse(row, per_block) < mse(row, per_row)                   # True
 ```
 
-Lab notebook and widget: planned.
+Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html). Lab notebook: planned.
 
 ## Numbers that matter
 
@@ -117,6 +136,7 @@ Lab notebook and widget: planned.
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with corrections and gaps filled in.
+- 2026-12: Added diagrams and an interactive widget.
 
 ## Open questions
 
