@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intro
 prereqs: [foundations.tokenization, architectures.transformer]
 status: stable
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 review_every_days: 180
 ---
 
@@ -36,6 +36,26 @@ Picture a very fast chef (the GPU's compute units) whose ingredients sit in a st
 
 On the next turn of a chat, the new message is prefilled too. If the earlier turns are still cached, only the new part needs processing (prefix caching; see [KV cache](kv-cache.md)).
 
+```mermaid
+flowchart LR
+  A["Prompt text"]:::neutral --> B["Tokenizer<br/>text → tokens"]:::neutral
+  B --> C["<b>Prefill</b><br/>all prompt tokens<br/>in one parallel pass<br/><i>compute-bound</i>"]:::compute
+  C -- "builds, layer by layer" --> KV[("KV cache<br/>in GPU memory")]:::cache
+  C --> D["First token<br/><i>time to first token</i>"]:::neutral
+  D --> E["<b>Decode step</b><br/>one new token per sequence<br/><i>memory-bound</i>"]:::memory
+  KV <-- "read all · append one" --> E
+  E -- "repeat until done" --> E
+  E --> F["Streamed reply<br/><i>tokens per second</i>"]:::neutral
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*From send to reply: prefill builds the KV cache and the first token; decode then reads the whole cache and appends one entry per new token.*
+
 ### Compute-bound versus memory-bound: the roofline
 
 A GPU can do some number of operations per second and move some number of bytes per second. Their ratio, the **ops:byte ratio**, is how much math a kernel must do per byte it reads to keep compute busy. An H100 SXM does about 989 TFLOP/s of dense BF16 and moves 3.35 TB/s, so about **295 FLOPs per byte** ([NVIDIA, checked 2026-12](https://www.nvidia.com/en-us/data-center/h100/); the page lists 1,979 TFLOP/s *with* sparsity).
@@ -60,11 +80,29 @@ So decode is memory-bound mainly because **every step re-reads all the weights (
 
 > **A note on the book.** *Inference Engineering* (Kiely, 2026) shows decode is memory-bound with a worked example of naive attention that gets an intensity of about 62. That example uses full 4,096 × 128 query matrices, which is the shape of prefill, and its low intensity comes from writing the N × N score matrix to memory, which is exactly what FlashAttention avoids. The conclusion is right, but the weight-reading argument above is the main reason.
 
+> **Try it:** [Roofline explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html) — slide the tokens per step from one (decode) to thousands (prefill) and watch the point climb the memory slope until it hits the compute roof.
+
 ### Batching
 
 Batching runs many users' sequences through the same step. One trip through the weights now produces one token for *each* of them, so total throughput rises almost for free while decode is memory-bound. Prefill already keeps the GPU busy, so the big win is in decode.
 
 Modern engines use **continuous batching** (introduced by [Orca](https://www.usenix.org/conference/osdi22/presentation/yu)): requests join and leave the running batch at every step instead of waiting for a group to form. The real cost of a bigger batch is that each step gets slower (more math, and more KV cache to read), so each user's tokens arrive a little more slowly, and every user's cache takes memory. Choosing the batch size trades total throughput against per-user speed.
+
+```mermaid
+flowchart LR
+  W[("Weights in HBM<br/>read once per step")]:::memory --> S{{"One decode step<br/>batch of 64"}}:::compute
+  U["Users 1 … 64<br/>each needs its next token"]:::neutral --> S
+  KV[("64 KV caches<br/>one per sequence")]:::cache --> S
+  S --> O["64 new tokens<br/>for one weight read"]:::compute
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1.5px,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1.5px,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1.5px,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1.5px,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1.5px,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Batching: every sequence in the batch shares one read of the weights, so total throughput rises while decode is memory-bound. Each sequence's own KV cache is still read separately.*
 
 ### The two ceilings on context
 
@@ -97,7 +135,7 @@ linear_layer_intensity(1, 4096, 14336)             # ~1   -> decode, batch 1
 linear_layer_intensity(4096, 4096, 14336)          # ~1,800 -> prefill
 ```
 
-Lab notebook: planned.
+Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html). Lab notebook: planned.
 
 ## Numbers that matter
 
@@ -117,6 +155,7 @@ Lab notebook: planned.
 ## What changed
 
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with gaps filled in.
+- 2026-12: Added diagrams and an interactive widget.
 
 ## Open questions
 
