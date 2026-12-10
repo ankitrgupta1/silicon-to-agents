@@ -6,7 +6,7 @@ The physical machines that do the math, and the limits (compute, memory bandwidt
 
 | Topic | What it covers | Status |
 |---|---|---|
-| GPU architecture | SMs, warps, tensor cores, the memory hierarchy, arithmetic intensity | planned |
+| [GPU architecture and generations](gpu-architecture.md) | SMs, tensor and CUDA cores, the memory hierarchy, Hopper to Rubin, why FP4 needs new silicon, instances and MIG, other accelerators, local inference | **draft** |
 | Number formats | FP32, BF16, FP8, FP4 (NVFP4, MXFP4) and what each costs | planned |
 | Current accelerators | NVIDIA, AMD Instinct, Google TPUs, Trainium, wafer-scale and inference chips | planned |
 | Memory (HBM) | HBM generations, capacity vs bandwidth, offload tiers | planned |

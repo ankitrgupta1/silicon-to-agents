@@ -23,6 +23,8 @@ project:
             - file: prereqs/backprop.md
             - file: prereqs/pytorch.md
         - file: 00-hardware/hardware.md
+          children:
+            - file: 00-hardware/gpu-architecture.md
         - file: 01-systems/systems.md
         - file: 02-distributed/distributed.md
         - file: 03-foundations/foundations.md
