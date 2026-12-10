@@ -11,7 +11,7 @@ The physical machines that do the math, and the limits (compute, memory bandwidt
 | Current accelerators | NVIDIA, AMD Instinct, Google TPUs, Trainium, wafer-scale and inference chips | planned |
 | Memory (HBM) | HBM generations, capacity vs bandwidth, offload tiers | planned |
 | Interconnects | NVLink/NVSwitch, PCIe, InfiniBand vs Ethernet, UALink, TPU ICI | planned |
-| Datacenter physics | Power, liquid cooling, cost per token, total cost of ownership | planned |
+| [Datacenter physics](datacenter-physics.md) | Power and liquid cooling, where the power comes from, tokens per watt (cost per token and reliability planned) | **draft** |
 | Hardware cards | Versioned, sourced spec sheets used by the calculators | planned |
 
 ## Start here
