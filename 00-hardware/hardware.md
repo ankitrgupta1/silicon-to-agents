@@ -9,7 +9,7 @@ The physical machines that do the math, and the limits (compute, memory bandwidt
 | GPU architecture | SMs, warps, tensor cores, the memory hierarchy, arithmetic intensity | planned |
 | Number formats | FP32, BF16, FP8, FP4 (NVFP4, MXFP4) and what each costs | planned |
 | Current accelerators | NVIDIA, AMD Instinct, Google TPUs, Trainium, wafer-scale and inference chips | planned |
-| Memory (HBM) | HBM generations, capacity vs bandwidth, offload tiers | planned |
+| [Memory (HBM)](hbm.md) | How HBM is built, where its bandwidth comes from, wide vs fast, scarcity, High Bandwidth Flash | **draft** |
 | Interconnects | NVLink/NVSwitch, PCIe, InfiniBand vs Ethernet, UALink, TPU ICI | planned |
 | Datacenter physics | Power, liquid cooling, cost per token, total cost of ownership | planned |
 | Hardware cards | Versioned, sourced spec sheets used by the calculators | planned |
