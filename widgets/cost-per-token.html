@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost per token: which GPU is really cheaper?</title>
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fa; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0;
+    --a:#2f6feb; --b:#8250df; --green:#1a7f37; --red:#cf222e; --amber:#bf8700;
+    --aSoft:rgba(47,111,235,.10); --bSoft:rgba(130,80,223,.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d;
+      --a:#4493f8; --b:#ab7df8; --green:#3fb950; --red:#f85149; --amber:#d29922;
+      --aSoft:rgba(68,147,248,.12); --bSoft:rgba(171,125,248,.12); }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:12px; background:var(--card); }
+  .card.a { border-top:4px solid var(--a); } .card.b { border-top:4px solid var(--b); }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 2px; }
+  label b { color:var(--fg); font-weight:600; float:right; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; }
+  .a input { accent-color:var(--a); } .b input { accent-color:var(--b); } .api input { accent-color:var(--green); }
+  .price { font-size:26px; font-weight:700; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .price small { font-size:13px; font-weight:400; color:var(--muted); }
+  .win { display:inline-block; margin-left:6px; font-size:12px; padding:2px 8px; border-radius:999px; background:var(--green); color:#fff; vertical-align:middle; }
+  .panel { border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:14px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { fill:var(--muted); font:11px system-ui,sans-serif; }
+  .verdict { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:14px; background:var(--card); border-left:4px solid var(--green); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 20px; }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body>
+<h1>Cost per token: which GPU is really cheaper?</h1>
+<p class="sub">Price per hour ÷ tokens actually served per hour. A faster, pricier GPU can be cheaper per token, but only while you keep it busy.</p>
+
+<div class="pair">
+  <div class="card a"><h2>GPU A</h2>
+    <label for="ah">Price per hour <b id="ahV"></b></label><input id="ah" type="range" min="0.5" max="12" step="0.1" value="2">
+    <label for="at">Capacity (tokens per second, fully busy) <b id="atV"></b></label><input id="at" type="range" min="100" max="5000" step="1" value="556">
+    <label for="au">Utilization <b id="auV"></b></label><input id="au" type="range" min="0.05" max="1" step="0.01" value="1">
+    <div class="price" id="ap"></div>
+  </div>
+  <div class="card b"><h2>GPU B</h2>
+    <label for="bh">Price per hour <b id="bhV"></b></label><input id="bh" type="range" min="0.5" max="12" step="0.1" value="4">
+    <label for="bt">Capacity (tokens per second, fully busy) <b id="btV"></b></label><input id="bt" type="range" min="100" max="5000" step="1" value="1667">
+    <label for="bu">Utilization <b id="buV"></b></label><input id="bu" type="range" min="0.05" max="1" step="0.01" value="1">
+    <div class="price" id="bp"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Cost per million tokens as utilization changes</h2>
+  <svg id="plot" viewBox="0 0 640 240" role="img" aria-label="Cost per million tokens versus utilization for both GPUs"></svg>
+  <div class="verdict" id="verdict"></div>
+</div>
+
+<div class="panel api">
+  <h2>Self-host GPU B or call an API?</h2>
+  <div class="grid">
+    <div><label for="gp">API price per million tokens <b id="gpV"></b></label><input id="gp" type="range" min="0.1" max="15" step="0.1" value="1"></div>
+    <div><label for="ng">GPUs you'd reserve <b id="ngV"></b></label><input id="ng" type="range" min="1" max="64" step="1" value="8"></div>
+  </div>
+  <div class="verdict" id="api"></div>
+</div>
+
+<div class="note">Below about 20% utilization costs climb steeply off the top of the chart. Defaults are the session's example: $2/h serving 2M tokens/h versus $4/h serving 6M tokens/h. Prices are illustrative; real ones vary by provider, contract and model. Self-hosting cost assumes reserved GPUs billed 730 hours a month and ignores engineering time. Same formulas as <code>s2a.economics</code>.</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S2A = {
+  costPerMillion(hourly, tokensPerHour, util = 1) {
+    if (hourly < 0 || tokensPerHour <= 0 || !(util > 0 && util <= 1)) throw new Error("bad inputs");
+    return hourly / (tokensPerHour * util / 1e6);
+  },
+  selfHostMonthly(gpus, hourly, hours = 730) { return gpus * hourly * hours; },
+  breakevenTokensPerMonth(gpus, hourly, apiPrice, hours = 730) { return S2A.selfHostMonthly(gpus, hourly, hours) / apiPrice * 1e6; },
+};
+window.S2A = S2A;
+const money = (x) => x >= 100 ? "$" + Math.round(x).toLocaleString() : "$" + x.toFixed(2);
+const big = (x) => x >= 1e9 ? (x / 1e9).toFixed(1) + "B" : x >= 1e6 ? (x / 1e6).toFixed(1) + "M" : Math.round(x).toLocaleString();
+
+function draw(A, B) {
+  const W = 640, H = 240, L = 52, R = 14, T = 12, Bm = 32;
+  const us = Array.from({ length: 96 }, (_, i) => 0.05 + i * 0.01);
+  const ca = us.map((u) => S2A.costPerMillion(A.h, A.t * 3600, u)), cb = us.map((u) => S2A.costPerMillion(B.h, B.t * 3600, u));
+  const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 2, 2.5, 5, 10]) if (m * e >= v) return m * e; return 10 * e; };
+  const ymax = nice(Math.max(ca[15], cb[15]));   // scale to show 20%–100% utilization clearly
+  const x = (u) => L + (u - 0.05) / 0.95 * (W - L - R), y = (v) => H - Bm - Math.min(v, ymax) / ymax * (H - T - Bm);
+  let s = "";
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${money(v)}</text>`; }
+  for (const u of [0.25, 0.5, 0.75, 1]) s += `<text x="${x(u)}" y="${H - Bm + 15}" text-anchor="middle">${u * 100}%</text>`;
+  s += `<text x="${(W + L) / 2}" y="${H - 2}" text-anchor="middle">utilization (share of the hour the GPU is busy)</text>`;
+  const path = (cs, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${cs.map((c, i) => c <= ymax ? `${x(us[i]).toFixed(1)},${y(c).toFixed(1)}` : "").filter(Boolean).join(" ")}"/>`;
+  s += path(ca, "var(--a)") + path(cb, "var(--b)");
+  for (const [o, col] of [[A, "var(--a)"], [B, "var(--b)"]]) {
+    const c = S2A.costPerMillion(o.h, o.t * 3600, o.u);
+    s += `<circle cx="${x(o.u)}" cy="${y(c)}" r="9" fill="${col}" opacity=".2"/><circle cx="${x(o.u)}" cy="${y(c)}" r="5" fill="${col}"/>`;
+  }
+  s += `<text x="${W - R}" y="${T + 10}" text-anchor="end"><tspan style="fill:var(--a);font-weight:600">● GPU A</tspan>   <tspan style="fill:var(--b);font-weight:600">● GPU B</tspan>   dots = your utilization</text>`;
+  $("plot").innerHTML = s;
+}
+
+function update() {
+  const A = { h: +$("ah").value, t: +$("at").value, u: +$("au").value }, B = { h: +$("bh").value, t: +$("bt").value, u: +$("bu").value };
+  for (const [k, o] of [["a", A], ["b", B]]) {
+    $(k + "hV").textContent = "$" + o.h.toFixed(2); $(k + "tV").textContent = o.t.toLocaleString() + " (" + big(o.t * 3600) + "/h)"; $(k + "uV").textContent = Math.round(o.u * 100) + "%";
+  }
+  const ca = S2A.costPerMillion(A.h, A.t * 3600, A.u), cb = S2A.costPerMillion(B.h, B.t * 3600, B.u);
+  $("ap").innerHTML = money(ca) + ` <small>per million tokens</small>` + (ca < cb ? `<span class="win">cheaper</span>` : "");
+  $("bp").innerHTML = money(cb) + ` <small>per million tokens</small>` + (cb < ca ? `<span class="win">cheaper</span>` : "");
+  const priceRatio = B.h / A.h, speedRatio = B.t / A.t;
+  const winner = cb < ca ? "B" : "A";
+  $("verdict").innerHTML = `GPU B costs <b>${priceRatio.toFixed(1)}×</b> as much per hour and serves <b>${speedRatio.toFixed(1)}×</b> as many tokens when busy. At these utilizations <b>GPU ${winner}</b> is cheaper per token, by ${Math.round(Math.abs(ca - cb) / Math.max(ca, cb) * 100)}%.` + (A.u !== B.u ? ` Note how much the utilization gap matters: a GPU you pay for while idle serves nothing.` : ` Try lowering GPU B's utilization to see when the cheaper card wins.`);
+  draw(A, B);
+  const gp = +$("gp").value, ng = +$("ng").value;
+  $("gpV").textContent = "$" + gp.toFixed(2); $("ngV").textContent = ng;
+  const monthly = S2A.selfHostMonthly(ng, B.h), be = S2A.breakevenTokensPerMonth(ng, B.h, gp), cap = ng * B.t * 3600 * 730;
+  $("api").innerHTML = `${ng} × GPU B costs <b>${money(monthly)}</b> a month whether busy or not, and can serve up to <b>${big(cap)}</b> tokens a month. At ${money(gp)} per million, the API costs the same at <b>${big(be)}</b> tokens a month. ` +
+    (be > cap ? `That's more than these GPUs can serve, so <b>the API is cheaper</b> at any volume they could handle.` : `Above that volume (and up to ${big(cap)}), <b>self-hosting is cheaper</b>; below it, the API wins.`);
+}
+for (const el of document.querySelectorAll("input")) el.addEventListener("input", update);
+update();
+</script>
+</body>
+</html>

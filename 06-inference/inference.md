@@ -12,7 +12,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 | Speculative decoding | Draft models, Medusa, EAGLE, multi-token prediction heads | planned |
 | Serving engines | vLLM, SGLang, TensorRT-LLM, llama.cpp/Ollama, MLX | planned |
 | Disaggregated serving | Splitting prefill and decode; KV-aware routing | planned |
-| Inference cost | Tokens per dollar, latency targets | planned |
+| [Inference cost and product decisions](inference-cost.md) | API vs self-hosting, knowing your app, model selection, cost per token and utilization, latency percentiles and end-to-end latency | **draft** |
 
 ## Try it
 
