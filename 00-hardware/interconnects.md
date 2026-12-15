@@ -1,6 +1,6 @@
 ---
 id: hardware.interconnects
-title: Interconnects: NVLink, InfiniBand and Ethernet
+title: "Interconnects: NVLink, InfiniBand and Ethernet"
 layer: 00-hardware
 pathways: [practitioner]
 level: intermediate
