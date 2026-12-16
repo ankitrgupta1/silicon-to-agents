@@ -6,6 +6,8 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html), linked from `06-inference/quantization.md`.
+- Topic page: [Quantization](06-inference/quantization.md), with simulated FP4/FP8/INT block quantization (`s2a.quant`).
 - Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html), linked from `06-inference/fundamentals.md`.
 - Topic page: [Inference fundamentals](06-inference/fundamentals.md), with roofline and decode-floor arithmetic (`s2a.roofline`).
 - Topic page: [RAG basics](07-applications/rag.md), with chunking, BM25, dense and hybrid retrieval and evaluation (`s2a.rag`) and a [RAG lab](labs/rag.ipynb) that searches this repository.
