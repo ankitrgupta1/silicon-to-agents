@@ -29,3 +29,13 @@ def test_end_to_end_and_agents():
     assert end_to_end_seconds({"network": 0.05, "queue": 0.2, "ttft": 0.3, "stream": 2.0}) == pytest.approx(2.55)
     # 5 calls, each 0.5 s to first token + 200 tokens at 100 tok/s, plus 1 s tools between.
     assert agent_latency(5, 0.5, 200, 100, tool_seconds=1.0) == pytest.approx(16.5)
+
+
+def test_error_budget_and_goodput():
+    from s2a.economics import error_budget, goodput, slo_attainment
+    assert error_budget(0.99, 1_000_000) == pytest.approx(10_000)
+    lat = [0.2, 0.3, 0.4, 0.6, 0.9, 0.25, 0.35, 0.45, 0.7, 0.1]
+    assert slo_attainment(lat, 0.5) == 0.7
+    assert goodput(lat, 0.5, seconds=2) == 3.5     # throughput would be 5 req/s
+    with pytest.raises(ValueError):
+        error_budget(1.5, 10)
