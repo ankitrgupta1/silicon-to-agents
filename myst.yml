@@ -39,6 +39,7 @@ project:
             - file: 05-training/tiny-gpt.md
         - file: 06-inference/inference.md
           children:
+            - file: 06-inference/fundamentals.md
             - file: 06-inference/kv-cache.md
         - file: 07-applications/applications.md
           children:
