@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
 - [Inference cost](06-inference/inference-cost.md): SLOs, error budgets and goodput, building a small eval set, and pricing models, with `error_budget`, `slo_attainment` and `goodput` in `s2a.economics`.
 - Topic page: [Inference cost and product decisions](06-inference/inference-cost.md), with cost-per-token and break-even helpers (`s2a.economics`) and an interactive [cost per token calculator](https://ankitrgupta1.github.io/silicon-to-agents/widgets/cost-per-token.html).
 - Topic page: [Interconnects](00-hardware/interconnects.md), with link-time, all-reduce and flow-control helpers (`s2a.interconnect`).
