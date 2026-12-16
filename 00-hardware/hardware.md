@@ -10,7 +10,7 @@ The physical machines that do the math, and the limits (compute, memory bandwidt
 | Number formats | FP32, BF16, FP8, FP4 (NVFP4, MXFP4) and what each costs | planned |
 | Current accelerators | NVIDIA, AMD Instinct, Google TPUs, Trainium, wafer-scale and inference chips | planned |
 | [Memory (HBM)](hbm.md) | How HBM is built, where its bandwidth comes from, wide vs fast, scarcity, High Bandwidth Flash | **draft** |
-| Interconnects | NVLink/NVSwitch, PCIe, InfiniBand vs Ethernet, UALink, TPU ICI | planned |
+| [Interconnects](interconnects.md) | NVLink/NVSwitch, InfiniBand vs Ethernet (RoCE, Ultra Ethernet), RDMA, credit-based flow control; PCIe, UALink and TPU ICI planned | **draft** |
 | [Datacenter physics](datacenter-physics.md) | Power and liquid cooling, where the power comes from, tokens per watt, reliability at scale | **draft** |
 | Hardware cards | Versioned, sourced spec sheets used by the calculators | planned |
 
