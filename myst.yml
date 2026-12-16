@@ -34,6 +34,7 @@ project:
         - file: 04-architectures/architectures.md
           children:
             - file: 04-architectures/transformer.md
+            - file: 04-architectures/moe.md
         - file: 05-training/training.md
           children:
             - file: 05-training/tiny-gpt.md
