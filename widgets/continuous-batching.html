@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuous batching, step by step · silicon-to-agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --decode: #2f6feb; --decode-soft: #dbe7ff; --prefill: #bf8700; --prefill-soft: #fff1c2;
+    --done: #1a7f37; --done-soft: #d8f5df; --you: #8250df; --you-soft: #ece2ff; --empty: #eef1f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --decode: #4493f8; --decode-soft: #12264a; --prefill: #d29922; --prefill-soft: #3a2a07;
+      --done: #3fb950; --done-soft: #0f2d18; --you: #ab7df8; --you-soft: #2a1a4a; --empty: #21262d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .controls { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .controls { grid-template-columns: repeat(3, 1fr); } }
+  label { display: block; font-size: 13px; color: var(--muted); }
+  label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--decode); }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+           border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  button.primary { background: var(--decode); border-color: var(--decode); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .stepno { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+  .narration { font-size: 16px; min-height: 48px; }
+  .budget { display: flex; height: 30px; border-radius: 10px; overflow: hidden; background: var(--empty); border: 1px solid var(--line); }
+  .budget div { height: 100%; transition: width .35s ease; }
+  .seg-decode { background: var(--decode); }
+  .seg-prefill { background: var(--prefill); }
+  .seg-you { background: var(--you); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .budget-label { font-variant-numeric: tabular-nums; font-size: 14px; margin-top: 6px; }
+  .seats { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  @media (min-width: 640px) { .seats { grid-template-columns: repeat(16, 1fr); } }
+  .seat { aspect-ratio: 1; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+          font-size: 10px; font-weight: 600; border: 1px solid transparent; transition: background .3s, transform .3s; }
+  .seat.empty { background: transparent; border: 1px dashed var(--line); }
+  .seat.decode { background: var(--decode-soft); color: var(--decode); border-color: var(--decode); }
+  .seat.prefill { background: var(--prefill-soft); color: var(--prefill); border-color: var(--prefill); }
+  .seat.finished { background: var(--done-soft); color: var(--done); border-color: var(--done); }
+  .seat.you { box-shadow: 0 0 0 2px var(--you); }
+  .seat.you.prefill { background: var(--you-soft); color: var(--you); border-color: var(--you); }
+  .seat.joined { transform: scale(1.12); }
+  .queue { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; align-items: center; }
+  .chip { border-radius: 999px; padding: 3px 10px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); }
+  .chip.you { border-color: var(--you); color: var(--you); font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .you-bar { height: 12px; border-radius: 6px; background: var(--empty); overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
+  .you-bar div { height: 100%; background: var(--you); transition: width .35s ease; }
+  .row { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .row { grid-template-columns: 1fr 1fr; } }
+  .history { display: flex; align-items: flex-end; gap: 2px; height: 70px; overflow-x: auto; padding-bottom: 2px; }
+  .history .col { width: 8px; flex: 0 0 8px; display: flex; flex-direction: column-reverse; border-radius: 2px; overflow: hidden; background: var(--empty); height: 100%; cursor: pointer; }
+  .history .col.future { opacity: .28; }
+  .history .col.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .stat { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  a { color: var(--decode); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Continuous batching, step by step</h1>
+  <p class="sub">Every step is one pass through the model. Requests already being answered get one token each; your long prompt rides along in chunks, using whatever token budget is left. Finished requests leave and queued ones join at the very next step.</p>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <div class="controls">
+      <label>Max requests in the batch (seats) <b id="seqsV"></b><input id="seqs" type="range" min="4" max="64" step="1" value="32"></label>
+      <label>Token budget per step <b id="budV"></b><input id="bud" type="range" min="1000" max="16000" step="500" value="8000"></label>
+      <label>Your prompt length (tokens) <b id="promptV"></b><input id="prompt" type="range" min="1000" max="60000" step="1000" value="30000"></label>
+    </div>
+    <div class="buttons">
+      <button id="reset">Reset</button>
+      <button id="back">◀ Back</button>
+      <button id="step" class="primary">Step ▶</button>
+      <button id="play">Play</button>
+      <span class="stepno" id="stepno"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What happens in this step</h2>
+    <div class="narration" id="narr"></div>
+  </section>
+
+  <section class="card">
+    <h2>Token budget for this step</h2>
+    <div class="budget" id="budget"></div>
+    <div class="budget-label" id="budlabel"></div>
+    <div class="legend"><span><i style="background:var(--decode)"></i>decode: 1 token per request</span><span><i style="background:var(--prefill)"></i>other prefill</span><span><i style="background:var(--you)"></i>your prompt chunk</span><span><i style="background:var(--empty);border:1px solid var(--line)"></i>unused</span></div>
+  </section>
+
+  <section class="card">
+    <h2>The batch (one seat per request)</h2>
+    <div class="seats" id="seats"></div>
+    <div class="legend"><span><i style="background:var(--decode)"></i>decoding</span><span><i style="background:var(--prefill)"></i>prefilling</span><span><i style="background:var(--done)"></i>finished this step, seat frees up</span><span><i style="background:transparent;border:1px dashed var(--line)"></i>free seat</span></div>
+  </section>
+
+  <div class="row">
+    <section class="card">
+      <h2>Waiting queue</h2>
+      <div class="queue" id="queue"></div>
+      <p class="muted" id="qwhy"></p>
+    </section>
+    <section class="card">
+      <h2>Your request</h2>
+      <div class="muted" id="youstate"></div>
+      <div class="you-bar"><div id="youbar" style="width:0"></div></div>
+      <div class="stat" id="youttft"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Tokens per step, whole run</h2>
+    <div class="history" id="history"></div>
+    <p class="muted">Tall amber/purple columns are steps doing prefill; short blue ones are pure decode. Faded columns are still to come. Click a column to jump to that step.</p>
+  </section>
+
+  <p class="muted">The simulation mirrors <code>s2a.serving.simulate_batching</code> in the <a href="https://github.com/ankitrgupta1/silicon-to-agents">silicon-to-agents</a> repo. It's a teaching model of a vLLM-style scheduler, not vLLM itself: real engines also manage KV-cache blocks, preemption and priorities.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  function simulateBatching(requests, maxSeqs, maxTokens, kvCapacity) {
+    if (maxSeqs <= 0 || maxTokens <= 0) throw new Error("caps must be positive");
+    var reqs = requests.map(function (r, i) { return { id: r.id, arrival: r.arrival, prompt: r.prompt, output: r.output, done_prompt: 0, generated: 0, _i: i }; });
+    reqs.sort(function (a, b) { return a.arrival - b.arrival || a._i - b._i; });
+    var waiting = [], running = [], steps = [], pending = reqs.slice(), snaps = [];
+    for (var step = 0; step < 10000; step++) {
+      while (pending.length && pending[0].arrival <= step) waiting.push(pending.shift());
+      if (!(waiting.length || running.length || pending.length)) break;
+      var budget = maxTokens, work = [], admitted = [];
+      for (var k = 0; k < running.length; k++) {
+        var r = running[k];
+        if (budget === 0) break;
+        var left = r.prompt - r.done_prompt;
+        var n = left > 0 ? Math.min(left, budget) : 1;
+        work.push([r, left > 0 ? "prefill" : "decode", n]);
+        budget -= n;
+      }
+      var kvUsed = running.reduce(function (s, r) { return s + r.done_prompt + r.generated; }, 0);
+      while (waiting.length && running.length < maxSeqs && budget > 0) {
+        var w = waiting[0];
+        if (kvCapacity != null && kvUsed + w.prompt + w.output > kvCapacity) break;
+        waiting.shift(); running.push(w); admitted.push(w.id);
+        kvUsed += w.prompt + w.output;
+        var m = Math.min(w.prompt, budget);
+        work.push([w, "prefill", m]); budget -= m;
+      }
+      var finished = [];
+      work.forEach(function (x) {
+        var r = x[0];
+        if (x[1] === "prefill") { r.done_prompt += x[2]; if (r.done_prompt === r.prompt) r.generated += 1; }
+        else r.generated += 1;
+        if (r.done_prompt === r.prompt && r.generated >= r.output) finished.push(r.id);
+      });
+      var seatState = running.map(function (r) {
+        var did = work.filter(function (x) { return x[0] === r; })[0];
+        return { id: r.id, kind: did ? did[1] : "idle", n: did ? did[2] : 0, finished: finished.indexOf(r.id) >= 0,
+                 joined: admitted.indexOf(r.id) >= 0, done_prompt: r.done_prompt, prompt: r.prompt, generated: r.generated, output: r.output };
+      });
+      running = running.filter(function (r) { return finished.indexOf(r.id) < 0; });
+      steps.push({ step: step, work: work.map(function (x) { return [x[0].id, x[1], x[2]]; }), admitted: admitted,
+                   finished: finished, queue: waiting.length, running: running.length + finished.length, tokens: maxTokens - budget });
+      snaps.push({ seats: seatState, queue: waiting.map(function (r) { return r.id; }) });
+    }
+    return { steps: steps, snaps: snaps };
+  }
+  function sessionScenario(yourPrompt, yourOutput) {
+    if (yourOutput == null) yourOutput = 40;
+    var reqs = [], i, j;
+    for (i = 0; i < 30; i++) reqs.push({ id: "u" + (i + 1), arrival: 0, prompt: 200, output: 8 + (i * 7) % 50 });
+    reqs.push({ id: "you", arrival: 1, prompt: yourPrompt, output: yourOutput });
+    for (j = 0; j < 10; j++) reqs.push({ id: "n" + (j + 1), arrival: 3 + 2 * j, prompt: 300 + 100 * (j % 4), output: 10 + (j * 5) % 30 });
+    return reqs;
+  }
+  window.S2A = { simulateBatching: function (r, s, t, kv) { return simulateBatching(r, s, t, kv).steps; }, sessionScenario: sessionScenario };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (x) { return x.toLocaleString("en-US"); };
+  var sim, cur = 0, timer = null, maxSeqs, maxTokens, yourPrompt;
+
+  function rebuild() {
+    maxSeqs = +$("seqs").value; maxTokens = +$("bud").value; yourPrompt = +$("prompt").value;
+    $("seqsV").textContent = maxSeqs; $("budV").textContent = fmt(maxTokens); $("promptV").textContent = fmt(yourPrompt);
+    sim = simulateBatching(sessionScenario(yourPrompt), maxSeqs, maxTokens);
+    cur = Math.min(cur, sim.steps.length - 1);
+    render();
+  }
+  function youFirstStep() {
+    var last = null;
+    sim.steps.forEach(function (s) { s.work.forEach(function (w) { if (w[0] === "you" && w[1] === "prefill") last = s.step; }); });
+    return last;
+  }
+  function narrate(s, snap) {
+    var dec = s.work.filter(function (w) { return w[1] === "decode"; }).length;
+    var you = s.work.filter(function (w) { return w[0] === "you"; })[0];
+    var others = s.work.filter(function (w) { return w[1] === "prefill" && w[0] !== "you"; });
+    var parts = [];
+    if (s.step === 0) parts.push("30 users' short prompts (200 tokens each) arrive together and are all prefilled in one pass: 6,000 tokens. Each gets its first token.");
+    else {
+      if (dec) parts.push(dec + " request" + (dec > 1 ? "s" : "") + " in decode get one token each (" + dec + " tokens).");
+      if (others.length) parts.push(others.map(function (w) { return w[0]; }).join(", ") + (others.length > 1 ? " are" : " is") + " prefilled (" + fmt(others.reduce(function (a, w) { return a + w[2]; }, 0)) + " tokens).");
+      if (you) {
+        var yState = snap.seats.filter(function (x) { return x.id === "you"; })[0];
+        parts.push(yState.done_prompt === yState.prompt && yState.generated === 1
+          ? "Your last chunk of " + fmt(you[2]) + " tokens finishes prefill, and your first token comes out."
+          : "Your prompt gets the leftover budget: a chunk of " + fmt(you[2]) + " tokens (" + fmt(yState.done_prompt) + " of " + fmt(yState.prompt) + " done). Its KV cache is saved, so the next chunk builds on it.");
+      }
+    }
+    if (s.admitted.length && s.step > 0) parts.push("Joined this step: " + s.admitted.join(", ") + ".");
+    if (s.finished.length) parts.push("Finished and left: " + s.finished.join(", ") + ".");
+    return parts.join(" ");
+  }
+  function render() {
+    var s = sim.steps[cur], snap = sim.snaps[cur];
+    $("stepno").textContent = "Step " + cur + " of " + (sim.steps.length - 1);
+    $("back").disabled = cur === 0; $("step").disabled = cur === sim.steps.length - 1;
+    $("narr").textContent = narrate(s, snap);
+    var dec = 0, pre = 0, you = 0;
+    s.work.forEach(function (w) { if (w[0] === "you") you += w[2]; else if (w[1] === "decode") dec += w[2]; else pre += w[2]; });
+    var pct = function (x) { return (100 * x / maxTokens) + "%"; };
+    $("budget").innerHTML = '<div class="seg-decode" style="width:' + pct(dec) + '"></div><div class="seg-prefill" style="width:' + pct(pre) + '"></div><div class="seg-you" style="width:' + pct(you) + '"></div>';
+    $("budlabel").textContent = fmt(dec) + " decode + " + fmt(pre) + " other prefill + " + fmt(you) + " yours = " + fmt(s.tokens) + " of " + fmt(maxTokens) + " tokens";
+    var html = "";
+    for (var i = 0; i < maxSeqs; i++) {
+      var x = snap.seats[i];
+      if (!x) { html += '<div class="seat empty"></div>'; continue; }
+      var cls = x.finished ? "finished" : x.kind;
+      html += '<div class="seat ' + cls + (x.id === "you" ? " you" : "") + (x.joined && cur > 0 ? " joined" : "") + '" title="' + x.id + '">' + (x.id === "you" ? "you" : x.id) + "</div>";
+    }
+    $("seats").innerHTML = html;
+    $("queue").innerHTML = snap.queue.length ? snap.queue.map(function (q) { return '<span class="chip' + (q === "you" ? " you" : "") + '">' + q + "</span>"; }).join("") : '<span class="muted">empty</span>';
+    var full = snap.seats.length >= maxSeqs, noBudget = s.tokens >= maxTokens;
+    $("qwhy").textContent = snap.queue.length ? (full ? "Waiting because every seat is taken: a request must finish first." : noBudget ? "Waiting because this step's token budget is used up: they join next step." : "") : "Nobody waiting.";
+    var ys = null; for (var k = 0; k <= cur; k++) sim.snaps[k].seats.forEach(function (z) { if (z.id === "you") ys = z; });
+    var ft = youFirstStep();
+    if (!ys) { $("youstate").textContent = "Not arrived yet (you join the queue at step 1)."; $("youbar").style.width = "0"; $("youttft").textContent = ""; }
+    else {
+      var prefDone = ys.done_prompt >= ys.prompt;
+      $("youstate").textContent = prefDone ? "Prefill done. Decoding: " + ys.generated + " of " + ys.output + " tokens written." : "Prefill: " + fmt(ys.done_prompt) + " of " + fmt(ys.prompt) + " prompt tokens.";
+      $("youbar").style.width = (prefDone ? 100 * ys.generated / ys.output : 100 * ys.done_prompt / ys.prompt) + "%";
+      $("youttft").textContent = cur >= ft ? "First token at step " + ft + ", after " + ft + " passes" : "First token expected at step " + ft;
+    }
+    var h = "";
+    sim.steps.forEach(function (st, idx) {
+      var d = 0, p = 0, y = 0;
+      st.work.forEach(function (w) { if (w[0] === "you") y += w[2]; else if (w[1] === "decode") d += w[2]; else p += w[2]; });
+      var f = function (v) { return (100 * v / maxTokens) + "%"; };
+      h += '<div class="col' + (idx === cur ? " cur" : idx > cur ? " future" : "") + '" data-i="' + idx + '" title="step ' + idx + ': ' + st.tokens + ' tokens">' +
+           '<div style="height:' + f(d) + ';background:var(--decode)"></div><div style="height:' + f(p) + ';background:var(--prefill)"></div><div style="height:' + f(y) + ';background:var(--you)"></div></div>';
+    });
+    $("history").innerHTML = h;
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; } }
+  $("step").onclick = function () { stop(); if (cur < sim.steps.length - 1) { cur++; render(); } };
+  $("back").onclick = function () { stop(); if (cur > 0) { cur--; render(); } };
+  $("reset").onclick = function () { stop(); cur = 0; render(); };
+  $("play").onclick = function () {
+    if (timer) return stop();
+    if (cur >= sim.steps.length - 1) cur = 0;
+    $("play").textContent = "Pause";
+    timer = setInterval(function () { if (cur >= sim.steps.length - 1) return stop(); cur++; render(); }, 700);
+  };
+  $("history").onclick = function (e) { var c = e.target.closest(".col"); if (c) { stop(); cur = +c.dataset.i; render(); } };
+  ["seqs", "bud", "prompt"].forEach(function (id) { $(id).oninput = function () { stop(); rebuild(); }; });
+  rebuild();
+})();
+</script>
+</body>
+</html>
