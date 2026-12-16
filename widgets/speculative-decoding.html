@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speculative decoding, step by step</title>
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fa; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0;
+    --blue:#2f6feb; --amber:#bf8700; --green:#1a7f37; --red:#cf222e; --violet:#8250df;
+    --greenSoft:rgba(26,127,55,.12); --redSoft:rgba(207,34,46,.10); --violetSoft:rgba(130,80,223,.12); --blueSoft:rgba(47,111,235,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d;
+      --blue:#4493f8; --amber:#d29922; --green:#3fb950; --red:#f85149; --violet:#ab7df8;
+      --greenSoft:rgba(63,185,80,.15); --redSoft:rgba(248,81,73,.14); --violetSoft:rgba(171,125,248,.15); --blueSoft:rgba(68,147,248,.14); }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:36px; }
+  .lane { font-size:12px; color:var(--muted); width:92px; flex:none; }
+  .tok { padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); font-variant-numeric:tabular-nums; transition:all .25s; }
+  .tok.ctx { color:var(--muted); }
+  .tok.new { border-color:var(--green); background:var(--greenSoft); }
+  .tok.draft { border-style:dashed; border-color:var(--violet); background:var(--violetSoft); }
+  .tok.ok { border-color:var(--green); background:var(--greenSoft); }
+  .tok.no { border-color:var(--red); background:var(--redSoft); text-decoration:line-through; color:var(--muted); }
+  .tok.fix { border-color:var(--blue); background:var(--blueSoft); font-weight:600; }
+  .tok.dim { opacity:.35; }
+  .controls { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  button { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .explain { margin-top:10px; font-size:14px; min-height:42px; }
+  .counter { font-size:12px; color:var(--muted); margin-top:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 20px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:2px; }
+  label b { color:var(--fg); font-weight:600; float:right; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--blue); }
+  svg { width:100%; height:auto; display:block; margin-top:8px; }
+  svg text { fill:var(--muted); font:11px system-ui,sans-serif; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:10px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--bg); }
+  .stat .v { font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body>
+<h1>Speculative decoding, step by step</h1>
+<p class="sub">A cheap guesser drafts the next few tokens. The big model checks them all in one pass, keeps guesses up to the first mismatch, and adds its own token there.</p>
+
+<div class="card">
+  <h2>1 · Watch one round at a time</h2>
+  <div class="row"><span class="lane">Text so far</span><span id="ctx" class="row"></span></div>
+  <div class="row"><span class="lane">Draft guesses</span><span id="draft" class="row"></span></div>
+  <div class="row"><span class="lane">Big model would say</span><span id="target" class="row"></span></div>
+  <div class="explain" id="explain"></div>
+  <div class="controls"><button class="primary" id="next">Next step</button><button id="reset">Restart</button></div>
+  <div class="counter" id="counter"></div>
+</div>
+
+<div class="card">
+  <h2>2 · How much faster?</h2>
+  <div class="grid">
+    <div><label for="a">Acceptance rate <b id="aV"></b></label><input id="a" type="range" min="0" max="0.98" step="0.01" value="0.8"></div>
+    <div><label for="k">Guesses per round (k) <b id="kV"></b></label><input id="k" type="range" min="0" max="16" step="1" value="4"></div>
+    <div><label for="c">Draft step cost vs big-model pass <b id="cV"></b></label><input id="c" type="range" min="0" max="0.5" step="0.01" value="0.05"></div>
+  </div>
+  <svg id="plot" viewBox="0 0 640 220" role="img" aria-label="Speedup versus k"></svg>
+  <div class="stats">
+    <div class="stat"><div class="v" id="tpp"></div><div class="k">tokens per big-model pass</div></div>
+    <div class="stat"><div class="v" id="sp"></div><div class="k">speedup vs plain decode</div></div>
+    <div class="stat"><div class="v" id="bk"></div><div class="k">best k for these settings</div></div>
+  </div>
+  <div class="note">Tokens per pass = (1 − a<sup>k+1</sup>) ÷ (1 − a); speedup = that ÷ (k × draft cost + 1), from Leviathan et al. (2023). Assumes each guess is accepted independently and that verification costs one normal decode step, which holds only at small batch sizes. Same formulas as <code>s2a.speculative</code>.</div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S2A = {
+  greedyVerify(draft, targetPreds) {
+    if (targetPreds.length !== draft.length + 1) throw new Error("target_preds needs one more entry than draft");
+    const acc = [];
+    for (let i = 0; i < draft.length; i++) { if (draft[i] !== targetPreds[i]) { acc.push(targetPreds[i]); return acc; } acc.push(draft[i]); }
+    acc.push(targetPreds[targetPreds.length - 1]); return acc;
+  },
+  expectedTokensPerPass(a, k) { return a === 1 ? k + 1 : (1 - a ** (k + 1)) / (1 - a); },
+  speedup(a, k, c) { return S2A.expectedTokensPerPass(a, k) / (k * c + 1); },
+  bestK(a, c, kMax = 16) { let best = 0; for (let k = 1; k <= kMax; k++) if (S2A.speedup(a, k, c) > S2A.speedup(a, best, c)) best = k; return best; },
+};
+window.S2A = S2A;
+
+// ---- part 1: scripted rounds ----
+const ROUNDS = [
+  { draft: ["the", "mat", "and", "purred"], target: ["the", "mat", "while", "it", "slept"] },
+  { draft: ["it", "slept", ".", "The"], target: ["it", "slept", ".", "The", "dog"] },
+  { draft: ["barked", "at", "me"], target: ["barked", "loudly", "at", "me"] },
+];
+let context = ["The", "cat", "sat", "on"], round = 0, phase = 0, passes = 0, produced = 0;
+const chip = (t, cls) => `<span class="tok ${cls}">${t}</span>`;
+
+function render() {
+  const r = ROUNDS[round % ROUNDS.length];
+  const acc = S2A.greedyVerify(r.draft, r.target);
+  const nAcc = acc.length - 1, allOk = nAcc === r.draft.length;
+  $("ctx").innerHTML = context.map((t, i) => chip(t, i >= 4 && phase === 0 && round > 0 ? "new" : "ctx")).join("");
+  $("draft").innerHTML = phase === 0 ? "" : r.draft.map((t, i) =>
+    chip(t, phase === 1 ? "draft" : i < nAcc ? "ok" : i === nAcc && !allOk ? "no" : "no dim")).join("");
+  $("target").innerHTML = phase < 2 ? "" : r.target.map((t, i) =>
+    chip(t, i < nAcc ? "ok" : i === nAcc ? "fix" : "dim")).join("");
+  const ex = [
+    round === 0 ? "The model has written “The cat sat on”. Press <b>Next step</b> to let the guesser draft ahead." : `Added ${acc.length} token${acc.length > 1 ? "s" : ""} from one big-model pass. Next round:`,
+    `The draft model (or Medusa/EAGLE heads) cheaply guesses ${r.draft.length} tokens in a row, each building on the one before.`,
+    `The big model runs all ${r.draft.length} guesses through in <b>one pass</b>, which gives its own choice at every position (plus one after the last guess). It agrees with ${nAcc} guess${nAcc === 1 ? "" : "es"}${allOk ? ", so it keeps them all and adds a free bonus token" : `, then would say “${r.target[nAcc]}” instead of “${r.draft[nAcc]}”`}.`,
+  ];
+  $("explain").innerHTML = ex[phase];
+  $("counter").textContent = `Big-model passes: ${passes} · tokens produced: ${produced}` + (passes ? ` · ${(produced / passes).toFixed(1)} tokens per pass (plain decoding gives 1)` : "");
+}
+$("next").addEventListener("click", () => {
+  if (phase < 2) { phase++; if (phase === 2) passes++; }
+  else {
+    const r = ROUNDS[round % ROUNDS.length], acc = S2A.greedyVerify(r.draft, r.target);
+    context = [...context, ...acc]; produced += acc.length; round++; phase = 0;
+    if (round >= ROUNDS.length) $("next").disabled = true;
+  }
+  render();
+});
+$("reset").addEventListener("click", () => { context = ["The", "cat", "sat", "on"]; round = phase = passes = produced = 0; $("next").disabled = false; render(); });
+render();
+
+// ---- part 2: speedup curve ----
+function draw(a, k, c) {
+  const W = 640, H = 220, L = 40, R = 12, T = 12, B = 30, kmax = 16;
+  const vals = Array.from({ length: kmax + 1 }, (_, i) => S2A.speedup(a, i, c));
+  const ymax = Math.max(2, Math.ceil(Math.max(...vals) + 0.5));
+  const x = (i) => L + i / kmax * (W - L - R), y = (v) => H - B - v / ymax * (H - T - B);
+  let s = "";
+  for (let v = 0; v <= ymax; v += ymax > 6 ? 2 : 1) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}×</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="${L + 4}" y="${y(ymax) + 12}" style="font-weight:600">dashed line = no speedup (1×)</text>`;
+  const bw = (W - L - R) / (kmax + 1) * 0.7, best = S2A.bestK(a, c);
+  vals.forEach((v, i) => {
+    const col = i === k ? "var(--blue)" : i === best ? "var(--green)" : "var(--line)";
+    s += `<rect x="${x(i) - bw / 2}" y="${y(Math.max(v, 0))}" width="${bw}" height="${y(0) - y(Math.max(v, 0))}" rx="3" fill="${col}" opacity="${i === k || i === best ? 1 : .9}"/>`;
+    s += `<text x="${x(i)}" y="${H - B + 14}" text-anchor="middle">${i}</text>`;
+  });
+  s += `<text x="${(W + L) / 2}" y="${H - 2}" text-anchor="middle">guesses per round (k) · blue = your k, green = best k</text>`;
+  $("plot").innerHTML = s;
+}
+function update() {
+  const a = +$("a").value, k = +$("k").value, c = +$("c").value;
+  $("aV").textContent = Math.round(a * 100) + "%"; $("kV").textContent = k; $("cV").textContent = c.toFixed(2);
+  $("tpp").textContent = S2A.expectedTokensPerPass(a, k).toFixed(2);
+  const sp = S2A.speedup(a, k, c); $("sp").textContent = sp.toFixed(2) + "×"; $("sp").style.color = sp < 1 ? "var(--red)" : "";
+  $("bk").textContent = S2A.bestK(a, c);
+  draw(a, k, c);
+}
+for (const id of ["a", "k", "c"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
