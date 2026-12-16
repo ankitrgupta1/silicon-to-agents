@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PagedAttention: reserved vs paged KV memory</title>
+<style>
+  :root { --bg:#ffffff; --card:#f6f8fa; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --free:#e9eef3; --blue:#2f6feb; --red:#cf222e; --green:#1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --free:#21262d; --blue:#4493f8; --red:#f85149; --green:#3fb950; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 20px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:2px; }
+  label b { color:var(--fg); font-weight:600; float:right; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--blue); }
+  select, button { width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); font:inherit; }
+  button { cursor:pointer; background:var(--card); }
+  .panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .cap { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  svg { width:100%; height:auto; display:block; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:6px 8px; background:var(--bg); }
+  .stat .v { font-size:18px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .stat .k { font-size:11px; color:var(--muted); }
+  .bad { color:var(--red); } .good { color:var(--green); }
+  .legend { font-size:12px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body>
+<h1>PagedAttention: reserved vs paged KV memory</h1>
+<p class="sub">Each square is a 16-token block of KV-cache memory on one GPU. Older engines reserved space for the longest possible reply up front; vLLM's PagedAttention hands out blocks only as each conversation grows.</p>
+
+<div class="grid">
+  <div><label for="t">Tokens generated so far <b id="tV"></b></label><input id="t" type="range" min="0" max="1500" step="10" value="200"></div>
+  <div><label for="max">Reserved per request (max length)</label>
+    <select id="max"><option value="1024">1,024 tokens</option><option value="2048" selected>2,048 tokens</option><option value="4096">4,096 tokens</option></select></div>
+  <div><label>&nbsp;</label><button id="play">▶ Play</button></div>
+</div>
+
+<div class="panels">
+  <div class="card"><h2>Reserve up front</h2><div class="cap">Each request gets a contiguous chunk sized for its maximum length.</div>
+    <svg id="res" viewBox="0 0 320 320" role="img" aria-label="Reserved allocation"></svg>
+    <div class="stats"><div class="stat"><div class="v" id="rN"></div><div class="k">requests running</div></div>
+      <div class="stat"><div class="v" id="rW"></div><div class="k">memory wasted</div></div>
+      <div class="stat"><div class="v" id="rQ"></div><div class="k">waiting</div></div></div></div>
+  <div class="card"><h2>Paged (vLLM)</h2><div class="cap">Blocks are handed out one at a time, anywhere in memory.</div>
+    <svg id="pag" viewBox="0 0 320 320" role="img" aria-label="Paged allocation"></svg>
+    <div class="stats"><div class="stat"><div class="v" id="pN"></div><div class="k">requests running</div></div>
+      <div class="stat"><div class="v" id="pW"></div><div class="k">memory wasted</div></div>
+      <div class="stat"><div class="v" id="pQ"></div><div class="k">waiting</div></div></div></div>
+</div>
+<div class="legend"><span><span class="sw" style="background:var(--blue)"></span>holds tokens (one colour per request)</span>
+  <span><span class="sw" style="border:1.5px dashed var(--muted)"></span>reserved but empty</span>
+  <span><span class="sw" style="background:var(--free)"></span>free</span></div>
+<div class="note">256 blocks × 16 tokens = 4,096 token slots. 24 requests arrive with prompts of 100–600 tokens and stop after 50–1,400 output tokens; requests are admitted in order while they fit (no preemption). Waste = 1 − tokens stored ÷ slots allocated, as in <code>s2a.serving</code>.</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S2A = {
+  reservedTokens(lens, maxLen) { if (lens.some((n) => n < 0 || n > maxLen)) throw new Error("length out of range"); return lens.length * maxLen; },
+  pagedTokens(lens, bs = 16) { return lens.reduce((s, n) => s + Math.ceil(n / bs) * bs, 0); },
+  wasteFraction(used, lens) { return used <= 0 ? 0 : 1 - lens.reduce((a, b) => a + b, 0) / used; },
+};
+window.S2A = S2A;
+
+const BS = 16, BLOCKS = 256, CAP = BLOCKS * BS;
+const REQ = Array.from({ length: 24 }, (_, i) => ({ prompt: 100 + ((i * 137) % 500), out: 50 + ((i * 389) % 1350) }));
+const color = (i) => `hsl(${(i * 47) % 360} 70% 52%)`;
+
+function lensAt(t, maxLen) { return REQ.map((r) => Math.min(r.prompt + Math.min(t, r.out), maxLen)); }
+
+function grid(svgId, cells) {
+  const n = 16, sz = 320 / n, pad = 2;
+  let s = "";
+  cells.forEach((c, i) => {
+    const x = (i % n) * sz + pad / 2, y = Math.floor(i / n) * sz + pad / 2, w = sz - pad;
+    if (c.kind === "free") s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="3" fill="var(--free)"/>`;
+    else if (c.kind === "reserved") s += `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${w - 2}" rx="3" fill="none" stroke="${color(c.req)}" stroke-dasharray="2 2" opacity=".75"/>`;
+    else s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="3" fill="${color(c.req)}" opacity="${0.35 + 0.65 * c.fill}"/>`;
+  });
+  $(svgId).innerHTML = s;
+}
+
+// shuffled order of free blocks for the paged view (pages land anywhere)
+const order = Array.from({ length: BLOCKS }, (_, i) => i).sort((a, b) => ((a * 97) % 256) - ((b * 97) % 256));
+
+function update() {
+  const t = +$("t").value, maxLen = +$("max").value;
+  $("tV").textContent = t.toLocaleString();
+  const lens = lensAt(t, maxLen);
+
+  // reserved: admit floor(CAP / maxLen) requests in order
+  const nRes = Math.min(REQ.length, Math.floor(CAP / maxLen));
+  const resLens = lens.slice(0, nRes), perReq = maxLen / BS;
+  const cellsR = Array.from({ length: BLOCKS }, () => ({ kind: "free" }));
+  resLens.forEach((len, r) => { for (let b = 0; b < perReq; b++) { const idx = r * perReq + b; const tok = Math.min(BS, Math.max(0, len - b * BS)); cellsR[idx] = tok > 0 ? { kind: "used", req: r, fill: tok / BS } : { kind: "reserved", req: r }; } });
+  grid("res", cellsR);
+  const resUsed = S2A.reservedTokens(resLens, maxLen);
+  $("rN").textContent = nRes; $("rQ").textContent = REQ.length - nRes;
+  $("rW").innerHTML = `<span class="bad">${Math.round(S2A.wasteFraction(resUsed, resLens) * 100)}%</span>`;
+
+  // paged: admit in order while blocks fit
+  let blocks = 0, nPag = 0;
+  for (const len of lens) { const need = Math.ceil(len / BS); if (blocks + need > BLOCKS) break; blocks += need; nPag++; }
+  const pagLens = lens.slice(0, nPag);
+  const cellsP = Array.from({ length: BLOCKS }, () => ({ kind: "free" }));
+  let k = 0;
+  pagLens.forEach((len, r) => { const nb = Math.ceil(len / BS); for (let b = 0; b < nb; b++) { const tok = Math.min(BS, len - b * BS); cellsP[order[k++]] = { kind: "used", req: r, fill: tok / BS }; } });
+  grid("pag", cellsP);
+  $("pN").innerHTML = `<span class="${nPag > nRes ? "good" : ""}">${nPag}</span>`; $("pQ").textContent = REQ.length - nPag;
+  $("pW").innerHTML = `<span class="good">${(S2A.wasteFraction(S2A.pagedTokens(pagLens), pagLens) * 100).toFixed(1)}%</span>`;
+}
+
+let timer = null;
+$("play").addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; return; }
+  if (+$("t").value >= 1500) $("t").value = 0;
+  $("play").textContent = "❚❚ Pause";
+  timer = setInterval(() => { const t = +$("t").value + 20; $("t").value = t; update(); if (t >= 1500) { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; } }, 60);
+});
+for (const id of ["t", "max"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
