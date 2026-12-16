@@ -25,6 +25,8 @@ project:
         - file: 00-hardware/hardware.md
         - file: 01-systems/systems.md
         - file: 02-distributed/distributed.md
+          children:
+            - file: 02-distributed/parallelism.md
         - file: 03-foundations/foundations.md
           children:
             - file: 03-foundations/tokenization.md
@@ -34,13 +36,17 @@ project:
         - file: 04-architectures/architectures.md
           children:
             - file: 04-architectures/transformer.md
+            - file: 04-architectures/moe.md
         - file: 05-training/training.md
           children:
             - file: 05-training/tiny-gpt.md
         - file: 06-inference/inference.md
           children:
+            - file: 06-inference/fundamentals.md
             - file: 06-inference/kv-cache.md
             - file: 06-inference/disaggregation.md
+            - file: 06-inference/speculative-decoding.md
+            - file: 06-inference/quantization.md
         - file: 07-applications/applications.md
           children:
             - file: 07-applications/prompting.md
