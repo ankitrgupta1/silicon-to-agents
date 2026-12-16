@@ -6,6 +6,8 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Interactive widget: [PagedAttention: reserved vs paged](https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html), linked from `06-inference/serving-engines.md`.
+- Topic page: [Serving engines, orchestration and benchmarking](06-inference/serving-engines.md), with paged-memory and percentile helpers (`s2a.serving`).
 - Topic page: [Disaggregated serving](06-inference/disaggregation.md), with KV-transfer and routing arithmetic (`s2a.disagg`).
 - Topic page: [Model parallelism for inference](02-distributed/parallelism.md), with simulated tensor, pipeline and expert parallelism (`s2a.parallel`).
 - Interactive widget: [MoE routing and expert parallelism](https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html), linked from `04-architectures/moe.md`.
