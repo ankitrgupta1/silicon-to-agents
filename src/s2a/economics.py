@@ -52,3 +52,24 @@ def agent_latency(steps: int, ttft: float, output_tokens: int, tokens_per_s: flo
         raise ValueError("bad inputs")
     per_call = ttft + output_tokens / tokens_per_s
     return steps * per_call + (steps - 1) * tool_seconds
+
+
+def error_budget(slo_target: float, requests: int) -> float:
+    """Requests allowed to miss the SLO. A 99% target over 1M requests allows 10,000 misses."""
+    if not 0 < slo_target <= 1 or requests < 0:
+        raise ValueError("bad inputs")
+    return (1 - slo_target) * requests
+
+
+def slo_attainment(latencies: list[float], threshold: float) -> float:
+    """Share of requests that met the latency threshold."""
+    if not latencies:
+        raise ValueError("no requests")
+    return sum(1 for x in latencies if x <= threshold) / len(latencies)
+
+
+def goodput(latencies: list[float], threshold: float, seconds: float) -> float:
+    """Requests per second that met the SLO. Throughput counts every request; goodput only the good ones."""
+    if seconds <= 0:
+        raise ValueError("duration must be positive")
+    return sum(1 for x in latencies if x <= threshold) / seconds

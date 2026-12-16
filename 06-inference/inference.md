@@ -12,7 +12,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 | [Speculative decoding](speculative-decoding.md) | Draft models, Medusa, EAGLE, multi-token prediction heads, n-gram lookup | **draft** |
 | [Serving engines](serving-engines.md) | vLLM, SGLang, TensorRT-LLM, Dynamo, cache-sharing security, benchmarking (llama.cpp/Ollama, MLX planned) | **draft** |
 | [Disaggregated serving](disaggregation.md) | Splitting prefill and decode, KV transfer, conditional disaggregation, xPyD, chunked prefill | **draft** |
-| [Inference cost and product decisions](inference-cost.md) | API vs self-hosting, knowing your app, model selection, cost per token and utilization, latency percentiles and end-to-end latency | **draft** |
+| [Inference cost and product decisions](inference-cost.md) | API vs self-hosting, knowing your app, model selection and small eval sets, cost per token and utilization, pricing models, latency percentiles, SLOs and goodput | **draft** |
 
 ## Try it
 
