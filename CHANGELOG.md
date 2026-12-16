@@ -6,6 +6,8 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Interactive widget: [Speculative decoding, step by step](https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html), linked from `06-inference/speculative-decoding.md`.
+- Topic page: [Speculative decoding](06-inference/speculative-decoding.md), with verification, acceptance-rate and n-gram helpers (`s2a.speculative`).
 - Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html), linked from `06-inference/quantization.md`.
 - Topic page: [Quantization](06-inference/quantization.md), with simulated FP4/FP8/INT block quantization (`s2a.quant`).
 - Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html), linked from `06-inference/fundamentals.md`.
