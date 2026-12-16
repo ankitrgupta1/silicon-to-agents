@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixture-of-experts routing and expert parallelism</title>
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fa; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0;
+    --blue:#2f6feb; --red:#cf222e; --redSoft:rgba(207,34,46,.10);
+    --g0:#2f6feb; --g1:#1a7f37; --g2:#8250df; --g3:#bf8700; --g4:#cf222e; --g5:#0a7ea4; --g6:#bc4c00; --g7:#6e7781;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d;
+      --blue:#4493f8; --red:#f85149; --redSoft:rgba(248,81,73,.14);
+      --g0:#4493f8; --g1:#3fb950; --g2:#ab7df8; --g3:#d29922; --g4:#f85149; --g5:#39c5cf; --g6:#f0883e; --g7:#9198a1; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 20px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:2px; }
+  label b { color:var(--fg); font-weight:600; float:right; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--blue); }
+  select { width:100%; padding:5px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); font:inherit; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:14px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { fill:var(--muted); font:11px system-ui,sans-serif; }
+  .tokbtn { cursor:pointer; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:12px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .stat .v { font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  .hint { font-size:13px; margin-top:6px; }
+  .verdict { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:14px; }
+  .verdict.bad { background:var(--redSoft); border-left:4px solid var(--red); }
+  .verdict.ok { border-left:4px solid var(--g1); background:var(--card); }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+</style>
+</head>
+<body>
+<h1>Mixture-of-experts routing and expert parallelism</h1>
+<p class="sub">In every MoE layer, a router scores all experts for each token and sends it to the top k. With expert parallelism, whole experts live on different GPUs, and tokens are shipped to wherever their experts are.</p>
+
+<div class="grid">
+  <div><label for="n">Experts per layer</label><select id="n"><option>8</option><option selected>16</option><option>32</option><option>64</option></select></div>
+  <div><label for="k">Experts per token (k) <b id="kV"></b></label><input id="k" type="range" min="1" max="4" value="2"></div>
+  <div><label for="g">GPUs <b id="gV"></b></label><select id="g"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></div>
+  <div><label for="layer">Layer <b id="layerV"></b></label><input id="layer" type="range" min="1" max="8" value="1"></div>
+  <div><label for="skew">Router favours experts on GPU 0 <b id="skewV"></b></label><input id="skew" type="range" min="0" max="3" step="0.1" value="0"></div>
+</div>
+
+<div class="card">
+  <h2>One sentence through one layer</h2>
+  <svg id="graph" viewBox="0 0 640 340" role="img" aria-label="Tokens routed to experts grouped by GPU"></svg>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="card">
+  <h2>Load across GPUs for a batch of 512 tokens</h2>
+  <svg id="load" viewBox="0 0 640 150" role="img" aria-label="Token-expert assignments per GPU"></svg>
+  <div id="verdict" class="verdict"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="v" id="active"></div><div class="k">of expert weights used per token</div></div>
+  <div class="stat"><div class="v" id="perGpu"></div><div class="k">whole experts stored per GPU</div></div>
+  <div class="stat"><div class="v" id="imb"></div><div class="k">busiest GPU vs average</div></div>
+  <div class="stat"><div class="v" id="lbl"></div><div class="k">load-balancing loss (1 = even)</div></div>
+</div>
+<div class="note">Router scores here are deterministic pseudo-random numbers (a trained router uses the token's hidden state). Top-k routing with a softmax over the chosen k, round-robin expert placement and the Switch-Transformer balancing loss N·Σ f<sub>i</sub>·P<sub>i</sub> match <code>s2a.moe</code> and <code>s2a.parallel</code>. Serving systems also copy hot experts onto other GPUs (e.g. DeepSeek's EPLB); that isn't modelled here.</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const softmax = (xs) => { const m = Math.max(...xs), e = xs.map((x) => Math.exp(x - m)), s = e.reduce((a, b) => a + b, 0); return e.map((v) => v / s); };
+const S2A = {
+  topKRoute(logits, k) {
+    return logits.map((row) => {
+      const idx = row.map((v, i) => i).sort((a, b) => row[b] - row[a]).slice(0, k);
+      return { idx, w: softmax(idx.map((i) => row[i])) };
+    });
+  },
+  loadBalancingLoss(logits, idxRows) {
+    const n = logits[0].length, f = new Array(n).fill(0), p = new Array(n).fill(0);
+    let slots = 0;
+    for (const r of idxRows) for (const e of r) { f[e]++; slots++; }
+    for (const row of logits) softmax(row).forEach((v, i) => (p[i] += v / logits.length));
+    return n * f.reduce((s, fi, i) => s + (fi / slots) * p[i], 0);
+  },
+  placeExperts(n, g) { return Array.from({ length: g }, (_, gi) => { const a = []; for (let e = gi; e < n; e += g) a.push(e); return a; }); },
+  tokensPerGpu(idxRows, placement) {
+    const owner = {}; placement.forEach((es, g) => es.forEach((e) => (owner[e] = g)));
+    const c = new Array(placement.length).fill(0); for (const r of idxRows) for (const e of r) c[owner[e]]++; return c;
+  },
+};
+window.S2A = S2A;
+
+// deterministic "router scores"
+function hash(a, b, c) { let h = 2166136261 ^ a; h = Math.imul(h ^ b, 16777619); h = Math.imul(h ^ c, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+const gauss = (a, b, c) => { const u = 1 - hash(a, b, c), v = hash(a + 7919, b, c); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function logitsFor(tokenIds, layer, n, g, skew) {
+  return tokenIds.map((t) => Array.from({ length: n }, (_, e) => gauss(t, layer, e) + (e % g === 0 ? skew : 0)));
+}
+
+const WORDS = ["What", "is", "the", "colour", "of", "the", "sky", "?"];
+const WORD_IDS = [11, 23, 37, 41, 53, 37, 67, 71];   // repeated word → same id
+let selected = 6;
+
+function gpuColor(g) { return `var(--g${g % 8})`; }
+
+function drawGraph(n, k, g, routes, placement) {
+  const W = 640, H = 340, tx = 14, tw = 96, top = 12;
+  const rowH = (H - 2 * top) / WORDS.length;
+  const bx0 = 330, bx1 = W - 10, gap = 8, boxH = (H - 2 * top - gap * (g - 1)) / g;
+  const per = n / g;
+  const cols = Math.min(per, Math.max(4, Math.ceil(Math.sqrt(per * (bx1 - bx0 - 60) / boxH))));
+  const rows = Math.ceil(per / cols);
+  const cell = Math.min((bx1 - bx0 - 64) / cols, (boxH - 10) / rows);
+  const pos = {};
+  let s = "";
+  placement.forEach((es, gi) => {
+    const y0 = top + gi * (boxH + gap);
+    s += `<rect x="${bx0}" y="${y0}" width="${bx1 - bx0}" height="${boxH}" rx="10" fill="none" stroke="${gpuColor(gi)}" stroke-width="1.5" opacity=".9"/>`;
+
+    es.forEach((e, j) => {
+      const cx = bx0 + 58 + (j % cols) * cell + cell / 2, cy = y0 + (boxH - rows * cell) / 2 + Math.floor(j / cols) * cell + cell / 2;
+      pos[e] = [cx, cy];
+    });
+  });
+  const used = new Set(routes[selected].idx);
+  // lines
+  routes.forEach((r, t) => {
+    const y = top + rowH * (t + 0.5);
+    r.idx.forEach((e, j) => {
+      const [ex, ey] = pos[e], sel = t === selected;
+      const x0 = tx + tw;
+      s += `<path d="M${x0},${y} C${(x0 + ex) / 2},${y} ${(x0 + ex) / 2},${ey} ${ex - cell / 2.6},${ey}" fill="none" stroke="${sel ? gpuColor(placement.findIndex((a) => a.includes(e))) : "var(--line)"}" stroke-width="${sel ? 1 + 4 * r.w[j] : 1}" opacity="${sel ? 0.95 : 0.6}"/>`;
+    });
+  });
+  // experts
+  for (let e = 0; e < n; e++) {
+    const [cx, cy] = pos[e], gi = e % g, on = used.has(e);
+    const sz = cell * 0.78;
+    s += `<rect x="${cx - sz / 2}" y="${cy - sz / 2}" width="${sz}" height="${sz}" rx="${sz / 4}" fill="var(--card)"/><rect x="${cx - sz / 2}" y="${cy - sz / 2}" width="${sz}" height="${sz}" rx="${sz / 4}" fill="${gpuColor(gi)}" opacity="${on ? 1 : 0.22}"/>`;
+    if (sz > 16) s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" style="fill:${on ? "#fff" : "var(--muted)"};font-size:${Math.min(11, sz / 2)}px">${e}</text>`;
+  }
+  placement.forEach((es, gi) => { const y0 = top + gi * (boxH + gap);
+    s += `<rect x="${bx0 + 8}" y="${y0 + boxH / 2 - 10}" width="44" height="20" rx="10" fill="var(--card)" stroke="${gpuColor(gi)}"/><text x="${bx0 + 30}" y="${y0 + boxH / 2 + 4}" text-anchor="middle" style="fill:${gpuColor(gi)};font-weight:600">GPU ${gi}</text>`; });
+  // tokens
+  WORDS.forEach((w, t) => {
+    const y = top + rowH * (t + 0.5), sel = t === selected;
+    s += `<g class="tokbtn" data-t="${t}"><rect x="${tx}" y="${y - 13}" width="${tw}" height="26" rx="8" fill="${sel ? "var(--fg)" : "var(--bg)"}" stroke="var(--line)"/>`;
+    s += `<text x="${tx + tw / 2}" y="${y + 4}" text-anchor="middle" style="fill:${sel ? "var(--bg)" : "var(--fg)"};font-size:13px">${w}</text></g>`;
+  });
+  s += `<text x="${(tx + tw + bx0) / 2}" y="${H - 2}" text-anchor="middle">shared attention → router → top-${k} experts</text>`;
+  $("graph").innerHTML = s;
+  for (const el of document.querySelectorAll(".tokbtn")) el.addEventListener("click", () => { selected = +el.dataset.t; update(); });
+}
+
+function drawLoad(counts) {
+  const W = 640, H = 150, L = 60, R = 10, T = 10, B = 24, g = counts.length;
+  const mean = counts.reduce((a, b) => a + b, 0) / g, max = Math.max(...counts, mean * 1.5);
+  const bh = (H - T - B) / g * 0.7;
+  let s = "";
+  counts.forEach((c, i) => {
+    const y = T + (H - T - B) / g * (i + 0.15), w = (W - L - R) * c / max;
+    s += `<text x="${L - 8}" y="${y + bh / 2 + 4}" text-anchor="end" style="fill:${gpuColor(i)};font-weight:600">GPU ${i}</text>`;
+    s += `<rect x="${L}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${gpuColor(i)}" opacity=".85"/>`;
+    s += `<text x="${L + w + 6}" y="${y + bh / 2 + 4}">${c}</text>`;
+  });
+  const mx = L + (W - L - R) * mean / max;
+  s += `<line x1="${mx}" x2="${mx}" y1="${T - 4}" y2="${H - B + 2}" stroke="var(--fg)" stroke-dasharray="4 3"/><text x="${mx}" y="${H - 6}" text-anchor="middle">even share (${Math.round(mean)})</text>`;
+  $("load").innerHTML = s;
+}
+
+function update() {
+  const n = +$("n").value, k = +$("k").value, g = Math.min(+$("g").value, n), layer = +$("layer").value, skew = +$("skew").value;
+  $("kV").textContent = k; $("layerV").textContent = layer; $("skewV").textContent = skew.toFixed(1);
+  const placement = S2A.placeExperts(n, g);
+  const routes = S2A.topKRoute(logitsFor(WORD_IDS, layer, n, g, skew), k);
+  drawGraph(n, k, g, routes, placement);
+  const r = routes[selected];
+  $("hint").innerHTML = `<b>“${WORDS[selected]}”</b> goes to experts ${r.idx.map((e, j) => `${e} (weight ${r.w[j].toFixed(2)}, GPU ${e % g})`).join(", ")}. Click another word, or change the layer: each layer routes afresh.`;
+
+  const batchIds = Array.from({ length: 512 }, (_, i) => 1000 + i);
+  const bl = logitsFor(batchIds, layer, n, g, skew);
+  const br = S2A.topKRoute(bl, k).map((x) => x.idx);
+  const counts = S2A.tokensPerGpu(br, placement);
+  drawLoad(counts);
+  const mean = counts.reduce((a, b) => a + b, 0) / g, imb = Math.max(...counts) / mean;
+  $("active").textContent = Math.round(k / n * 100) + "%";
+  $("perGpu").textContent = `${n / g} of ${n}`;
+  $("imb").textContent = imb.toFixed(2) + "×";
+  $("lbl").textContent = S2A.loadBalancingLoss(bl, br).toFixed(2);
+  const v = $("verdict");
+  if (g === 1) { v.className = "verdict ok"; v.innerHTML = "One GPU holds every expert: no all-to-all, but also no room to spread the memory. Add GPUs to see expert parallelism."; }
+  else if (imb > 1.3) { v.className = "verdict bad"; v.innerHTML = `<b>Hot GPU.</b> GPU ${counts.indexOf(Math.max(...counts))} gets ${imb.toFixed(1)}× its fair share. Every GPU waits for it before the layer finishes, so the whole batch slows down. Fixes: balance routing in training, or replicate hot experts onto other GPUs.`; }
+  else { v.className = "verdict ok"; v.innerHTML = `Load is fairly even. Each step, tokens are sent out to their experts' GPUs and the results sent back: two all-to-alls per MoE layer.`; }
+}
+
+for (const id of ["n", "k", "g", "layer", "skew"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>

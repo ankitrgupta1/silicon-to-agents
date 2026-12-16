@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block quantization explorer</title>
+<style>
+  :root {
+    --bg:#ffffff; --card:#f6f8fa; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0;
+    --blue:#2f6feb; --amber:#bf8700; --green:#1a7f37; --red:#cf222e; --violet:#8250df;
+    --blockA:rgba(47,111,235,.07); --blockB:rgba(130,80,223,.09);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d;
+      --blue:#4493f8; --amber:#d29922; --green:#3fb950; --red:#f85149; --violet:#ab7df8;
+      --blockA:rgba(68,147,248,.09); --blockB:rgba(171,125,248,.11); }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 20px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:2px; }
+  select, button { width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); font:inherit; }
+  button { cursor:pointer; background:var(--card); }
+  button:disabled, option:disabled { opacity:.45; cursor:default; }
+  .hint { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:14px; background:var(--card); border-left:4px solid var(--blue); }
+  .hint.bad { border-left-color:var(--red); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:14px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { fill:var(--muted); font:11px system-ui,sans-serif; }
+  .legend { font-size:12px; color:var(--muted); display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:12px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .stat .v { font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  .grid-vals { font-size:12px; color:var(--muted); margin-top:10px; word-break:break-word; }
+  .grid-vals code { color:var(--fg); }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+  .bad { color:var(--red); }
+</style>
+</head>
+<body>
+<h1>Block quantization explorer</h1>
+<p class="sub">Round a row of weights onto a low-bit grid. Each block gets one scale, set so its largest value lands on the grid's top value. Watch what happens to the small weights.</p>
+
+<div class="grid">
+  <div><label for="data">Weights</label>
+    <select id="data">
+      <option value="session">Our example: 4 tiny + 4 near 5</option>
+      <option value="outlier">32 small weights + one outlier</option>
+      <option value="normal">32 normal weights</option>
+      <option value="mixed">32 weights, two regions</option>
+    </select></div>
+  <div><label for="fmt">Format</label>
+    <select id="fmt">
+      <option value="fp4">FP4 (E2M1), 15 values</option>
+      <option value="int4">INT4, 15 values</option>
+      <option value="fp8">FP8 (E4M3)</option>
+      <option value="int8">INT8, 255 values</option>
+    </select></div>
+  <div><label for="block">Block size</label>
+    <select id="block">
+      <option value="0">Whole row (one scale)</option>
+      <option value="32">32 (MX formats)</option>
+      <option value="16">16 (NVFP4)</option>
+      <option value="8">8</option>
+      <option value="4">4</option>
+    </select></div>
+  <div><label>&nbsp;</label><button id="reroll">New random weights</button></div>
+</div>
+
+<div class="card">
+  <svg id="plot" viewBox="0 0 640 260" role="img" aria-label="Original and quantized weights"></svg>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--fg)"></span>original</span>
+    <span><span class="sw" style="background:var(--blue)"></span>after quantization</span>
+    <span><span class="sw" style="background:var(--red)"></span>crushed to zero</span>
+    <span>shaded bands = blocks (each with its own scale)</span>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="v" id="mse"></div><div class="k">mean squared error</div></div>
+  <div class="stat"><div class="v" id="zeros"></div><div class="k">nonzero weights crushed to 0</div></div>
+  <div class="stat"><div class="v" id="bits"></div><div class="k">bits per weight (incl. scales)</div></div>
+  <div class="stat"><div class="v" id="nblocks"></div><div class="k">blocks / scales</div></div>
+</div>
+<div class="hint" id="hint"></div>
+<div class="grid-vals" id="gridvals"></div>
+<div class="note">The vertical axis is a symmetric log scale so tiny and large weights are both visible. Scales are kept in full precision here (real NVFP4 stores them as FP8, MX as powers of two). Same grids and rounding as <code>s2a.quant</code>.</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function minifloat(expBits, manBits, maxValue = null) {
+  const bias = 2 ** (expBits - 1) - 1, vals = new Set();
+  for (let e = 0; e < 2 ** expBits; e++) for (let m = 0; m < 2 ** manBits; m++) {
+    const f = m / 2 ** manBits;
+    const v = e === 0 ? f * 2 ** (1 - bias) : (1 + f) * 2 ** (e - bias);
+    if (maxValue === null || v <= maxValue) vals.add(v);
+  }
+  return [...vals].sort((a, b) => a - b);
+}
+const symmetric = (pos) => [...new Set([...pos.map((v) => -v), ...pos])].sort((a, b) => a - b);
+const intGrid = (bits) => { const q = 2 ** (bits - 1) - 1, g = []; for (let i = -q; i <= q; i++) g.push(i); return g; };
+const GRIDS = { fp4: symmetric(minifloat(2, 1)), fp8: symmetric(minifloat(4, 3, 448)), int4: intGrid(4), int8: intGrid(8) };
+const BITS = { fp4: 4, int4: 4, fp8: 8, int8: 8 };
+
+function roundToGrid(x, grid) {
+  let lo = 0, hi = grid.length;               // searchsorted (left)
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (grid[mid] < x) lo = mid + 1; else hi = mid; }
+  const idx = Math.min(Math.max(lo, 1), grid.length - 1);
+  const a = grid[idx - 1], b = grid[idx];
+  return Math.abs(x - a) <= Math.abs(b - x) ? a : b;
+}
+function fakeQuantize(x, grid, blockSize) {
+  const n = x.length, size = blockSize || n, gmax = Math.max(...grid.map(Math.abs));
+  if (n % size) throw new Error("block size must divide the row");
+  const out = [], scales = [];
+  for (let s = 0; s < n; s += size) {
+    const blk = x.slice(s, s + size), amax = Math.max(...blk.map(Math.abs));
+    const scale = amax > 0 ? amax / gmax : 1;
+    scales.push(scale);
+    for (const v of blk) out.push(roundToGrid(v / scale, grid) * scale);
+  }
+  return { out, scales };
+}
+const mse = (a, b) => a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length;
+const bitsPerValue = (valueBits, blockSize, scaleBits = 8) => blockSize ? valueBits + scaleBits / blockSize : valueBits;
+window.S2A = { GRIDS, roundToGrid, fakeQuantize, mse, bitsPerValue };
+
+// seeded RNG for repeatable examples
+let seed = 7;
+const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const gauss = () => { const u = 1 - rand(), v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function makeData(kind) {
+  if (kind === "session") return [0.012, 0.015, 0.011, 0.013, 4.8, 5.2, 5.0, 4.9];
+  const x = Array.from({ length: 32 }, () => gauss() * 0.02);
+  if (kind === "outlier") x[5] = 1.5;
+  if (kind === "normal") return x.map((v) => v * 25);
+  if (kind === "mixed") for (let i = 16; i < 32; i++) x[i] = gauss() * 2;
+  return x;
+}
+
+const symlog = (v, c = 0.005) => Math.sign(v) * Math.log10(1 + Math.abs(v) / c);
+let data = makeData("session");
+
+function draw(x, q, blockSize) {
+  const W = 640, H = 260, L = 46, R = 10, T = 12, B = 26, n = x.length;
+  const all = [...x, ...q].map((v) => symlog(v));
+  const m = Math.max(1e-9, ...all.map(Math.abs)) * 1.08;
+  const y = (v) => T + (1 - (symlog(v) + m) / (2 * m)) * (H - T - B);
+  const step = (W - L - R) / n, cx = (i) => L + step * (i + 0.5);
+  let s = "";
+  const size = blockSize || n;
+  for (let b = 0; b < n / size; b++)
+    s += `<rect x="${L + b * size * step}" y="${T}" width="${size * step}" height="${H - T - B}" fill="${b % 2 ? "var(--blockB)" : "var(--blockA)"}" rx="4"/>`;
+  for (const t of [-10, -1, -0.1, -0.01, 0, 0.01, 0.1, 1, 10]) {
+    if (Math.abs(symlog(t)) > m) continue;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="${t === 0 ? 1.2 : 0.5}"/><text x="${L - 5}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const crushed = x[i] !== 0 && q[i] === 0;
+    s += `<line x1="${cx(i)}" x2="${cx(i)}" y1="${y(x[i])}" y2="${y(q[i])}" stroke="${crushed ? "var(--red)" : "var(--muted)"}" stroke-width="1.2" opacity=".7"/>`;
+    s += `<circle cx="${cx(i)}" cy="${y(x[i])}" r="${n > 16 ? 3 : 5}" fill="var(--fg)"/>`;
+    s += `<circle cx="${cx(i)}" cy="${y(q[i])}" r="${n > 16 ? 3.5 : 6}" fill="none" stroke="${crushed ? "var(--red)" : "var(--blue)"}" stroke-width="2"/>`;
+  }
+  $("plot").innerHTML = s;
+}
+
+function update() {
+  const grid = GRIDS[$("fmt").value];
+  let bs = +$("block").value;
+  for (const o of $("block").options) o.disabled = +o.value > 0 && data.length % +o.value !== 0;
+  if (bs && data.length % bs) { bs = 0; $("block").value = "0"; }
+  const { out, scales } = fakeQuantize(data, grid, bs);
+  draw(data, out, bs);
+  const e = mse(data, out);
+  $("mse").textContent = e === 0 ? "0" : e.toExponential(1);
+  const crushed = data.filter((v, i) => v !== 0 && out[i] === 0).length;
+  $("zeros").innerHTML = crushed ? `<span class="bad">${crushed} of ${data.length}</span>` : `0 of ${data.length}`;
+  $("bits").textContent = bitsPerValue(BITS[$("fmt").value], bs || null).toFixed(2).replace(/\.00$/, "");
+  $("nblocks").textContent = scales.length;
+  const pos = grid.filter((v) => v >= 0);
+  $("gridvals").innerHTML = pos.length <= 16
+    ? `Grid (positive half): <code>${pos.join(", ")}</code>. Each block's values are divided by its scale, rounded to the nearest of these, and multiplied back.`
+    : `Grid has ${grid.length} values from ${grid[0]} to ${grid[grid.length - 1]}${$("fmt").value === "fp8" ? ", packed finely near zero and coarsely far away" : ", evenly spaced"}.`;
+  const smaller = [...$("block").options].some((o) => +o.value > 0 && !o.disabled && (bs === 0 || +o.value < bs));
+  const h = $("hint");
+  if (crushed && smaller) { h.className = "hint bad"; h.innerHTML = `<b>${crushed} small weight${crushed > 1 ? "s" : ""} rounded to zero.</b> One scale has to stretch to the largest value, so the small ones fall below the first grid step. Try a smaller block size: each block gets its own scale.`; }
+  else if (crushed) { h.className = "hint bad"; h.innerHTML = `<b>${crushed} weight${crushed > 1 ? "s" : ""} still crushed.</b> Try a format with more levels near zero (FP8).`; }
+  else { h.className = "hint"; h.innerHTML = bs ? `<b>Every small weight survives.</b> Each block of ${bs} uses its own scale, so its few grid levels cover just its own range, for ${(8 / bs).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")} extra bits per weight.` : `<b>No weights crushed.</b> This row's values are similar in size, so one scale is enough.`; }
+  $("reroll").disabled = $("data").value === "session";
+}
+
+$("data").addEventListener("input", () => { seed = 7; data = makeData($("data").value); update(); });
+$("reroll").addEventListener("click", () => { data = makeData($("data").value); update(); });
+for (const id of ["fmt", "block"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
