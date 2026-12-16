@@ -8,6 +8,12 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 - Interactive widget: [MoE routing and expert parallelism](https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html), linked from `04-architectures/moe.md`.
 - Topic page: [Mixture of Experts](04-architectures/moe.md), with a NumPy MoE layer and load-balancing loss (`s2a.moe`).
+- Interactive widget: [Speculative decoding, step by step](https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html), linked from `06-inference/speculative-decoding.md`.
+- Topic page: [Speculative decoding](06-inference/speculative-decoding.md), with verification, acceptance-rate and n-gram helpers (`s2a.speculative`).
+- Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html), linked from `06-inference/quantization.md`.
+- Topic page: [Quantization](06-inference/quantization.md), with simulated FP4/FP8/INT block quantization (`s2a.quant`).
+- Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html), linked from `06-inference/fundamentals.md`.
+- Topic page: [Inference fundamentals](06-inference/fundamentals.md), with roofline and decode-floor arithmetic (`s2a.roofline`).
 - Topic page: [RAG basics](07-applications/rag.md), with chunking, BM25, dense and hybrid retrieval and evaluation (`s2a.rag`) and a [RAG lab](labs/rag.ipynb) that searches this repository.
 - Topic page: [Prompting](07-applications/prompting.md), with chat templates, constrained decoding and caching arithmetic (`s2a.prompting`) and a [prompting lab](labs/prompting.ipynb).
 - Topic page: [Probability & information](prereqs/probability.md), with entropy, cross-entropy and KL helpers (`s2a.info`) and a [probability lab](labs/probability.ipynb).
