@@ -6,7 +6,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 
 | Topic | What it covers | Status |
 |---|---|---|
-| Inference fundamentals | Prefill vs decode, batching, TTFT and throughput, sampling, structured output | planned |
+| [Inference fundamentals](fundamentals.md) | Prefill vs decode, the roofline, batching, TTFT and throughput, context limits | **draft** |
 | [KV cache](kv-cache.md) | Sizing math, PagedAttention, prefix caching, KV quantization and offload | **draft** |
 | [Quantization](quantization.md) | INT vs FP formats, block scaling (NVFP4, MX), GPTQ/AWQ, KV-cache quantization, checking quality | **draft** |
 | Speculative decoding | Draft models, Medusa, EAGLE, multi-token prediction heads | planned |
