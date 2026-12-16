@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [foundations.attention, hardware.memory-hbm]
 status: evolving
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-07
 review_every_days: 120
 ---
 
@@ -83,6 +83,96 @@ Batching still raises total throughput (32 tokens per step instead of 1), but ev
 
 **Connection you see as a user:** API "prompt caching" discounts are prefix caching made visible. The provider keeps your repeated prefix's KV cache around, so it doesn't recompute it.
 
+## Prefix caching in practice
+
+**It matches tokens exactly, from the start.** Each token's keys and values depend on every token before it, so a cache can be reused only up to the first token that differs. "Hi, help me plan a trip" and "Hello, help me plan a trip" share nothing of the message itself (though a shared system prompt in front of both is still reused). Engines store the cache in fixed-size blocks (often 16 tokens), identify each block by a hash of all tokens up to it, and reuse whole matching blocks.
+
+**Typical wins:**
+
+- A chatbot whose every conversation starts with the same long instructions: the first request computes them, later ones reuse them and prefill only their own question.
+- Several questions about one long document: the document is processed once.
+- Turn ten of a chat, or step ten of an agent: turns one to nine are the prefix, so only the newest message and tool results need prefill. Agents are extremely prefill-heavy (Manus reports an input-to-output ratio around 100:1), which is why its team called the KV-cache hit rate [the most important metric for a production agent](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus).
+
+**"A cache miss is a bug."** Most misses come from your own prompt design:
+
+- A timestamp or request ID at the top of the prompt changes every time and invalidates everything after it. Move it to the end, or make it coarser (the date).
+- Reordering tools or files between turns, or serializing JSON with unstable key order.
+- Editing earlier history instead of appending.
+- Adding or removing tool definitions mid-conversation (they sit near the front).
+
+Put stable content (instructions, tool definitions, documents) first and changing content last. Some misses are unavoidable: the very first request, or a cache that expired (provider caches typically last minutes unless you pay for longer).
+
+**What it costs.** Providers price cache hits well below fresh input. Anthropic, for example, charges cache reads at 0.1× the base input price on most models (lower on some newer ones) and cache writes at 1.25× for a 5-minute lifetime ([pricing, checked 2026-12](https://platform.claude.com/docs/en/about-claude/pricing)). Caching cuts the cost of *reading* context, not of generating output.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  SP["System prompt + tool definitions<br/><b>cached once, shared</b>"]:::cache --> DOC["100-page contract<br/>cached"]:::cache
+  SP --> CH["Chat A: turns 1–9<br/>cached"]:::cache
+  SP --> TS["⚠ timestamp inserted here<br/>everything after misses"]:::memory
+  DOC --> Q1["Q: termination clause?<br/>only this is prefilled"]:::compute
+  DOC --> Q2["Q: who pays damages?<br/>only this is prefilled"]:::compute
+  CH --> T10["Turn 10<br/>only this is prefilled"]:::compute
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Prefix caching as a tree: requests reuse every cached block up to the first token that differs. Stable content first, changing content last.*
+
+### Where the cache lives
+
+GPU memory is small, so engines move colder cache blocks to CPU memory or local SSD and pull them back on a hit; fetching is still much faster than recomputing a long prefill. When GPU memory is full, a server has three options: **queue** new requests, **offload** (swap) some running requests' caches to CPU memory, or **drop and recompute** their prefill when they resume ([vLLM](https://arxiv.org/abs/2309.06180) implements swapping and recomputation as preemption).
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  HOT["GPU HBM<br/>active and hot prefix blocks<br/>fastest · tens of GB"]:::cache
+  WARM["CPU memory<br/>recently used prefixes<br/>hundreds of GB"]:::memory
+  COLD["Local SSD / remote store<br/>long-lived shared prefixes<br/>TBs"]:::neutral
+  HOT -- "evict cold blocks" --> WARM
+  WARM -- "evict" --> COLD
+  COLD -. "prefetch on a hit" .-> WARM
+  WARM -. "copy back on a hit<br/>still faster than recompute" .-> HOT
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+```
+
+*KV-cache storage tiers: blocks move down as they cool and back up on a hit. Fetching a long prefix is usually much faster than prefilling it again.*
+
+### Cache-aware routing
+
+A service runs many copies of a model, each with its own cache. If the next turn lands on a different server, that server doesn't hold the prefix and must prefill it all again; plain round-robin load balancing makes this the norm. **Cache-aware routing** sends each request to the server holding the longest matching prefix. It is like sticky sessions, but keyed on content rather than user, so two users sharing a system prompt can both land on the server that has it. It must also watch load: if that server is swamped, recomputing elsewhere can be faster than queueing. It pays off when there are several replicas, requests share long beginnings, and prefill is a big share of cost or latency.
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+  REQ["Next turn of a chat<br/>or agent step"]:::neutral --> RT{"Cache-aware router<br/>longest matching prefix?<br/>is that replica overloaded?"}:::net
+  RT -- "has the prefix: cache hit" --> A["Replica A<br/>holds this prefix"]:::cache
+  RT -. "A swamped: recompute once" .-> C["Replica C<br/>prefills, then caches"]:::compute
+  B["Replica B<br/>holds other prefixes"]:::idle
+  RR["Round-robin balancer"]:::memory -. "lands anywhere: miss" .-> B
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
+  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+```
+
+*Cache-aware routing sends each request to the replica that already holds its prefix, while still watching load. Plain round-robin turns most turns into misses.*
+
+### Long contexts
+
+At long context the cache, not the model, becomes the problem: one 128k-token conversation can need as much memory as the weights, and every decode step reads all of it, so decode slows as the conversation grows even with perfect cache hits. The fixes all shrink the cache or move it: smaller-cache architectures (GQA, MLA, hybrids), quantizing the cache, and offloading or splitting it across GPUs (see the table above).
+
 ## Current consensus (as of 2026-11)
 
 - PagedAttention-style block allocation and automatic prefix caching are standard in serving engines such as vLLM and SGLang.
@@ -94,6 +184,9 @@ Batching still raises total throughput (32 tokens per step instead of 1), but ev
 
 - 2026-11: First version of this page.
 - 2026-11: Added the interactive calculator and hidden answers to *Check yourself*.
+- 2026-12: Added *Prefix caching in practice*: exact-match rules, prompt layout, pricing, storage tiers and preemption, cache-aware routing and long contexts, from study sessions on *Inference Engineering* (Kiely, 2026).
+- 2026-12: Added diagrams.
+- 2026-12: Added an architecture diagram and restyled the diagrams.
 
 ## Open questions
 
@@ -110,6 +203,8 @@ Batching still raises total throughput (32 tokens per step instead of 1), but ev
 - Xiao et al., [*Efficient Streaming Language Models with Attention Sinks*](https://arxiv.org/abs/2309.17453) (StreamingLLM, 2023) (P)
 - Zhang et al., [*H2O: Heavy-Hitter Oracle*](https://arxiv.org/abs/2306.14048) (2023) (P)
 - Google DeepMind, [*How to Scale Your Model*, "All About Transformer Inference"](https://jax-ml.github.io/scaling-book/inference/) (P)
+- Yichao "Peak" Ji, [*Context Engineering for AI Agents: Lessons from Building Manus*](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) (2025; designing agents around cache hits) (B)
+- Philip Kiely, *Inference Engineering* (Baseten Books, 2026), section 5.3 (B, P)
 
 ## Check yourself
 
@@ -141,5 +236,23 @@ For the Llama-3-8B shape in BF16, weights are about 16 GB and the cache is 128 K
 - **Memory:** 6,000 × 128 KiB ≈ 750 MiB per conversation. Without sharing, 20 concurrent conversations store 20 copies (about 15 GiB). With prefix caching they share one.
 - **Compute:** prefill costs roughly 2 × parameters FLOPs per token, so skipping 6,000 tokens saves about 2 × 8×10⁹ × 6,000 ≈ 10¹⁴ FLOPs per request.
 - **Latency:** time to first token drops, because only the new part of the prompt needs prefill.
+
+</details>
+
+**4. You run eight copies of a model behind a round-robin load balancer and the cache hit rate is terrible. Why, and what would you change?**
+
+<details>
+<summary>Answer</summary>
+
+Each turn of a conversation lands on a different server, which doesn't hold that conversation's earlier cache, so every request is effectively a fresh prefill. Switch to cache-aware routing: send each request to the server with the longest matching prefix, while watching load so one popular prefix doesn't swamp a single server.
+
+</details>
+
+**5. Your agent puts the current time, to the second, at the top of every request. What happens, and how do you fix it?**
+
+<details>
+<summary>Answer</summary>
+
+The first tokens differ on every request, and every later token's cache depends on them, so nothing after the timestamp is ever reused: every request pays for a full prefill. Remove it if the model doesn't need it; otherwise move it to the end, after the stable content, or make it coarser (just the date).
 
 </details>
