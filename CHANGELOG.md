@@ -7,6 +7,22 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 ### Added
 
 - Topic page: [Interconnects](00-hardware/interconnects.md), with link-time, all-reduce and flow-control helpers (`s2a.interconnect`).
+- Topic page: [Datacenter physics: power, cooling and reliability](00-hardware/datacenter-physics.md), with rack and facility power arithmetic (`s2a.power`) and failure-planning helpers (`s2a.reliability`).
+- Topic page: [High Bandwidth Memory (HBM)](00-hardware/hbm.md), with bandwidth-from-pins arithmetic (`s2a.hbm`).
+- Topic page: [GPU architecture and generations](00-hardware/gpu-architecture.md), with GPU sizing and MIG helpers (`s2a.hardware`).
+- Topic page: [Kernels, fusion and compilers](01-systems/kernels-and-compilers.md), with fusion and launch-overhead arithmetic (`s2a.fusion`).
+- Interactive widget: [PagedAttention: reserved vs paged](https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html), linked from `06-inference/serving-engines.md`.
+- Topic page: [Serving engines, orchestration and benchmarking](06-inference/serving-engines.md), with paged-memory and percentile helpers (`s2a.serving`).
+- Topic page: [Disaggregated serving](06-inference/disaggregation.md), with KV-transfer and routing arithmetic (`s2a.disagg`).
+- Topic page: [Model parallelism for inference](02-distributed/parallelism.md), with simulated tensor, pipeline and expert parallelism (`s2a.parallel`).
+- Interactive widget: [MoE routing and expert parallelism](https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html), linked from `04-architectures/moe.md`.
+- Topic page: [Mixture of Experts](04-architectures/moe.md), with a NumPy MoE layer and load-balancing loss (`s2a.moe`).
+- Interactive widget: [Speculative decoding, step by step](https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html), linked from `06-inference/speculative-decoding.md`.
+- Topic page: [Speculative decoding](06-inference/speculative-decoding.md), with verification, acceptance-rate and n-gram helpers (`s2a.speculative`).
+- Interactive widget: [Block quantization explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html), linked from `06-inference/quantization.md`.
+- Topic page: [Quantization](06-inference/quantization.md), with simulated FP4/FP8/INT block quantization (`s2a.quant`).
+- Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html), linked from `06-inference/fundamentals.md`.
+- Topic page: [Inference fundamentals](06-inference/fundamentals.md), with roofline and decode-floor arithmetic (`s2a.roofline`).
 - Topic page: [RAG basics](07-applications/rag.md), with chunking, BM25, dense and hybrid retrieval and evaluation (`s2a.rag`) and a [RAG lab](labs/rag.ipynb) that searches this repository.
 - Topic page: [Prompting](07-applications/prompting.md), with chat templates, constrained decoding and caching arithmetic (`s2a.prompting`) and a [prompting lab](labs/prompting.ipynb).
 - Topic page: [Probability & information](prereqs/probability.md), with entropy, cross-entropy and KL helpers (`s2a.info`) and a [probability lab](labs/probability.ipynb).
@@ -34,5 +50,6 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Changed
 
+- [KV cache](06-inference/kv-cache.md): new section on prefix caching in practice (exact matching, prompt layout, pricing, preemption, cache-aware routing, long contexts) and two more *Check yourself* questions.
 - Layer overview pages are named after their layer (e.g. `00-hardware/hardware.md`) so site URLs are readable, like `/hardware`.
 - GitHub Actions updated to their Node 24 versions.
