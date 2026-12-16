@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [High Bandwidth Memory (HBM)](00-hardware/hbm.md), with bandwidth-from-pins arithmetic (`s2a.hbm`).
 - Topic page: [GPU architecture and generations](00-hardware/gpu-architecture.md), with GPU sizing and MIG helpers (`s2a.hardware`).
 - Topic page: [Kernels, fusion and compilers](01-systems/kernels-and-compilers.md), with fusion and launch-overhead arithmetic (`s2a.fusion`).
 - Interactive widget: [PagedAttention: reserved vs paged](https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html), linked from `06-inference/serving-engines.md`.
