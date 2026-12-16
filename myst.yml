@@ -24,6 +24,7 @@ project:
             - file: prereqs/pytorch.md
         - file: 00-hardware/hardware.md
           children:
+            - file: 00-hardware/datacenter-physics.md
             - file: 00-hardware/hbm.md
             - file: 00-hardware/gpu-architecture.md
         - file: 01-systems/systems.md

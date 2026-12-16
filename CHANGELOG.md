@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Datacenter physics: power, cooling and reliability](00-hardware/datacenter-physics.md), with rack and facility power arithmetic (`s2a.power`) and failure-planning helpers (`s2a.reliability`).
 - Topic page: [High Bandwidth Memory (HBM)](00-hardware/hbm.md), with bandwidth-from-pins arithmetic (`s2a.hbm`).
 - Topic page: [GPU architecture and generations](00-hardware/gpu-architecture.md), with GPU sizing and MIG helpers (`s2a.hardware`).
 - Topic page: [Kernels, fusion and compilers](01-systems/kernels-and-compilers.md), with fusion and launch-overhead arithmetic (`s2a.fusion`).
