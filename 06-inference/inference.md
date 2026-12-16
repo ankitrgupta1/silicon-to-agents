@@ -11,7 +11,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 | [Quantization](quantization.md) | INT vs FP formats, block scaling (NVFP4, MX), GPTQ/AWQ, KV-cache quantization, checking quality | **draft** |
 | [Speculative decoding](speculative-decoding.md) | Draft models, Medusa, EAGLE, multi-token prediction heads, n-gram lookup | **draft** |
 | Serving engines | vLLM, SGLang, TensorRT-LLM, llama.cpp/Ollama, MLX | planned |
-| Disaggregated serving | Splitting prefill and decode; KV-aware routing | planned |
+| [Disaggregated serving](disaggregation.md) | Splitting prefill and decode, KV transfer, conditional disaggregation, xPyD, chunked prefill | **draft** |
 | Inference cost | Tokens per dollar, latency targets | planned |
 
 ## Try it
