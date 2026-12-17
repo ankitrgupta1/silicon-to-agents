@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoscaling and cold starts · silicon-to-agents</title>
+<style>
+  :root { --bg:#fff; --card:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0;
+          --demand:#cf222e; --cap:#2f6feb; --cap-soft:rgba(47,111,235,.14); --start:#bf8700; --start-soft:rgba(191,135,0,.22);
+          --queue:#8250df; --queue-soft:rgba(130,80,223,.22); --grid:#eaeef2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d;
+            --demand:#ff7b72; --cap:#4493f8; --cap-soft:rgba(68,147,248,.18); --start:#d29922; --start-soft:rgba(210,153,34,.25);
+            --queue:#ab7df8; --queue-soft:rgba(171,125,248,.25); --grid:#21262d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .controls { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:640px) { .controls { grid-template-columns:repeat(3,1fr); } }
+  label { display:block; font-size:13px; color:var(--muted); }
+  label b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--cap); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin-top:4px; }
+  .seg button { font:inherit; font-size:13px; border:0; background:var(--bg); color:var(--ink); padding:6px 12px; cursor:pointer; }
+  .seg button.on { background:var(--cap); color:#fff; }
+  .row2 { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .stat .v { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  svg { width:100%; height:auto; display:block; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:6px; }
+  .legend i { display:inline-block; width:12px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .note { font-size:14px; }
+  .muted { color:var(--muted); font-size:13px; }
+  a { color:var(--cap); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Autoscaling and cold starts</h1>
+  <p class="sub">A day of traffic for one model. The autoscaler adds replicas when load rises, but each new replica takes a few minutes to start (get a GPU node, pull the image, load the weights). Meanwhile requests queue. When load drops it waits before removing replicas, in case traffic bounces back.</p>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <div class="controls">
+      <label>Cold start (minutes) <b id="csV"></b><input id="cs" type="range" min="1" max="20" step="1" value="8"></label>
+      <label>Scale-down delay (minutes) <b id="dlV"></b><input id="dl" type="range" min="0" max="60" step="5" value="10"></label>
+      <label>Minimum replicas <b id="mnV"></b><input id="mn" type="range" min="1" max="12" step="1" value="2"></label>
+    </div>
+    <div class="row2">
+      <div><span class="muted">Traffic</span><br><span class="seg" id="traffic"><button data-v="smooth" class="on">Smooth day</button><button data-v="bursty">Bursty afternoon</button></span></div>
+      <div><span class="muted">Zoom</span><br><span class="seg" id="zoom"><button data-v="0,1440" class="on">Whole day</button><button data-v="480,720">8:00–12:00</button><button data-v="600,840">10:00–14:00</button></span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>For the whole day</h2>
+    <div class="stats">
+      <div class="stat"><div class="v" id="cost"></div><div class="k">replica-hours paid (incl. starting)</div></div>
+      <div class="stat"><div class="v" id="queued"></div><div class="k">request-minutes spent queued</div></div>
+      <div class="stat"><div class="v" id="wait"></div><div class="k">worst wait in the queue</div></div>
+    </div>
+    <p class="note" id="insight"></p>
+  </section>
+
+  <section class="card">
+    <h2>Requests per minute vs capacity</h2>
+    <svg id="chart1" viewBox="0 0 860 260" role="img" aria-label="Demand and capacity over time"></svg>
+    <div class="legend"><span><i style="background:var(--demand)"></i>incoming requests</span><span><i style="background:var(--cap-soft);border:1px solid var(--cap)"></i>capacity of ready replicas</span><span><i style="background:var(--start-soft)"></i>replicas still starting (paid, not serving)</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Requests waiting in the queue</h2>
+    <svg id="chart2" viewBox="0 0 860 170" role="img" aria-label="Queue length over time"></svg>
+    <div class="legend"><span><i style="background:var(--queue-soft);border:1px solid var(--queue)"></i>waiting requests</span></div>
+  </section>
+
+  <p class="muted">Each replica serves 10 requests per minute; the autoscaler aims to run replicas at 70% (headroom), counting both new arrivals and the backlog; scale-down keeps the highest wish from the last N minutes, like Kubernetes' stabilization window. The simulation mirrors <code>s2a.production.simulate_autoscaling</code> in the <a href="https://github.com/ankitrgupta1/silicon-to-agents">silicon-to-agents</a> repo. It's a teaching model, not a capacity plan.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  function r6(x) { return Math.round(x * 1e6) / 1e6; }
+  function trafficProfile(peak, night, bursty) {
+    if (peak == null) peak = 150; if (night == null) night = 20;
+    var pts = [[0, night], [6, night], [8.75, night * 1.5], [9, peak * 0.8], [12, peak], [14, peak * 0.75], [17, peak * 0.7], [20, peak * 0.35], [24, night]];
+    var out = [];
+    for (var m = 0; m < 1440; m++) {
+      var h = m / 60;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1];
+        if (a[0] <= h && h <= b[0]) {
+          var v = a[1] + (b[1] - a[1]) * (h - a[0]) / (b[0] - a[0]);
+          if (bursty && m >= 600 && m < 1080 && (m - 600) % 40 < 10) v *= 1.6;
+          out.push(r6(v)); break;
+        }
+      }
+    }
+    return out;
+  }
+  function simulateAutoscaling(traffic, o) {
+    o = o || {};
+    var cap = o.capacity_per_replica != null ? o.capacity_per_replica : 10, util = o.target_utilization != null ? o.target_utilization : 0.7;
+    var cold = o.cold_start_min != null ? o.cold_start_min : 8, delay = o.scale_down_delay_min != null ? o.scale_down_delay_min : 10;
+    var mn = o.min_replicas != null ? o.min_replicas : 2, mx = o.max_replicas != null ? o.max_replicas : 40;
+    var ready = mn, starting = [], queue = 0, wishes = [], out = [];
+    for (var t = 0; t < traffic.length; t++) {
+      var demand = traffic[t];
+      ready += starting.filter(function (s) { return s === t; }).length;
+      starting = starting.filter(function (s) { return s > t; });
+      queue += demand;
+      var served = Math.min(queue, ready * cap);
+      queue -= served;
+      var want = Math.ceil((demand + queue) / (cap * util));
+      want = Math.max(mn, Math.min(mx, want));
+      wishes.push(want);
+      var total = ready + starting.length;
+      if (want > total) { for (var k = 0; k < want - total; k++) starting.push(t + cold); }
+      else {
+        var keep = Math.max.apply(null, wishes.slice(-(delay + 1)));
+        if (keep < total) ready = Math.max(mn, ready - (total - keep));
+      }
+      var wait = ready ? queue / (ready * cap) : Infinity;
+      out.push({ minute: t, demand: demand, served: served, queue: r6(queue), ready: ready, starting: starting.length, wanted: want, wait_min: r6(wait) });
+    }
+    return out;
+  }
+  function summarize(run) {
+    var q = 0, rh = 0, mq = 0, mw = 0;
+    run.forEach(function (r) { q += r.queue; rh += r.ready + r.starting; mq = Math.max(mq, r.queue); mw = Math.max(mw, r.wait_min); });
+    return { queued_request_minutes: q, replica_hours: rh / 60, max_queue: mq, max_wait_min: mw };
+  }
+  window.S2A = { trafficProfile: trafficProfile, simulateAutoscaling: simulateAutoscaling, summarize: summarize };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { bursty: false, zoom: [0, 1440] };
+  var W = 860, PADL = 44, PADR = 12;
+  function hhmm(m) { var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
+  function niceMax(v) { var steps = [10, 20, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000]; for (var i = 0; i < steps.length; i++) if (v <= steps[i]) return steps[i]; return Math.ceil(v / 1000) * 1000; }
+  function axes(H, top, bottom, ymax, z0, z1, unit) {
+    var s = "", y, i;
+    for (i = 0; i <= 4; i++) {
+      y = top + (H - top - bottom) * (1 - i / 4);
+      s += '<line x1="' + PADL + '" x2="' + (W - PADR) + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/>';
+      s += '<text x="' + (PADL - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + Math.round(ymax * i / 4) + "</text>";
+    }
+    var span = z1 - z0, step = span > 600 ? 180 : 60;
+    for (var m = Math.ceil(z0 / step) * step; m <= z1; m += step) {
+      var x = PADL + (W - PADL - PADR) * (m - z0) / span;
+      s += '<text x="' + x + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + hhmm(m % 1440) + "</text>";
+    }
+    return s;
+  }
+  function path(vals, z0, z1, H, top, bottom, ymax, close) {
+    var span = z1 - z0, d = "";
+    for (var m = z0; m < z1; m++) {
+      var x = PADL + (W - PADL - PADR) * (m - z0) / span, y = top + (H - top - bottom) * (1 - Math.min(vals[m], ymax) / ymax);
+      d += (m === z0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+    }
+    if (close) { var xe = PADL + (W - PADL - PADR) * (z1 - 1 - z0) / span, yb = H - bottom; d += "L" + xe.toFixed(1) + "," + yb + "L" + PADL + "," + yb + "Z"; }
+    return d;
+  }
+  function render() {
+    var cs = +$("cs").value, dl = +$("dl").value, mn = +$("mn").value;
+    $("csV").textContent = cs; $("dlV").textContent = dl; $("mnV").textContent = mn;
+    var tr = trafficProfile(150, 20, state.bursty);
+    var run = simulateAutoscaling(tr, { cold_start_min: cs, scale_down_delay_min: dl, min_replicas: mn });
+    var sm = summarize(run);
+    $("cost").textContent = sm.replica_hours.toFixed(0);
+    $("queued").textContent = Math.round(sm.queued_request_minutes).toLocaleString("en-US");
+    $("wait").textContent = sm.max_wait_min < 0.05 ? "none" : sm.max_wait_min.toFixed(1) + " min";
+    var base = summarize(simulateAutoscaling(tr, { cold_start_min: 1, scale_down_delay_min: dl, min_replicas: mn }));
+    var parts = [];
+    if (cs > 1 && sm.queued_request_minutes > 50) parts.push("With a cold start of " + cs + " minutes, requests pile up whenever traffic jumps; with a 1-minute start the queue would be " + (base.queued_request_minutes < 50 ? "almost empty" : "much shorter") + ".");
+    if (state.bursty && dl < 30) parts.push("Spikes come every 40 minutes. With a " + dl + "-minute delay, replicas are removed between spikes and each spike waits for a cold start again. Try 35 minutes.");
+    if (state.bursty && dl >= 30) parts.push("The delay keeps replicas through the gaps between spikes, so spikes are served at once, at the cost of paying for idle replicas in between.");
+    if (!parts.length) parts.push("Capacity tracks demand closely. Try a longer cold start or bursty traffic.");
+    $("insight").textContent = parts.join(" ");
+    var z0 = state.zoom[0], z1 = state.zoom[1];
+    var demand = tr, capv = run.map(function (r) { return r.ready * 10; }), startv = run.map(function (r) { return (r.ready + r.starting) * 10; });
+    var ymax = niceMax(Math.max.apply(null, demand.slice(z0, z1).concat(startv.slice(z0, z1))) * 1.05);
+    var H = 260, T = 10, B = 22;
+    $("chart1").innerHTML = axes(H, T, B, ymax, z0, z1) +
+      '<path d="' + path(startv, z0, z1, H, T, B, ymax, true) + '" fill="var(--start-soft)"/>' +
+      '<path d="' + path(capv, z0, z1, H, T, B, ymax, true) + '" fill="var(--bg)"/>' +
+      '<path d="' + path(capv, z0, z1, H, T, B, ymax, true) + '" fill="var(--cap-soft)" stroke="var(--cap)" stroke-width="1.2"/>' +
+      '<path d="' + path(demand, z0, z1, H, T, B, ymax, false) + '" fill="none" stroke="var(--demand)" stroke-width="2"/>';
+    var qv = run.map(function (r) { return r.queue; });
+    var qmax = niceMax(Math.max(10, Math.max.apply(null, qv.slice(z0, z1)) * 1.05));
+    var H2 = 170;
+    $("chart2").innerHTML = axes(H2, T, B, qmax, z0, z1) + '<path d="' + path(qv, z0, z1, H2, T, B, qmax, true) + '" fill="var(--queue-soft)" stroke="var(--queue)" stroke-width="1.2"/>';
+  }
+  function seg(id, fn) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      Array.prototype.forEach.call($(id).children, function (c) { c.classList.toggle("on", c === b); });
+      fn(b.dataset.v); render();
+    });
+  }
+  seg("traffic", function (v) { state.bursty = v === "bursty"; });
+  seg("zoom", function (v) { state.zoom = v.split(",").map(Number); });
+  ["cs", "dl", "mn"].forEach(function (id) { $(id).oninput = render; });
+  render();
+})();
+</script>
+</body>
+</html>
