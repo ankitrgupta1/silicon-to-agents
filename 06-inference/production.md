@@ -139,12 +139,38 @@ flowchart LR
 
 The book's core list: request volume, input and output lengths, response codes (2xx, 4xx, 5xx), latency (time to first token, tokens per second, end-to-end, at p50, p90 and p99), replica count (serving and starting), utilization (CPU, host memory, GPU, GPU memory) and queue depth. Look at them together: a latency spike may come from more requests, or from longer prompts. vLLM publishes these as Prometheus metrics, for example `vllm:time_to_first_token_seconds` and `vllm:e2e_request_latency_seconds` ([vLLM docs](https://docs.vllm.ai/en/latest/usage/metrics.html)); most teams collect them with Prometheus and chart them in Grafana, alongside the rest of the application's monitoring.
 
+### Managed API or your own GPUs
+
+Behind a managed endpoint such as Azure OpenAI is the same shape we traced in [Life of a request](request-lifecycle.md): a gateway checks your key and limits, a router picks a GPU cluster, and an engine queues, batches, prefills and decodes. The difference is who owns it and what you can see. Microsoft runs the stack and doesn't publish its engine or batch settings.
+
+| Option | What you get | Trade-off |
+|---|---|---|
+| **Pay as you go** (Azure "Standard") | Pay per token on shared capacity; your data stays separate, but the GPUs and batches are shared | Cheapest way to start; Microsoft notes that high, steady volume can see more latency variability ([Microsoft Learn](https://learn.microsoft.com/en-us/training/modules/optimize-spend-performance-azure-openai-service-provisioned-reservations/understand-azure-openai-deployment-models)) |
+| **Provisioned throughput (PTUs)** | A fixed amount of capacity set aside for you, with a latency target | Paid whether used or not ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/provisioned-throughput)); go over it and you're throttled |
+| **Your own GPUs** | Your own cluster running an open model, with full control and full visibility (queue, KV cache, batch sizes) | You build, run and pay for everything, idle time included |
+
+### Setting it up yourself
+
+> **Try it:** [A self-hosted LLM stack, animated](https://ankitrgupta1.github.io/silicon-to-agents/widgets/self-hosted-stack.html): build the stack piece by piece, then watch a request flow in and tokens stream back, metrics flow to the dashboards, and a new pod cold-start under load. Tap any component to see what it does.
+
+The usual recipe on Azure (other clouds have equivalents):
+
+1. **Pick an open model that fits your GPUs**, for example a Llama or Qwen model on one 8× H100 machine.
+2. **Create an AKS cluster** with two node pools: a small CPU pool for supporting services and a GPU pool of ND H100 v5 machines.
+3. **Make the GPUs visible to Kubernetes.** NVIDIA's GPU Operator installs the drivers, container runtime and device plugin ([Microsoft Learn](https://learn.microsoft.com/azure/aks/nvidia-gpu-operator)); AKS-managed GPU node pools can do this for you instead.
+4. **Run vLLM as a Deployment plus a Service** using the `vllm/vllm-openai` image; it downloads the weights on start, and you need startup probes generous enough for that ([vLLM docs](https://docs.vllm.ai/en/stable/deployment/k8s/)). vLLM serves an OpenAI-compatible API, so app code barely changes. It runs on the GPU nodes; everything else goes on the CPU pool.
+5. **Add a router** in front of the vLLM pods (llm-d, Dynamo, or vLLM's production stack) for load- and cache-aware routing. See [Life of a request](request-lifecycle.md).
+6. **Add Prometheus and Grafana** to collect vLLM's metrics and NVIDIA's DCGM GPU metrics, and import a vLLM dashboard.
+7. **Add KEDA** to scale vLLM pods on queue length (see above).
+8. **Put a gateway in front** (Azure API Management) for keys, rate and token limits and usage counting.
+
 ### What you see on a managed API (Azure OpenAI example)
 
 On a managed service you only get the outside view; the queue and KV cache belong to the provider.
 
 - **Azure Monitor metrics:** Microsoft recommends **Time to Response** (first token, streaming), **Time to Last Byte** (whole response), **Time Between Tokens** and **Normalized Time to First Byte**, plus token counts, requests and the prompt cache match rate. Tokens per second, Time to Response and Time Between Tokens aren't available for Standard deployments ([Microsoft Learn](https://learn.microsoft.com/azure/foundry/openai/monitor-openai-reference)).
 - **In each response:** the `usage` block gives prompt, completion and cached token counts; headers such as `x-ratelimit-remaining-requests` and `x-ratelimit-remaining-tokens` show how much of your rate limit is left ([Microsoft Learn](https://learn.microsoft.com/azure/foundry/openai/how-to/quota)).
+- **Prompt caching is automatic** for supported models once the first 1,024 tokens of a prompt are identical; `cached_tokens` in the usage block shows hits ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/prompt-caching)). Keep long shared content, like a document, at the start of the prompt.
 - **No timings in the response.** Time it yourself: with streaming on, record when you sent the request and when the first chunk arrived. That is your real time to first token, network included, which is what users feel.
 
 ### Client code (7.5)
@@ -181,6 +207,7 @@ for delay in (0, 35):
 
 ## What changed
 
+- 2026-12: Added *Managed API or your own GPUs* (pay as you go vs PTUs vs self-hosting) and *Setting it up yourself*, with an animated self-hosted-stack widget.
 - 2026-12: First version, from a voice study session on book chapter 7 (autoscaling, cold starts, observability, multi-region, Azure OpenAI metrics), with the rest of the chapter summarised and an interactive autoscaling widget.
 
 ## Open questions
@@ -194,6 +221,8 @@ for delay in (0, 35):
 - vLLM, [Production metrics](https://docs.vllm.ai/en/latest/usage/metrics.html) (P)
 - vLLM production stack, [Autoscaling with KEDA](https://docs.vllm.ai/projects/production-stack/en/latest/use_cases/autoscaling-keda.html) (P)
 - Kubernetes, [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) (B)
+- Microsoft, [Use the NVIDIA GPU Operator with AKS](https://learn.microsoft.com/azure/aks/nvidia-gpu-operator) (P)
+- vLLM, [Using Kubernetes](https://docs.vllm.ai/en/stable/deployment/k8s/) (P)
 - Microsoft, [Azure OpenAI monitoring data reference](https://learn.microsoft.com/azure/foundry/openai/monitor-openai-reference) (P)
 
 ## Check yourself
@@ -233,5 +262,14 @@ With a short delay, the autoscaler removes replicas in the quiet gap between spi
 <summary>Answer</summary>
 
 Azure Monitor's Time to Response metric gives the service-side view (not for Standard deployments). For what users actually feel, time it in your own client: stream the response and measure from sending the request to receiving the first chunk, which includes the network. Each response also gives token counts in `usage` and rate-limit headroom in the `x-ratelimit-*` headers, but no timings.
+
+</details>
+
+**5. On Azure OpenAI pay as you go, are you sharing GPUs with other customers? What changes with PTUs, and with your own GPUs?**
+
+<details>
+<summary>Answer</summary>
+
+Yes: with pay as you go (Standard), your requests are batched on Microsoft's shared capacity. Your data stays separate, but busy periods can slow you down, and rate limits apply. PTUs reserve a fixed slice of capacity for you, so latency is steadier, but you pay for it whether you use it or not. With your own GPUs you run the whole stack yourself (AKS, GPU Operator, vLLM, router, Prometheus, KEDA, gateway): full control and visibility, and all the operating work and idle cost.
 
 </details>
