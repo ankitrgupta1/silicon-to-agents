@@ -128,7 +128,7 @@
     var s = "";
     // cluster frame and pools
     var R = function (a, fill, op, rx) { return '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + a[2] + '" height="' + a[3] + '" rx="' + rx + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="var(--line)" stroke-width="1.5"/>'; };
-    s += R(F.cluster, "none", 1, 18) + '<text x="' + F.clusterLabel[0] + '" y="' + F.clusterLabel[1] + '" font-size="13" font-weight="600" fill="var(--muted)">Kubernetes cluster (e.g. AKS)' + (NARROW ? " · CPU pool above, GPU pool below" : "") + '</text>';
+    s += R(F.cluster, "none", 1, 18) + '<text x="' + F.clusterLabel[0] + '" y="' + F.clusterLabel[1] + '" font-size="13" font-weight="600" fill="var(--muted)">' + (NARROW ? "Kubernetes cluster (AKS)" : "Kubernetes cluster (e.g. AKS)") + '</text>';
     s += R(F.cpu, "var(--cpu)", 0.5, 14) + (F.cpuLabel ? '<text x="' + F.cpuLabel[0] + '" y="' + F.cpuLabel[1] + '" font-size="12" fill="var(--muted)">CPU node pool</text>' : "");
     s += R(F.gpu, "var(--gpu)", 0.25, 14) + '<text x="' + F.gpuLabel[0] + '" y="' + F.gpuLabel[1] + '" font-size="12" fill="var(--muted)">GPU node pool</text>';
     var con = function (pts, color) { s += '<path d="' + pathOf(pts) + '" fill="none" stroke="' + color + '" stroke-opacity=".28" stroke-width="1.5"/>'; };
