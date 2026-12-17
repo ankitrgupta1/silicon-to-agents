@@ -16,6 +16,8 @@ review_every_days: 120
 
 Full attention lets every token look at every earlier token, so the work grows with the square of the length and the KV cache grows with the length. Five families of fixes trade a little of that for speed and memory: **sliding window** (look only at recent tokens), **linear** attention (keep a fixed-size running summary), **gated** linear attention (a summary with a learned write-and-erase gate), **compressed** attention (keep recent tokens exactly, summarise older ones) and **multi-latent attention** (keep every token but store each cache entry much smaller). Most models mix a cheap kind in most layers with full attention every few layers. The choice is made when the model is built and trained, not when you serve it.
 
+> **Try it:** [Efficient attention, animated](https://ankitrgupta1.github.io/silicon-to-agents/widgets/efficient-attention.html): watch tokens arrive and see which earlier tokens each one looks at, and what each design keeps in memory (cache entries growing, being evicted, folded into summaries, zipped, or replaced by a fixed notebook). A second panel shows the costs at real context lengths.
+
 ## Intuition
 
 Think of reading a very long meeting transcript.
@@ -183,7 +185,7 @@ You rarely pick at serving time: the attention design is part of the model. If y
 
 ## Code
 
-[`s2a.efficient_attention`](../src/s2a/efficient_attention.py): comparison counts, per-layer cache entries for each design, hybrid KV memory and the MLA compression ratio.
+[`s2a.efficient_attention`](../src/s2a/efficient_attention.py): comparison counts (including `compressed_pairs`), per-layer cache entries for each design, hybrid KV memory and the MLA compression ratio. The [animated widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/efficient-attention.html) uses the same formulas.
 
 ```python
 from s2a.efficient_attention import attention_pairs, hybrid_kv_bytes, mla_ratio
@@ -212,7 +214,7 @@ mla_ratio(kv_heads=128, head_dim=128, latent_dim=512, rope_dim=64)  # ~57x small
 
 ## What changed
 
-- 2026-12: First version, covering book section 2.5 from a voice study session, with model examples and hybrid memory arithmetic.
+- 2026-12: First version, covering book section 2.5 from a voice study session, with model examples, hybrid memory arithmetic and an animated widget.
 
 ## Open questions
 

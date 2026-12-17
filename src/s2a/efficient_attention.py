@@ -59,3 +59,12 @@ def mla_ratio(kv_heads: int, head_dim: int, latent_dim: int, rope_dim: int = 0) 
     if min(kv_heads, head_dim, latent_dim) <= 0:
         raise ValueError("bad inputs")
     return (2 * kv_heads * head_dim) / (latent_dim + rope_dim)
+
+
+def compressed_pairs(n: int, window: int = 4096, block: int = 64) -> int:
+    """Comparisons for compressed attention: the window, plus one per summary of older blocks."""
+    if n < 0 or window <= 0 or block <= 0:
+        raise ValueError("bad inputs")
+    m = max(0, n - window)
+    q, r = divmod(m, block)
+    return attention_pairs(n, window) + block * q * (q + 1) // 2 + r * (q + 1)

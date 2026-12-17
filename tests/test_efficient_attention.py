@@ -31,3 +31,11 @@ def test_linear_hybrid_and_mla():
     assert mla_ratio(128, 128, 512, 64) == pytest.approx(32768 / 576)
     with pytest.raises(ValueError):
         cached_entries(10, "nope")
+
+
+def test_compressed_pairs_matches_brute_force():
+    import math
+    from s2a.efficient_attention import compressed_pairs
+    for n, w, b in [(0, 4, 2), (10, 4, 3), (24, 6, 4), (1000, 100, 7)]:
+        brute = sum(min(i + 1, w) + math.ceil(max(0, i + 1 - w) / b) for i in range(n))
+        assert compressed_pairs(n, w, b) == brute
