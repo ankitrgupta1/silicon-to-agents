@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [foundations.attention, hardware.memory-hbm]
 status: evolving
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-16
 review_every_days: 120
 ---
 
@@ -74,6 +74,8 @@ Batching still raises total throughput (32 tokens per step instead of 1), but ev
 | **GQA / MQA** | Fewer KV heads, shared by query heads | Small quality cost; built into the model |
 | **MLA** | Store a compressed latent instead of full K and V; DeepSeek-V2 reported cutting its KV cache by 93.3% | Built into the model; more complex kernels |
 | **Hybrid architectures** | Most layers use linear attention or state-space blocks with a fixed-size state; only some layers keep a growing cache | Built into the model; long-range recall is still being studied |
+
+How MLA, sliding windows and hybrids work, and which models use them: [Efficient attention](../04-architectures/efficient-attention.md).
 | **KV quantization** | Store the cache in FP8 or lower (KIVI goes to 2 bits) | Some accuracy loss, mostly at very low bits |
 | **PagedAttention** | Allocate the cache in fixed-size blocks, like OS virtual memory, instead of one big reserved chunk per request | Mostly a win; needs paging-aware kernels |
 | **Prefix caching** | Reuse the cache for shared prompt prefixes (system prompts, tool definitions, documents) across requests | Only helps when prefixes repeat exactly |
@@ -187,6 +189,7 @@ At long context the cache, not the model, becomes the problem: one 128k-token co
 - 2026-12: Added *Prefix caching in practice*: exact-match rules, prompt layout, pricing, storage tiers and preemption, cache-aware routing and long contexts, from study sessions on *Inference Engineering* (Kiely, 2026).
 - 2026-12: Added diagrams.
 - 2026-12: Added an architecture diagram and restyled the diagrams.
+- 2026-12: Linked the new Efficient attention page for MLA and hybrid architectures.
 
 ## Open questions
 
