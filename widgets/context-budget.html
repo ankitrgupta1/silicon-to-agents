@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping an agent's context small · silicon-to-agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --cached: #1a7f37; --cached-soft: #d8f5df; --fresh: #bf8700; --fresh-soft: #fff1c2;
+    --ctx: #2f6feb; --warn: #cf222e; --warn-soft: #ffebe9; --violet: #8250df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --cached: #3fb950; --cached-soft: #0f2d18; --fresh: #d29922; --fresh-soft: #3a2a07;
+      --ctx: #4493f8; --warn: #f85149; --warn-soft: #3c1618; --violet: #ab7df8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .strategies { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .strategies { grid-template-columns: repeat(5, 1fr); } }
+  .strategies button { font: inherit; font-size: 14px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+                       border-radius: 12px; padding: 8px 10px; cursor: pointer; line-height: 1.3; }
+  .strategies button small { display: block; color: var(--muted); font-size: 12px; }
+  .strategies button.on { border-color: var(--ctx); box-shadow: 0 0 0 1px var(--ctx); }
+  .controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  @media (min-width: 640px) { .controls { grid-template-columns: repeat(3, 1fr); } }
+  label { display: block; font-size: 13px; color: var(--muted); }
+  label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  label.off { opacity: .4; }
+  input[type=range] { width: 100%; accent-color: var(--ctx); }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .stat .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat.bad .v { color: var(--warn); }
+  .verdict { margin: 14px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tr.on td { background: var(--bg); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .note { color: var(--muted); font-size: 13px; }
+  code { font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Keeping an agent's context small</h1>
+  <p class="sub">Each lap, the agent makes one tool call, gets one result back, and the app re-sends the whole message list. Pick a strategy and watch three things: how big the list gets, how much of it the prefix cache can reuse, and what it costs.</p>
+
+  <section class="card">
+    <h2>Strategy</h2>
+    <div class="strategies" id="strategies">
+      <button data-s="none">Let it grow<small>append only</small></button>
+      <button data-s="clear">Clear in batches<small>stub old results past the trigger</small></button>
+      <button data-s="clear_every_turn">Clear every turn<small>stub as soon as a result is old</small></button>
+      <button data-s="compact">Summarise<small>replace old laps with a note</small></button>
+      <button data-s="timestamp">Timestamp on top<small>append only, but line 1 changes</small></button>
+    </div>
+    <div class="controls">
+      <label>Laps (tool calls): <b id="stepsV"></b><input id="steps" type="range" min="5" max="100" step="1" value="50"></label>
+      <label>Tool result size: <b id="resultV"></b> tokens<input id="result" type="range" min="200" max="10000" step="100" value="3000"></label>
+      <label>System prompt + tool definitions: <b id="prefixV"></b> tokens<input id="prefix" type="range" min="500" max="20000" step="500" value="6000"></label>
+      <label id="triggerL">Trigger: tidy up when the list passes <b id="triggerV"></b> tokens<input id="trigger" type="range" min="10000" max="120000" step="5000" value="50000"></label>
+      <label id="keepL">Keep the last <b id="keepV"></b> results in full<input id="keep" type="range" min="0" max="10" step="1" value="3"></label>
+      <label>Context window: <b id="windowV"></b> tokens<input id="window" type="range" min="32000" max="400000" step="8000" value="128000"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Every call, in tokens</h2>
+    <svg id="chart" viewBox="0 0 680 280" role="img" aria-label="Input tokens per call, split into cached and freshly processed"></svg>
+    <div class="legend">
+      <span><i style="background:var(--cached)"></i>cached (reused from the last call)</span>
+      <span><i style="background:var(--fresh)"></i>processed fresh (prefill)</span>
+      <span><i style="background:var(--warn)"></i>context window</span>
+      <span><i style="background:var(--violet)"></i>tidy-up happened</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat" id="peakS"><div class="v" id="peak"></div><div class="k">biggest list sent</div></div>
+    <div class="stat"><div class="v" id="fresh"></div><div class="k">tokens processed fresh, whole run</div></div>
+    <div class="stat"><div class="v" id="hit"></div><div class="k">cache hit rate</div></div>
+    <div class="stat"><div class="v" id="cost"></div><div class="k">input cost at $3 / $0.30 per M tokens</div></div>
+  </div>
+  <div class="verdict" id="verdict"></div>
+
+  <section class="card">
+    <h2>All strategies, same settings</h2>
+    <div class="scroll"><table id="table"></table></div>
+  </section>
+
+  <p class="note">Same model as <code>s2a.context.simulate_agent</code>: a call's cached tokens are the leading blocks identical to the previous request's. Each lap adds a 60-token tool call and one result; stubs are 30 tokens; summaries 2,000 tokens. The summarising call itself and output tokens aren't counted. Prices are an example of the 10× cached discount several providers offer; check your provider's current price list.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const STRATEGIES = ["none", "clear", "clear_every_turn", "compact"];
+
+// Port of s2a.context.simulate_agent. Keep in step with the Python.
+function simulateAgent({ steps = 40, prefix = 6000, question = 200, call = 60, result = 3000, strategy = "none",
+                         trigger = 50000, keep = 3, stub = 30, summary = 2000, volatileTop = false } = {}) {
+  if (!STRATEGIES.includes(strategy)) throw new Error("bad strategy");
+  let blocks = [["prefix", prefix], ["question", question]];
+  let previous = [];
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    let event = "";
+    const size = blocks.reduce((a, b) => a + b[1], 0);
+    const resultIdx = [];
+    blocks.forEach(([k, t], j) => { if (k.startsWith("result") && t > stub) resultIdx.push(j); });
+    if ((strategy === "clear" && size > trigger && resultIdx.length > keep) ||
+        (strategy === "clear_every_turn" && resultIdx.length > keep)) {
+      for (const j of resultIdx.slice(0, resultIdx.length - keep)) blocks[j] = [blocks[j][0] + ":stub", stub];
+      event = "cleared";
+    } else if (strategy === "compact" && size > trigger) {
+      const laps = [];
+      blocks.forEach(([k], j) => { if (k.startsWith("call")) laps.push(j); });
+      if (laps.length > keep) {
+        const cut = keep ? laps[laps.length - keep] : blocks.length;
+        blocks = blocks.slice(0, 2).concat([["summary" + i, summary]], blocks.slice(cut));
+        event = "compacted";
+      }
+    }
+    let sent = blocks.slice();
+    if (volatileTop) sent = [["time" + i, 20]].concat(sent);
+    const context = sent.reduce((a, b) => a + b[1], 0);
+    let cached = 0;
+    for (let j = 0; j < Math.min(previous.length, sent.length); j++) {
+      if (previous[j][0] !== sent[j][0] || previous[j][1] !== sent[j][1]) break;
+      cached += sent[j][1];
+    }
+    out.push({ context, cached, fresh: context - cached, event });
+    previous = sent;
+    blocks = blocks.concat([["call" + i, call], ["result" + i, result]]);
+  }
+  return out;
+}
+function summarize(run, pIn = 3, pCached = 0.3) {
+  const input = run.reduce((a, s) => a + s.context, 0), cached = run.reduce((a, s) => a + s.cached, 0);
+  const fresh = input - cached;
+  return { input, cached, fresh, peak: Math.max(...run.map((s) => s.context)), hit: input ? cached / input : 0,
+           cost: (fresh * pIn + cached * pCached) / 1e6, events: run.filter((s) => s.event).length };
+}
+window.S2A = { simulateAgent, summarize };
+
+const NAMES = { none: "Let it grow", clear: "Clear in batches", clear_every_turn: "Clear every turn",
+                compact: "Summarise", timestamp: "Timestamp on top" };
+let choice = "clear";
+const k = (n) => n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n.toLocaleString();
+
+function settings() {
+  return { steps: +$("steps").value, result: +$("result").value, prefix: +$("prefix").value,
+           trigger: +$("trigger").value, keep: +$("keep").value };
+}
+function runFor(name, s) {
+  return name === "timestamp" ? simulateAgent({ ...s, strategy: "none", volatileTop: true })
+                              : simulateAgent({ ...s, strategy: name });
+}
+
+function draw(run, windowTok) {
+  const W = 680, H = 280, L = 52, R = 10, T = 12, B = 34;
+  const ymax = Math.max(windowTok * 1.08, ...run.map((s) => s.context)) * 1.02;
+  const n = run.length, bw = (W - L - R) / n;
+  const y = (v) => H - B - v / ymax * (H - T - B);
+  let s = "";
+  const tick = ymax > 300000 ? 100000 : ymax > 120000 ? 50000 : ymax > 50000 ? 20000 : 10000;
+  for (let v = 0; v <= ymax; v += tick) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${k(v)}</text>`;
+  run.forEach((st, i) => {
+    const x = L + i * bw, w = Math.max(1, bw - (bw > 6 ? 1.5 : 0.5));
+    s += `<rect x="${x}" y="${y(st.cached)}" width="${w}" height="${y(0) - y(st.cached)}" fill="var(--cached)" opacity=".85"><title>call ${i + 1}: ${st.context.toLocaleString()} tokens, ${st.cached.toLocaleString()} cached</title></rect>`;
+    s += `<rect x="${x}" y="${y(st.context)}" width="${w}" height="${y(st.cached) - y(st.context)}" fill="var(--fresh)"><title>call ${i + 1}: ${st.fresh.toLocaleString()} processed fresh</title></rect>`;
+    if (st.event) s += `<path d="M${x + w / 2 - 4} ${T + 2} h8 l-4 6 z" fill="var(--violet)"/>`;
+    if (n <= 30 || (i + 1) % 10 === 0 || i === 0) s += `<text x="${x + w / 2}" y="${H - B + 14}" text-anchor="middle">${i + 1}</text>`;
+  });
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(windowTok)}" y2="${y(windowTok)}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<text x="${L + 6}" y="${y(windowTok) - 5}" style="fill:var(--warn);font-weight:600">context window</text>`;
+  s += `<text x="${(W + L) / 2}" y="${H - 4}" text-anchor="middle">call number</text>`;
+  $("chart").innerHTML = s;
+}
+
+function update() {
+  const s = settings(), windowTok = +$("window").value;
+  $("stepsV").textContent = s.steps; $("resultV").textContent = s.result.toLocaleString();
+  $("prefixV").textContent = s.prefix.toLocaleString(); $("triggerV").textContent = s.trigger.toLocaleString();
+  $("keepV").textContent = s.keep; $("windowV").textContent = windowTok.toLocaleString();
+  const usesTrigger = choice === "clear" || choice === "compact", usesKeep = usesTrigger || choice === "clear_every_turn";
+  $("triggerL").classList.toggle("off", !usesTrigger); $("keepL").classList.toggle("off", !usesKeep);
+  for (const b of document.querySelectorAll("#strategies button")) b.classList.toggle("on", b.dataset.s === choice);
+
+  const run = runFor(choice, s), sum = summarize(run);
+  draw(run, windowTok);
+  $("peak").textContent = k(sum.peak); $("peakS").classList.toggle("bad", sum.peak > windowTok);
+  $("fresh").textContent = k(sum.fresh); $("hit").textContent = Math.round(sum.hit * 100) + "%";
+  $("cost").textContent = "$" + sum.cost.toFixed(2);
+
+  const all = Object.fromEntries(Object.keys(NAMES).map((n) => [n, summarize(runFor(n, s))]));
+  const over = run.findIndex((st) => st.context > windowTok);
+  let v;
+  if (over >= 0) v = `<b>Doesn't fit.</b> Call ${over + 1} needs ${run[over].context.toLocaleString()} tokens, more than the ${windowTok.toLocaleString()}-token window, so a real API would reject it. Long before that, quality tends to slip as the list fills up.`;
+  else if (choice === "timestamp") v = `<b>Nothing is ever cached.</b> The first line changes every call, and a cache only reuses an exact match from the start, so every call reprocesses everything: ${(sum.fresh / all.none.fresh).toFixed(1)}× the fresh tokens of the same run without the timestamp. Move it to the end, or drop it.`;
+  else if (choice === "clear_every_turn") v = `<b>Smallest list, but the cache breaks every lap.</b> Each turn edits a message in the middle, so everything below it is reprocessed: ${(sum.fresh / all.clear.fresh).toFixed(1)}× the fresh tokens of clearing in batches. Batch your edits.`;
+  else if (choice === "none") v = `<b>Fits, and the cache works</b> (${Math.round(sum.hit * 100)}% hit rate), but every call re-sends the whole history: ${k(sum.input)} input tokens in total. Try more laps or bigger results and watch it hit the window.`;
+  else v = `<b>Bounded and cache-friendly.</b> ${sum.events} tidy-up${sum.events === 1 ? "" : "s"}, each a one-off cache miss, then cached again. The list never passes ${k(sum.peak)} tokens.`;
+  $("verdict").innerHTML = v;
+
+  let t = "<tr><th>Strategy</th><th>Biggest list</th><th>Total sent</th><th>Processed fresh</th><th>Hit rate</th><th>Cost</th></tr>";
+  for (const [n, r] of Object.entries(all)) {
+    t += `<tr class="${n === choice ? "on" : ""}"><td>${NAMES[n]}</td><td style="color:${r.peak > windowTok ? "var(--warn)" : "inherit"}">${k(r.peak)}</td><td>${k(r.input)}</td><td>${k(r.fresh)}</td><td>${Math.round(r.hit * 100)}%</td><td>$${r.cost.toFixed(2)}</td></tr>`;
+  }
+  $("table").innerHTML = t;
+}
+
+for (const b of document.querySelectorAll("#strategies button")) b.addEventListener("click", () => { choice = b.dataset.s; update(); });
+for (const id of ["steps", "result", "prefix", "trigger", "keep", "window"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
