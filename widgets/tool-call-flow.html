@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tool call, message by message · silicon-to-agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --app: #2f6feb; --app-soft: #dbe7ff; --model: #8250df; --model-soft: #ece2ff; --tool: #bf8700; --tool-soft: #fff1c2;
+    --cached: #1a7f37; --cached-soft: #d8f5df; --fresh: #bf8700; --fresh-soft: #fff1c2; --warn: #cf222e; --warn-soft: #ffebe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --app: #4493f8; --app-soft: #12264a; --model: #ab7df8; --model-soft: #2a1a4a; --tool: #d29922; --tool-soft: #3a2a07;
+      --cached: #3fb950; --cached-soft: #0f2d18; --fresh: #d29922; --fresh-soft: #3a2a07; --warn: #f85149; --warn-soft: #3c1618;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  button.primary { background: var(--app); border-color: var(--app); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .stepno { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; gap: 6px; margin-top: 12px; }
+  .dots span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); cursor: pointer; }
+  .dots span.on { background: var(--app); }
+  .narration { font-size: 16px; margin: 0; min-height: 72px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1.25fr 1fr; } }
+  .msg { border: 1px solid var(--line); border-left-width: 5px; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: var(--bg); transition: background .3s; }
+  .msg.cached { border-left-color: var(--cached); }
+  .msg.new { border-left-color: var(--fresh); background: var(--fresh-soft); }
+  .msg.broken { border-left-color: var(--warn); background: var(--warn-soft); }
+  .msg .head { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+  .role { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tag { margin-left: auto; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .cached .tag { color: var(--cached); } .new .tag { color: var(--fresh); } .broken .tag { color: var(--warn); }
+  .preview { font-size: 14px; margin-top: 2px; }
+  details { margin-top: 4px; }
+  summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+  pre { margin: 6px 0 0; font-size: 12px; line-height: 1.45; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .side pre { margin-top: 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; background: var(--model-soft); color: var(--model); }
+  .tools { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A tool call, message by message</h1>
+  <p class="sub">A doctor asks a clinical app to summarise a patient's last visit. Step through what the app sends, what the model sends back, and how the message list grows. Green messages match the previous request exactly, so the prefix cache reuses them; amber ones are new.</p>
+
+  <section class="card">
+    <svg id="lanes" viewBox="0 0 680 150" role="img" aria-label="App, model and tool, with the active hop highlighted"></svg>
+    <p class="narration" id="narration"></p>
+    <div class="buttons" style="margin-top:12px">
+      <button id="prev">Back</button>
+      <button id="next" class="primary">Next</button>
+      <button id="reset">Start over</button>
+      <span class="stepno" id="stepno"></span>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2 id="listTitle">Messages sent</h2>
+      <div id="list"></div>
+      <div class="tools" id="toolsBox"></div>
+    </section>
+    <section class="card side">
+      <h2 id="sideTitle"></h2>
+      <div id="side"></div>
+    </section>
+  </div>
+  <p class="muted">Field names follow the OpenAI / Azure OpenAI chat-completions format. The message lists are generated by <code>s2a.context.walkthrough()</code> and checked against it. Other APIs (Anthropic's Messages API, OpenAI's Responses API) use different names for the same pieces.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Generated from s2a.context: walkthrough(), WALKTHROUGH_TOOLS and the stubbed call 3.
+const DATA = /*DATA*/{"calls":[[{"role":"system","content":"You are a clinical assistant. Be concise and cite the visit date."},{"role":"user","content":"Summarise patient 42's last visit."}],[{"role":"system","content":"You are a clinical assistant. Be concise and cite the visit date."},{"role":"user","content":"Summarise patient 42's last visit."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"get_patient_notes","arguments":"{\"patient_id\": 42}"}}]},{"role":"tool","tool_call_id":"call_1","content":"{\"patient_id\": 42, \"visit\": \"2026-12-10\", \"complaint\": \"chest pain on exertion\", \"plan\": \"ECG normal; stress test booked; follow up in 2 weeks\"}"}],[{"role":"system","content":"You are a clinical assistant. Be concise and cite the visit date."},{"role":"user","content":"Summarise patient 42's last visit."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"get_patient_notes","arguments":"{\"patient_id\": 42}"}}]},{"role":"tool","tool_call_id":"call_1","content":"{\"patient_id\": 42, \"visit\": \"2026-12-10\", \"complaint\": \"chest pain on exertion\", \"plan\": \"ECG normal; stress test booked; follow up in 2 weeks\"}"},{"role":"assistant","content":"Visit on 10 Dec 2026: chest pain on exertion. ECG normal; stress test booked, follow-up in two weeks."},{"role":"user","content":"Has a stress test been done before?"}]],"tools":[{"type":"function","function":{"name":"get_patient_notes","description":"Fetch the notes from a patient's most recent visit.","parameters":{"type":"object","properties":{"patient_id":{"type":"integer","description":"The patient's ID"}},"required":["patient_id"]}}}],"stubbed":[{"role":"system","content":"You are a clinical assistant. Be concise and cite the visit date."},{"role":"user","content":"Summarise patient 42's last visit."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"get_patient_notes","arguments":"{\"patient_id\": 42}"}}]},{"role":"tool","tool_call_id":"call_1","content":"[cleared: notes for patient 42, fetched earlier; call get_patient_notes again if needed]"},{"role":"assistant","content":"Visit on 10 Dec 2026: chest pain on exertion. ECG normal; stress test booked, follow-up in two weeks."},{"role":"user","content":"Has a stress test been done before?"}]}/*END*/;
+window.S2A = { DATA };
+
+const [C1, C2, C3] = DATA.calls;
+const pretty = (o) => JSON.stringify(o, null, 2);
+function preview(m) {
+  if (m.tool_calls) { const f = m.tool_calls[0].function; return `asks for <b>${f.name}</b>(${f.arguments}) · id <code>${m.tool_calls[0].id}</code>`; }
+  if (m.role === "tool") return `answer for <code>${m.tool_call_id}</code>: ${m.content.length > 90 ? m.content.slice(0, 90) + "…" : m.content}`;
+  return m.content;
+}
+
+const STEPS = [
+  { hop: "app-model", list: C1, prev: null, title: "Call 1: the app sends",
+    text: "The doctor asks. The app sends a list of messages (a system message and the user's question) plus the <b>tool menu</b>: each tool's name, what it's for, and its inputs. No code, just descriptions.",
+    side: "Tool menu (sent with every call)", sideBody: () => `<pre>${pretty(DATA.tools)}</pre>` },
+  { hop: "model-app", list: C1, prev: C1, title: "Call 1: the model replies",
+    text: "The model decides it needs the notes. Instead of an answer it returns an assistant message with <b>no text, just a tool call</b>: a name, JSON arguments and an id. <span class='pill'>finish_reason: \"tool_calls\"</span> tells the app it stopped to use a tool.",
+    side: "Response", sideBody: () => `<pre>${pretty({ finish_reason: "tool_calls", message: C2[2] })}</pre>` },
+  { hop: "app-tool", list: C1, prev: C1, title: "Messages so far",
+    text: "<b>The app runs the tool, not the model.</b> It sees the tool call, parses the JSON arguments, and calls its own function, which reads the database. The model is idle; nothing has been sent back yet.",
+    side: "The app's own code runs", sideBody: () => `<pre>args = json.loads(call.function.arguments)\nnotes = get_patient_notes(**args)   # your code, your database</pre><pre>${pretty(JSON.parse(C2[3].content))}</pre>` },
+  { hop: "app-model", list: C2, prev: C1, title: "Call 2: the app sends",
+    text: "The app <b>appends two messages to the bottom</b>: the assistant's tool call exactly as it came back, then a <code>tool</code> message tagged with the same id, holding the result. It sends the whole list again (and the same tool menu) as a brand-new call.",
+    side: "The new tool message: three fields", sideBody: () => `<pre>${pretty(C2[3])}</pre><p class="muted">The id links the answer to the request. If the model asked for several tools at once, each result goes back as its own tool message with its own id.</p>` },
+  { hop: "model-app", list: C2, prev: C2, title: "Call 2: the model replies",
+    text: "Now the model can see the question, its own request and the notes, so it writes the summary. <span class='pill'>finish_reason: \"stop\"</span> means it's done. An agent is just this on repeat until the model stops asking for tools (with a cap on the laps).",
+    side: "Response", sideBody: () => `<pre>${pretty({ finish_reason: "stop", message: C3[4] })}</pre>` },
+  { hop: "app-model", list: C3, prev: C2, title: "Call 3: the follow-up",
+    text: "The doctor asks a follow-up. The app appends the model's answer and the new question <b>at the bottom</b>. Nothing above changed, so all four earlier messages are a cache hit; only the two new ones need processing.",
+    side: "Why the order matters", sideBody: () => `<p>A prefix cache reuses work only up to the first difference from the last request. Stable things on top (system prompt, tools, documents), changing things at the bottom, and only ever append.</p>` },
+  { hop: "app-model", list: DATA.stubbed, prev: C3, title: "Much later: tidying up",
+    text: "Many laps later the list is huge, so the app <b>swaps old tool results for short stubs</b>, keeping the message and its id. That edits the middle, so the cache breaks from there down (red): one miss, then cached again. Do it in batches, not every turn.",
+    side: "The stubbed tool message", sideBody: () => `<pre>${pretty(DATA.stubbed[3])}</pre><p class="muted">The stub keeps a pointer, so the model can call the tool again if it needs the notes back.</p>` },
+];
+
+function shared(a, b) { let n = 0; while (n < a.length && n < b.length && JSON.stringify(a[n]) === JSON.stringify(b[n])) n++; return n; }
+
+function lanes(hop) {
+  const box = (x, label, sub, color, soft, on) =>
+    `<rect x="${x}" y="40" width="170" height="70" rx="14" fill="${on ? `var(${soft})` : "var(--bg)"}" stroke="var(${color})" stroke-width="${on ? 2.5 : 1.2}"/>
+     <text x="${x + 85}" y="70" text-anchor="middle" style="fill:var(--ink);font-weight:700">${label}</text>
+     <text x="${x + 85}" y="90" text-anchor="middle" style="fill:var(--muted);font-size:12px">${sub}</text>`;
+  const arrow = (x1, x2, y, on, color) => {
+    const dir = x2 > x1 ? 1 : -1;
+    return `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 8}" y2="${y}" stroke="${on ? `var(${color})` : "var(--line)"}" stroke-width="${on ? 3 : 1.5}"/>
+            <path d="M${x2} ${y} l${-dir * 10} -6 v12 z" fill="${on ? `var(${color})` : "var(--line)"}"/>`;
+  };
+  const appOn = hop.includes("app"), modelOn = hop.includes("model"), toolOn = hop.includes("tool");
+  let s = box(255, "Your app", "builds messages, runs tools", "--app", "--app-soft", appOn);
+  s += box(10, "Model API", "reads, decides, writes", "--model", "--model-soft", modelOn);
+  s += box(500, "Tool", "e.g. patient database", "--tool", "--tool-soft", toolOn);
+  s += arrow(255, 180, 62, hop === "app-model", "--app") + arrow(180, 255, 88, hop === "model-app", "--model");
+  s += arrow(425, 500, 62, hop === "app-tool", "--tool") + arrow(500, 425, 88, hop === "app-tool", "--tool");
+  const lab = { "app-model": ["← messages + tool menu", 217, 30], "model-app": ["tool call or answer →", 217, 128],
+                "app-tool": ["run it, get the result", 462, 30] }[hop];
+  if (lab) s += `<text x="${lab[1]}" y="${lab[2]}" text-anchor="middle" style="fill:var(--muted);font-size:12px">${lab[0]}</text>`;
+  return s;
+}
+
+let step = 0;
+function render() {
+  const st = STEPS[step];
+  $("lanes").innerHTML = lanes(st.hop);
+  $("narration").innerHTML = st.text;
+  $("stepno").textContent = `step ${step + 1} of ${STEPS.length}`;
+  $("prev").disabled = step === 0; $("next").disabled = step === STEPS.length - 1;
+  $("dots").innerHTML = STEPS.map((_, i) => `<span class="${i <= step ? "on" : ""}" data-i="${i}"></span>`).join("");
+  for (const d of $("dots").children) d.onclick = () => { step = +d.dataset.i; render(); };
+  $("listTitle").textContent = st.title;
+  const keep = st.prev ? shared(st.prev, st.list) : 0;
+  const sending = st.hop === "app-model";
+  $("list").innerHTML = st.list.map((m, i) => {
+    const cls = !sending ? "cached" : i < keep ? "cached" : (st.prev && i < st.prev.length ? "broken" : "new");
+    const tag = !sending ? "" : cls === "cached" ? "cached" : cls === "broken" ? "reprocessed" : "new";
+    return `<div class="msg ${sending ? cls : ""}"><div class="head"><span class="role">${m.role}</span><span class="muted">#${i + 1}</span><span class="tag">${tag}</span></div>
+      <div class="preview">${preview(m)}</div><details><summary>JSON</summary><pre>${pretty(m)}</pre></details></div>`;
+  }).join("");
+  $("toolsBox").innerHTML = sending ? `<p class="muted">+ the tool menu (${DATA.tools.length} tool), sent with every call.</p>` : "";
+  $("sideTitle").textContent = st.side;
+  $("side").innerHTML = st.sideBody();
+}
+$("next").onclick = () => { if (step < STEPS.length - 1) { step++; render(); } };
+$("prev").onclick = () => { if (step > 0) { step--; render(); } };
+$("reset").onclick = () => { step = 0; render(); };
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
+render();
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Context engineering](07-applications/context-engineering.md): ordering for the prefix cache, tool definitions and the tool-call message flow, and clearing, offloading and compaction, with `s2a.context`, a [lab](labs/context-engineering.ipynb) and two interactive widgets: [a tool call, message by message](https://ankitrgupta1.github.io/silicon-to-agents/widgets/tool-call-flow.html) and [keeping an agent's context small](https://ankitrgupta1.github.io/silicon-to-agents/widgets/context-budget.html).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
 - [Inference cost](06-inference/inference-cost.md): SLOs, error budgets and goodput, building a small eval set, and pricing models, with `error_budget`, `slo_attainment` and `goodput` in `s2a.economics`.
