@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Interactive stack explorer on the home page (`widgets/stack-explorer.mjs`): click a layer to see its topics, level, status and widgets. Its data is generated from `myst.yml` and page front matter by `tools/stack_data.py`, and a test keeps it in sync.
 - Website redesign: a new landing page (`index.md`) with the stack, pathways and widgets as cards, a site stylesheet (`_static/custom.css`) with an accent colour, softer tables and code blocks and dark-mode support, and a logo and favicon. The GitHub README is unchanged.
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).

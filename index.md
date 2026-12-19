@@ -24,71 +24,382 @@ The whole stack in one place: the chips that do the math, the kernels and cluste
 (the-stack)=
 ## The stack
 
-Each layer builds on the one below. Start anywhere: pages link up and down the stack.
+Each layer builds on the one below, from the silicon at the bottom to the agents on top. Start anywhere: pages link up and down the stack.
 
-::::{grid} 1 2 3 3
-:class: s2a-stack
-
-:::{card} Prerequisites
-:link: prereqs/prereqs.md
-<span class="s2a-num">··</span> Linear algebra, probability, backprop, PyTorch.
+:::{anywidget} widgets/stack-explorer.mjs
+{
+ "layers": [
+  {
+   "id": "08",
+   "name": "Agents",
+   "blurb": "Tool use, MCP, planning, memory, multi-agent",
+   "color": "#c026d3",
+   "url": "agents",
+   "topics": []
+  },
+  {
+   "id": "07",
+   "name": "Applications",
+   "blurb": "Prompting, RAG, context engineering, LLMOps",
+   "color": "#9333ea",
+   "url": "applications",
+   "topics": [
+    {
+     "title": "Prompting",
+     "url": "prompting",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-11-11",
+     "widgets": []
+    },
+    {
+     "title": "RAG Basics",
+     "url": "rag",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-11-12",
+     "widgets": []
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "name": "Inference",
+   "blurb": "Serving models fast and cheaply",
+   "color": "#7c3aed",
+   "url": "inference",
+   "topics": [
+    {
+     "title": "Inference Fundamentals",
+     "url": "fundamentals-1",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "Roofline",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html"
+      }
+     ]
+    },
+    {
+     "title": "KV Cache",
+     "url": "kv-cache",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "KV-cache calculator",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/kv-cache.html"
+      }
+     ]
+    },
+    {
+     "title": "Inference Cost and Product Decisions",
+     "url": "inference-cost",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-15",
+     "widgets": [
+      {
+       "name": "Cost per token",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/cost-per-token.html"
+      }
+     ]
+    },
+    {
+     "title": "Life of a Request: From App to GPU and Back",
+     "url": "request-lifecycle",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-15",
+     "widgets": [
+      {
+       "name": "Continuous batching",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html"
+      }
+     ]
+    },
+    {
+     "title": "Other Modalities: Vision, Speech, Images and Video",
+     "url": "other-modalities",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-15",
+     "widgets": []
+    },
+    {
+     "title": "Serving Engines, Orchestration and Benchmarking",
+     "url": "serving-engines",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "PagedAttention",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html"
+      }
+     ]
+    },
+    {
+     "title": "Disaggregated Serving",
+     "url": "disaggregation",
+     "status": "evolving",
+     "level": "advanced",
+     "reviewed": "2026-12-07",
+     "widgets": []
+    },
+    {
+     "title": "Speculative Decoding",
+     "url": "speculative-decoding",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "Speculative decoding",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html"
+      }
+     ]
+    },
+    {
+     "title": "Quantization",
+     "url": "quantization",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "Quantization explorer",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "name": "Training",
+   "blurb": "Data, pretraining, post-training",
+   "color": "#6d28d9",
+   "url": "training",
+   "topics": [
+    {
+     "title": "Train a Tiny GPT",
+     "url": "tiny-gpt",
+     "status": "stable",
+     "level": "intermediate",
+     "reviewed": "2026-11-09",
+     "widgets": []
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "name": "Architectures",
+   "blurb": "Transformers, MoE, efficient attention",
+   "color": "#4f46e5",
+   "url": "architectures",
+   "topics": [
+    {
+     "title": "The Transformer Block",
+     "url": "transformer",
+     "status": "stable",
+     "level": "intermediate",
+     "reviewed": "2026-11-09",
+     "widgets": []
+    },
+    {
+     "title": "Mixture of Experts",
+     "url": "moe",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "MoE routing",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "name": "Foundations",
+   "blurb": "Tokens, embeddings, attention",
+   "color": "#2563eb",
+   "url": "foundations",
+   "topics": [
+    {
+     "title": "Tokenization",
+     "url": "tokenization",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-06",
+     "widgets": []
+    },
+    {
+     "title": "Embeddings & Positions",
+     "url": "embeddings-positions",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-07",
+     "widgets": []
+    },
+    {
+     "title": "Attention",
+     "url": "attention",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-06",
+     "widgets": []
+    },
+    {
+     "title": "The Language-Modeling Objective",
+     "url": "lm-objective",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-07",
+     "widgets": []
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "name": "Distributed",
+   "blurb": "Splitting models across GPUs",
+   "color": "#0d9488",
+   "url": "distributed",
+   "topics": [
+    {
+     "title": "Model Parallelism for Inference",
+     "url": "parallelism",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "MoE routing",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "01",
+   "name": "Systems",
+   "blurb": "Kernels, compilers, CUDA",
+   "color": "#0891b2",
+   "url": "systems",
+   "topics": [
+    {
+     "title": "Kernels, Fusion and Compilers",
+     "url": "kernels-and-compilers",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-07",
+     "widgets": []
+    }
+   ]
+  },
+  {
+   "id": "00",
+   "name": "Hardware",
+   "blurb": "GPUs, memory, networks, power",
+   "color": "#0284c7",
+   "url": "hardware",
+   "topics": [
+    {
+     "title": "Interconnects: NVLink, InfiniBand and Ethernet",
+     "url": "interconnects",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-14",
+     "widgets": []
+    },
+    {
+     "title": "Datacenter Physics: Power, Cooling and Reliability",
+     "url": "datacenter-physics",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-14",
+     "widgets": []
+    },
+    {
+     "title": "High Bandwidth Memory (HBM)",
+     "url": "hbm",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-09",
+     "widgets": []
+    },
+    {
+     "title": "GPU Architecture and Generations",
+     "url": "gpu-architecture",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-09",
+     "widgets": []
+    }
+   ]
+  }
+ ],
+ "side": [
+  {
+   "id": "pre",
+   "name": "Prerequisites",
+   "blurb": "Math and PyTorch you need first",
+   "color": "#64748b",
+   "url": "prereqs",
+   "topics": [
+    {
+     "title": "Linear Algebra",
+     "url": "linear-algebra",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-10",
+     "widgets": []
+    },
+    {
+     "title": "Probability & Information",
+     "url": "probability",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-10",
+     "widgets": []
+    },
+    {
+     "title": "Calculus & Backprop",
+     "url": "backprop",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-10",
+     "widgets": []
+    },
+    {
+     "title": "Python & PyTorch",
+     "url": "pytorch",
+     "status": "stable",
+     "level": "intro",
+     "reviewed": "2026-11-10",
+     "widgets": []
+    }
+   ]
+  },
+  {
+   "id": "x",
+   "name": "Cross-cutting",
+   "blurb": "Evals, safety and security, cost",
+   "color": "#475569",
+   "url": "cross-cutting",
+   "topics": []
+  }
+ ]
+}
 :::
-
-:::{card} Hardware
-:link: 00-hardware/hardware.md
-<span class="s2a-num">00</span> GPUs, HBM, interconnects, power and cooling.
-:::
-
-:::{card} Systems
-:link: 01-systems/systems.md
-<span class="s2a-num">01</span> CUDA, Triton, kernels, compilers, profiling.
-:::
-
-:::{card} Distributed
-:link: 02-distributed/distributed.md
-<span class="s2a-num">02</span> Collectives; tensor, pipeline and expert parallelism.
-:::
-
-:::{card} Foundations
-:link: 03-foundations/foundations.md
-<span class="s2a-num">03</span> Tokens, embeddings, positions, attention.
-:::
-
-:::{card} Architectures
-:link: 04-architectures/architectures.md
-<span class="s2a-num">04</span> Transformers, mixture of experts, efficient attention.
-:::
-
-:::{card} Training
-:link: 05-training/training.md
-<span class="s2a-num">05</span> Data, pretraining, post-training, a tiny GPT.
-:::
-
-:::{card} Inference
-:link: 06-inference/inference.md
-<span class="s2a-num">06</span> KV cache, quantization, speculative decoding, serving.
-:::
-
-:::{card} Applications
-:link: 07-applications/applications.md
-<span class="s2a-num">07</span> Prompting, RAG, context engineering, LLMOps.
-:::
-
-:::{card} Agents
-:link: 08-agents/agents.md
-<span class="s2a-num">08</span> Tool use, MCP, planning, memory, multi-agent.
-:::
-
-:::{card} Cross-cutting
-:link: cross-cutting/cross-cutting.md
-<span class="s2a-num">✦</span> Evals, safety and security, cost.
-:::
-
-:::{card} What's new
-:link: CHANGELOG.md
-<span class="s2a-num">↻</span> Every change, dated. The field moves fast.
-:::
-::::
 
 ## Choose your path
 
