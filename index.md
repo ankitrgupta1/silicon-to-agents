@@ -124,7 +124,7 @@ GPT from scratch → kernels → distributed → serving at scale
 
 Interactive widgets for the core concepts. They run in your browser, no install needed.
 
-::::{grid} 1 2 4 4
+::::{grid} 1 2 3 3
 :class: s2a-widgets
 
 :::{card} Roofline
