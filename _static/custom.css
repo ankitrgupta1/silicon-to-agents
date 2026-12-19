@@ -195,7 +195,8 @@ a.myst-card:hover .myst-card-title { text-decoration: none; }
   color: var(--s2a-ink) !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.s2a-actions p > a:first-child {
+.s2a-actions p > a:first-child,
+.s2a-actions p > :first-child > a {
   background: var(--s2a-grad);
   border-color: transparent;
   color: #fff !important;
