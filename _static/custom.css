@@ -40,10 +40,16 @@ html.dark body { background: #0b1120; }
   text-underline-offset: 3px;
 }
 
-/* ---------- Top bar ---------- */
-nav.myst-top-nav, .myst-top-nav, header nav {
-  backdrop-filter: saturate(180%) blur(10px);
+/* ---------- Top bar ----------
+   Solid instead of the theme's see-through blur: a backdrop blur on a sticky
+   bar is redrawn on every scroll frame and makes scrolling choppy on
+   integrated graphics. */
+.myst-top-nav {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.97) !important;
 }
+html.dark .myst-top-nav { background: rgba(11, 17, 32, 0.97) !important; }
 
 /* ---------- Tables ---------- */
 .article table {
