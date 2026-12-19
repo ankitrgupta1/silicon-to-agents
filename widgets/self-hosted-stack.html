@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A self-hosted LLM stack, animated · silicon-to-agents</title>
+<style>
+  :root { --bg:#fff; --card:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#2f6feb;
+          --cpu:#eef1f4; --cpu-s:#8c959f; --gpu:#dbe7ff; --gpu-s:#2f6feb; --net:#ede4ff; --net-s:#8250df;
+          --mem:#fff1c2; --mem-s:#bf8700; --ok:#d8f5df; --ok-s:#1a7f37; --req:#cf222e; --tok:#1a7f37; --met:#bf8700; --panel:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#4493f8;
+            --cpu:#21262d; --cpu-s:#6e7681; --gpu:#12264a; --gpu-s:#4493f8; --net:#2a1a4a; --net-s:#ab7df8;
+            --mem:#3a2a07; --mem-s:#d29922; --ok:#0f2d18; --ok-s:#3fb950; --req:#ff7b72; --tok:#3fb950; --met:#d29922; --panel:#0d1117; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:940px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tabs button, .btn { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .tabs button.on, .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .bar { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .dots { display:flex; gap:5px; margin-left:auto; }
+  .dots i { width:8px; height:8px; border-radius:50%; background:var(--line); display:block; transition:background .3s; }
+  .dots i.on { background:var(--accent); }
+  svg { width:100%; height:auto; display:block; }
+  .narr { font-size:16px; min-height:52px; margin-top:6px; }
+  .info { font-size:14px; min-height:44px; }
+  .info b { font-size:15px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .muted { color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+  /* svg components */
+  .comp rect.box { transition: stroke-width .25s, filter .25s, opacity .4s; cursor:pointer; }
+  .comp.lit rect.box { stroke-width:3; filter: drop-shadow(0 0 6px var(--accent)); }
+  .comp.dim { opacity:.25; }
+  .comp text { pointer-events:none; }
+  .pkt { offset-rotate:0deg; animation: mv var(--d,1s) ease-in-out forwards; }
+  @keyframes mv { 0% { offset-distance:0%; opacity:0; } 8% { opacity:1; } 92% { opacity:1; } 100% { offset-distance:100%; opacity:0; } }
+  .gpu-cell { transition: fill .25s; }
+  .grow { animation: gr .6s ease both; transform-box: fill-box; transform-origin: center; }
+  @keyframes gr { from { transform:scale(.6); opacity:0; } to { transform:none; opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { .pkt { animation-duration: .01s !important; } .grow { animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>A self-hosted LLM stack, animated</h1>
+  <p class="sub">What you'd build to run an open model on your own GPUs (Azure names as the example). Pick a scene and press Play. Tap any box to see what it does.</p>
+
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button data-s="build" class="on">1 · Build it</button><button data-s="request">2 · A request</button><button data-s="metrics">3 · Metrics</button><button data-s="scale">4 · Scale up</button>
+    </div>
+    <div class="bar">
+      <button class="btn primary" id="play">Play ▶</button>
+      <button class="btn" id="stepb">Step</button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="narr" id="narr"></div>
+  </section>
+
+  <section class="card">
+    <svg id="scene" viewBox="0 0 900 560" role="img" aria-label="Self-hosted LLM stack"></svg>
+    <div class="legend"><span><i style="background:var(--req)"></i>request</span><span><i style="background:var(--tok)"></i>streamed tokens</span><span><i style="background:var(--met)"></i>metrics</span><span><i style="background:var(--net-s)"></i>control (scaling)</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Selected component</h2>
+    <div class="info" id="info">Tap a box in the diagram.</div>
+  </section>
+
+  <p class="muted">A teaching picture, not a reference architecture. Details are on the <a href="https://ankitrgupta1.github.io/silicon-to-agents/06-inference/production.html">Running inference in production</a> page of the <a href="https://github.com/ankitrgupta1/silicon-to-agents">silicon-to-agents</a> repo.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  // ---- layout ----
+  var NARROW = window.matchMedia("(max-width: 600px)").matches;
+  var C = NARROW ? {
+    app:    { x: 20,  y: 16,  w: 160, h: 56, cls: "cpu", t: ["Your app", "backend"] },
+    apim:   { x: 220, y: 16,  w: 160, h: 56, cls: "net", t: ["API gateway", "Azure API Mgmt"] },
+    router: { x: 30,  y: 150, w: 160, h: 56, cls: "net", t: ["Router", "cache-aware"] },
+    prom:   { x: 210, y: 150, w: 160, h: 56, cls: "mem", t: ["Prometheus", "collects metrics"] },
+    keda:   { x: 30,  y: 224, w: 160, h: 56, cls: "net", t: ["KEDA + HPA", "autoscaler"] },
+    graf:   { x: 210, y: 224, w: 160, h: 84, cls: "mem", t: ["Grafana", "dashboards"] },
+    gpuop:  { x: 30,  y: 350, w: 340, h: 28, cls: "ok",  t: ["NVIDIA GPU Operator: drivers + GPU count"] },
+    pod1:   { x: 30,  y: 412, w: 340, h: 176, cls: "gpu", t: ["vLLM pod · node 1"] },
+    pod2:   { x: 30,  y: 610, w: 340, h: 176, cls: "gpu", t: ["vLLM pod · node 2"] }
+  } : {
+    app:     { x: 14,  y: 250, w: 110, h: 62, cls: "cpu", t: ["Your app", "backend"] },
+    apim:    { x: 150, y: 250, w: 120, h: 62, cls: "net", t: ["API gateway", "Azure API Mgmt"] },
+    router:  { x: 322, y: 120, w: 150, h: 58, cls: "net", t: ["Router", "cache-aware"] },
+    prom:    { x: 322, y: 250, w: 150, h: 58, cls: "mem", t: ["Prometheus", "collects metrics"] },
+    graf:    { x: 322, y: 335, w: 150, h: 84, cls: "mem", t: ["Grafana", "dashboards"] },
+    keda:    { x: 322, y: 445, w: 150, h: 58, cls: "net", t: ["KEDA + HPA", "autoscaler"] },
+    gpuop:   { x: 520, y: 70,  w: 360, h: 28, cls: "ok",  t: ["NVIDIA GPU Operator: drivers + 'this node has 8 GPUs'"] },
+    pod1:    { x: 536, y: 128, w: 328, h: 170, cls: "gpu", t: ["vLLM pod · node 1"] },
+    pod2:    { x: 536, y: 330, w: 328, h: 170, cls: "gpu", t: ["vLLM pod · node 2"] }
+  };
+  var F = NARROW ? {
+    vb: "0 0 400 810", cluster: [8, 100, 384, 702], clusterLabel: [20, 122], cpu: [18, 132, 364, 190], cpuLabel: null,
+    gpu: [18, 336, 364, 460], gpuLabel: [32, 400]
+  } : {
+    vb: "0 0 900 560", cluster: [300, 20, 586, 525], clusterLabel: [314, 42], cpu: [310, 60, 174, 475], cpuLabel: [320, 82],
+    gpu: [506, 54, 372, 481], gpuLabel: [520, 122]
+  };
+  var INFO = {
+    app: ["Your app backend", "Ordinary web servers (CPU). Builds the prompt and calls the model's API. Because vLLM speaks the OpenAI API, the client code barely changes."],
+    apim: ["API gateway", "CPU service in front of everything: checks keys, applies rate and token limits, counts tokens for billing. On Azure, API Management; Envoy or Kong elsewhere."],
+    router: ["Router", "CPU pod in the cluster. Picks which vLLM pod gets each request: least busy, and ideally one that already holds the prompt's prefix in its KV cache (llm-d, NVIDIA Dynamo)."],
+    prom: ["Prometheus", "CPU pod. Every few seconds it scrapes each vLLM pod's /metrics page (time to first token, time per token, requests waiting, KV-cache usage) and GPU stats from NVIDIA's DCGM exporter."],
+    graf: ["Grafana", "CPU pod. Draws dashboards from Prometheus; vLLM has ready-made ones to import."],
+    keda: ["KEDA and the HPA", "CPU pods. KEDA runs a Prometheus query (for example requests waiting) and drives Kubernetes' Horizontal Pod Autoscaler, which adds or removes vLLM pods. Never scale on CPU: the GPUs can be full while the CPU idles."],
+    gpuop: ["NVIDIA GPU Operator", "Installs the GPU drivers, container runtime and device plugin on each GPU node, so Kubernetes can see and count the GPUs (as nvidia.com/gpu). AKS also offers managed GPU node pools that do this for you."],
+    pod1: ["vLLM pod on a GPU node", "One copy of the model on one 8-GPU machine (e.g. an ND H100 v5). Inside: an OpenAI-compatible HTTP server, a local queue and scheduler on the node's CPU, and the weights and KV cache in the GPUs' memory."],
+    pod2: ["Another vLLM pod", "More capacity = more pods on more GPU nodes. A new pod has to cold-start: get a node, pull the image, load the weights, start the engine."]
+  };
+  var state = {};
+  function reset() { state = { built: { app: 1, apim: 1, router: 1, prom: 1, graf: 1, keda: 1, gpuop: 1, pod1: 1, pod2: 0 }, lit: {}, queue: 0, busy: 0, cold: -1, graph: [] }; }
+  function draw() {
+    var s = "";
+    // cluster frame and pools
+    var R = function (a, fill, op, rx) { return '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + a[2] + '" height="' + a[3] + '" rx="' + rx + '" fill="' + fill + '" fill-opacity="' + op + '" stroke="var(--line)" stroke-width="1.5"/>'; };
+    s += R(F.cluster, "none", 1, 18) + '<text x="' + F.clusterLabel[0] + '" y="' + F.clusterLabel[1] + '" font-size="13" font-weight="600" fill="var(--muted)">' + (NARROW ? "Kubernetes cluster (AKS)" : "Kubernetes cluster (e.g. AKS)") + '</text>';
+    s += R(F.cpu, "var(--cpu)", 0.5, 14) + (F.cpuLabel ? '<text x="' + F.cpuLabel[0] + '" y="' + F.cpuLabel[1] + '" font-size="12" fill="var(--muted)">CPU node pool</text>' : "");
+    s += R(F.gpu, "var(--gpu)", 0.25, 14) + '<text x="' + F.gpuLabel[0] + '" y="' + F.gpuLabel[1] + '" font-size="12" fill="var(--muted)">GPU node pool</text>';
+    var con = function (pts, color) { s += '<path d="' + pathOf(pts) + '" fill="none" stroke="' + color + '" stroke-opacity=".28" stroke-width="1.5"/>'; };
+    if (state.built.apim && state.built.app) con(P.appApim(), "var(--req)");
+    if (state.built.apim && state.built.router) con(P.apimRouter(), "var(--req)");
+    if (state.built.router && state.built.pod1) con(P.routerPod(), "var(--req)");
+    if (state.built.prom && state.built.pod1) con(P.podProm(), "var(--met)");
+    if (state.built.prom && state.built.graf) con(P.promGraf(), "var(--met)");
+    if (state.built.prom && state.built.keda) con(P.promKeda(), "var(--met)");
+    if (state.built.pod2 && state.cold >= 4) con(P.routerPod2(), "var(--req)");
+    Object.keys(C).forEach(function (k) {
+      var c = C[k], b = state.built[k];
+      if (k === "pod2" && !b) {
+        s += '<g class="comp" data-k="pod2"><rect class="box" x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '" rx="14" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/><text x="' + (c.x + c.w / 2) + '" y="' + (c.y + c.h / 2) + '" text-anchor="middle" font-size="13" fill="var(--muted)">spare GPU capacity</text></g>';
+        return;
+      }
+      var cls = "comp" + (state.lit[k] ? " lit" : "") + (b ? "" : " dim");
+      s += '<g class="' + cls + '" data-k="' + k + '"><rect class="box' + (state.fresh === k ? " grow" : "") + '" x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '" rx="' + (c.h > 60 ? 14 : 10) + '" fill="var(--' + c.cls + ')" stroke="var(--' + c.cls + '-s)" stroke-width="1.4"/>';
+      if (k === "pod1" || k === "pod2") {
+        s += '<text x="' + (c.x + 14) + '" y="' + (c.y + 22) + '" font-size="13" font-weight="600" fill="var(--ink)">' + c.t[0] + "</text>";
+        s += '<text x="' + (c.x + 14) + '" y="' + (c.y + 46) + '" font-size="11" fill="var(--muted)">HTTP server · tokenizer · queue · scheduler (CPU)</text>';
+        var q = k === "pod1" ? state.queue : 0;
+        for (var i = 0; i < 6; i++) s += '<rect x="' + (c.x + 14 + i * 16) + '" y="' + (c.y + 56) + '" width="12" height="12" rx="3" fill="' + (i < q ? "var(--req)" : "none") + '" stroke="var(--line)"/>';
+        s += '<text x="' + (c.x + 116) + '" y="' + (c.y + 66) + '" font-size="11" fill="var(--muted)">queue</text>';
+        var busy = k === "pod1" ? state.busy : (state.cold >= 4 ? state.busy2 || 0 : 0);
+        for (var g = 0; g < 8; g++) {
+          var gx = c.x + 14 + (g % 4) * (NARROW ? 79 : 76), gy = c.y + 82 + Math.floor(g / 4) * 40;
+          s += '<rect class="gpu-cell" x="' + gx + '" y="' + gy + '" width="68" height="32" rx="7" fill="' + (busy ? "var(--gpu-s)" : "var(--panel)") + '" fill-opacity="' + (busy ? (0.35 + 0.65 * busy) : 1) + '" stroke="var(--gpu-s)"/><text x="' + (gx + 34) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="10" fill="var(--ink)">H100 + HBM</text>';
+        }
+        if (k === "pod2" && state.cold >= 0 && state.cold < 4) {
+          var stages = ["get node", "pull image", "load weights", "start engine"];
+          s += '<rect x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '" rx="14" fill="var(--bg)" fill-opacity=".94"/>';
+          stages.forEach(function (st, j) {
+            var bx = c.x + 14 + j * 77;
+            s += '<rect x="' + bx + '" y="' + (c.y + 95) + '" width="70" height="10" rx="5" fill="' + (j < state.cold ? "var(--ok-s)" : j === state.cold ? "var(--mem-s)" : "var(--line)") + '"/><text x="' + (bx + 35) + '" y="' + (c.y + 125) + '" text-anchor="middle" font-size="10" fill="var(--ink)">' + st + "</text>";
+          });
+          s += '<text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 75) + '" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">cold start…</text>';
+        }
+      } else {
+        if (c.t.length === 1) s += '<text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 19) + '" text-anchor="middle" font-size="11.5" fill="var(--ink)">' + c.t[0] + "</text>";
+        else s += '<text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 26) + '" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">' + c.t[0] + '</text><text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 44) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + c.t[1] + "</text>";
+      }
+      if (k === "graf" && state.graph.length) {
+        var pts = state.graph.map(function (v, j) { return (c.x + 20 + j * 9) + "," + (c.y + 76 - v * 26); }).join(" ");
+        s += '<polyline points="' + pts + '" fill="none" stroke="var(--met)" stroke-width="1.6"/>';
+      }
+      s += "</g>";
+    });
+    s += '<g id="fx"></g>';
+    $("scene").setAttribute("viewBox", F.vb);
+    $("scene").innerHTML = s;
+    state.fresh = null;
+  }
+  // ---- packets ----
+  function mid(k, side) { var c = C[k]; if (side === "l") return [c.x, c.y + c.h / 2]; if (side === "r") return [c.x + c.w, c.y + c.h / 2]; if (side === "t") return [c.x + c.w / 2, c.y]; if (side === "b") return [c.x + c.w / 2, c.y + c.h]; return [c.x + c.w / 2, c.y + c.h / 2]; }
+  function pathOf(pts) { return pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + "," + p[1]; }).join(" "); }
+  function fly(pts, color, dur, delay, r) {
+    var fx = $("fx"); if (!fx) return;
+    var d = pathOf(pts), ns = "http://www.w3.org/2000/svg";
+    var line = document.createElementNS(ns, "path"); line.setAttribute("d", d); line.setAttribute("fill", "none"); line.setAttribute("stroke", color); line.setAttribute("stroke-opacity", ".25"); line.setAttribute("stroke-width", "2"); line.setAttribute("stroke-dasharray", "4 4"); fx.appendChild(line);
+    var c = document.createElementNS(ns, "circle"); c.setAttribute("r", r || 6); c.setAttribute("fill", color); c.setAttribute("class", "pkt");
+    c.style.offsetPath = "path('" + d + "')"; c.style.setProperty("--d", (dur || 1) + "s"); c.style.animationDelay = (delay || 0) + "s"; fx.appendChild(c);
+    setTimeout(function () { line.remove(); c.remove(); }, ((dur || 1) + (delay || 0)) * 1000 + 300);
+  }
+  var PW = {
+    appApim: function () { return [mid("app", "r"), mid("apim", "l")]; },
+    apimRouter: function () { return [mid("apim", "r"), [296, 281], [296, 149], mid("router", "l")]; },
+    routerPod: function () { return [mid("router", "r"), [500, 149], [500, 213], mid("pod1", "l")]; },
+    podRouter: function () { return [mid("pod1", "l"), [500, 213], [500, 160], mid("router", "r")]; },
+    routerApim: function () { return [mid("router", "l"), [296, 160], [296, 290], mid("apim", "r")]; },
+    apimApp: function () { return [mid("apim", "l"), mid("app", "r")]; },
+    podProm: function () { return [[536, 240], [500, 240], [500, 279], mid("prom", "r")]; },
+    pod2Prom: function () { return [[536, 400], [500, 400], [500, 290], mid("prom", "r")]; },
+    promGraf: function () { return [mid("prom", "b"), mid("graf", "t")]; },
+    promKeda: function () { return [[330, 308], [316, 320], [316, 465], [322, 474]]; },
+    kedaPod2: function () { return [mid("keda", "r"), [500, 469], [500, 415], mid("pod2", "l")]; },
+    routerPod2: function () { return [mid("router", "r"), [512, 149], [512, 400], [536, 400]]; }
+  };
+  var PN = {
+    appApim: function () { return [mid("app", "r"), mid("apim", "l")]; },
+    apimRouter: function () { return [mid("apim", "b"), [300, 110], [110, 110], mid("router", "t")]; },
+    routerPod: function () { return [mid("router", "l"), [22, 178], [22, 500], mid("pod1", "l")]; },
+    podRouter: function () { return [mid("pod1", "l"), [22, 500], [22, 178], mid("router", "l")]; },
+    routerApim: function () { return [mid("router", "t"), [110, 110], [300, 110], mid("apim", "b")]; },
+    apimApp: function () { return [mid("apim", "l"), mid("app", "r")]; },
+    podProm: function () { return [mid("pod1", "r"), [380, 500], [380, 178], mid("prom", "r")]; },
+    pod2Prom: function () { return [mid("pod2", "r"), [380, 698], [380, 178], mid("prom", "r")]; },
+    promGraf: function () { return [mid("prom", "b"), mid("graf", "t")]; },
+    promKeda: function () { return [mid("prom", "l"), [200, 178], [200, 252], mid("keda", "r")]; },
+    kedaPod2: function () { return [mid("keda", "l"), [14, 252], [14, 698], mid("pod2", "l")]; },
+    routerPod2: function () { return [mid("router", "l"), [24, 186], [24, 690], [30, 690]]; }
+  };
+  var P = NARROW ? PN : PW;
+  // ---- scenes: list of steps {say, lit, run} ----
+  var SC = {
+    build: [
+      { say: "Start with an empty Kubernetes cluster on Azure (AKS). It has two node pools: cheap CPU machines for small services, and GPU machines, such as 8× H100 ND H100 v5 VMs, for the model.", lit: [], run: function () { ["app","apim","router","prom","graf","keda","gpuop","pod1"].forEach(function (k) { state.built[k] = 0; }); } },
+      { say: "Install NVIDIA's GPU Operator. It puts drivers on every GPU node and tells Kubernetes \"this node has 8 GPUs\", so pods can ask for them.", lit: ["gpuop"], run: function () { state.built.gpuop = 1; state.fresh = "gpuop"; } },
+      { say: "Deploy vLLM as a pod that asks for 8 GPUs, pointed at an open model (say Llama or Qwen). It downloads the weights, loads them into HBM, and opens an OpenAI-compatible port. Put a Kubernetes Service in front of it.", lit: ["pod1"], run: function () { state.built.pod1 = 1; state.fresh = "pod1"; } },
+      { say: "Add a router on the CPU pool so traffic can be spread over many vLLM pods, preferring the pod that already caches a prompt's prefix.", lit: ["router"], run: function () { state.built.router = 1; state.fresh = "router"; } },
+      { say: "Add Prometheus to scrape vLLM's metrics, and Grafana for dashboards: time to first token, time per token, queue length, KV-cache usage.", lit: ["prom", "graf"], run: function () { state.built.prom = 1; state.built.graf = 1; state.fresh = "prom"; } },
+      { say: "Add KEDA, which turns a Prometheus metric such as \"requests waiting\" into a replica count, so pods are added under load and removed when quiet.", lit: ["keda"], run: function () { state.built.keda = 1; state.fresh = "keda"; } },
+      { say: "Finally, put an API gateway (Azure API Management) in front for keys, rate and token limits and usage counting, and point your app at it. Done.", lit: ["apim", "app"], run: function () { state.built.apim = 1; state.built.app = 1; state.fresh = "apim"; } }
+    ],
+    request: [
+      { say: "You hit send. Your app's backend calls the model's API; the request arrives at the gateway, which checks your key and your limits.", lit: ["app", "apim"], run: function () { fly(P.appApim(), "var(--req)", 0.8, 0.2); } },
+      { say: "The gateway forwards it into the cluster to the router, which picks a vLLM pod: one that isn't too busy and, ideally, already has your earlier conversation cached.", lit: ["apim", "router"], run: function () { fly(P.apimRouter(), "var(--req)", 1.0, 0.1); } },
+      { say: "It lands in the pod's local queue, on the node's CPU, until there's a free seat, token budget and KV memory in the next step.", lit: ["router", "pod1"], run: function () { fly(P.routerPod(), "var(--req)", 0.9, 0.1); setTimeout(function () { state.queue = 3; draw(); }, 1000); } },
+      { say: "It joins the batch. Prefill runs on all eight GPUs at once, reading your whole prompt and filling the KV cache. Out comes the first token.", lit: ["pod1"], run: function () { state.queue = 0; state.busy = 1; } },
+      { say: "Decode: one token per step for everyone in the batch. Each token streams straight back through the router and gateway to your screen, which is why words appear one by one.", lit: ["pod1", "router", "apim", "app"], run: function () { state.busy = 0.6; for (var i = 0; i < 6; i++) { (function (i) { setTimeout(function () { fly(P.podRouter(), "var(--tok)", 0.55, 0, 4); setTimeout(function () { fly(P.routerApim(), "var(--tok)", 0.55, 0, 4); }, 450); setTimeout(function () { fly(P.apimApp(), "var(--tok)", 0.4, 0, 4); }, 900); }, i * 260); })(i); } } },
+      { say: "At the stop token it's done. The seat frees up for someone else, and on the way out the gateway counts your input and output tokens for billing and limits.", lit: ["apim"], run: function () { state.busy = 0.15; } }
+    ],
+    metrics: [
+      { say: "Every vLLM pod publishes numbers on a /metrics page: time to first token, time per output token, requests waiting and running, KV-cache usage. NVIDIA's DCGM exporter adds GPU stats.", lit: ["pod1"], run: function () { state.busy = 0.7; } },
+      { say: "Every few seconds Prometheus scrapes them all and stores them as time series.", lit: ["pod1", "prom"], run: function () { for (var i = 0; i < 3; i++) fly(P.podProm(), "var(--met)", 0.8, i * 0.35, 4.5); } },
+      { say: "Grafana draws dashboards from Prometheus. Watch the lines together: a latency spike might mean more requests, or just longer prompts.", lit: ["prom", "graf"], run: function () { fly(P.promGraf(), "var(--met)", 0.6, 0, 4.5); state.graph = [0.2, 0.25, 0.22, 0.3, 0.35, 0.33, 0.5, 0.62, 0.58, 0.7, 0.66, 0.75, 0.8]; } },
+      { say: "Alerts fire on the same metrics, for example when p99 time to first token breaks your SLO or the queue keeps growing.", lit: ["graf"], run: function () {} }
+    ],
+    scale: [
+      { say: "9 a.m.: traffic jumps. Requests pile up in the queue and the GPUs are saturated, but the CPUs look calm, which is why CPU is the wrong scaling signal.", lit: ["pod1"], run: function () { state.queue = 6; state.busy = 1; for (var i = 0; i < 4; i++) fly(P.routerPod(), "var(--req)", 0.7, i * 0.2, 5); } },
+      { say: "Prometheus sees requests waiting rise; KEDA's query crosses its threshold (say, more than 5 waiting per pod).", lit: ["pod1", "prom", "keda"], run: function () { fly(P.podProm(), "var(--met)", 0.7, 0, 4.5); setTimeout(function () { fly(P.promKeda(), "var(--met)", 0.7, 0, 4.5); }, 650); } },
+      { say: "KEDA tells the Horizontal Pod Autoscaler to add a pod. The new pod needs a GPU node from the spare capacity, and the cold start begins.", lit: ["keda", "pod2"], run: function () { fly(P.kedaPod2(), "var(--net-s)", 0.8, 0, 5); setTimeout(function () { state.built.pod2 = 1; state.cold = 0; state.fresh = "pod2"; draw(); }, 850); } },
+      { say: "Cold start: get the node, pull the image, then load tens to hundreds of gigabytes of weights (usually the slowest part), then start the engine. Meanwhile users keep waiting.", lit: ["pod2"], run: function () { [1, 2, 3].forEach(function (k, j) { setTimeout(function () { state.cold = k; draw(); }, 500 + j * 700); }); } },
+      { say: "The new pod is ready. The router starts sending it requests, the queue drains and latency recovers. Later, after a quiet scale-down delay, KEDA removes it again.", lit: ["router", "pod2"], run: function () { state.cold = 4; state.busy2 = 0.7; state.queue = 1; state.busy = 0.7; for (var i = 0; i < 3; i++) fly(P.routerPod2(), "var(--req)", 0.8, i * 0.25, 5); } }
+    ]
+  };
+  var scene = "build", step = -1, timer = null;
+  function setLit(arr) { state.lit = {}; (arr || []).forEach(function (k) { state.lit[k] = 1; }); }
+  function renderDots() { $("dots").innerHTML = SC[scene].map(function (_, i) { return "<i class='" + (i <= step ? "on" : "") + "'></i>"; }).join(""); }
+  function doStep() {
+    if (step >= SC[scene].length - 1) return false;
+    step++;
+    var st = SC[scene][step];
+    st.run && st.run();
+    setLit(st.lit); draw();
+    if (scene === "build" && step === 0) {}
+    // run again after draw for packet effects that need #fx
+    if (st._fx !== false) { /* packets are created after draw: re-run fly calls */ }
+    $("narr").textContent = st.say; renderDots();
+    return true;
+  }
+  // Packets must be created after draw(); wrap run so fly() happens post-draw.
+  Object.keys(SC).forEach(function (k) {
+    SC[k].forEach(function (st) {
+      var orig = st.run;
+      st.run = function () {
+        var calls = [], realFly = fly;
+        fly = function () { calls.push(arguments); };
+        orig && orig();
+        fly = realFly;
+        setTimeout(function () { calls.forEach(function (a) { realFly.apply(null, a); }); }, 0);
+      };
+    });
+  });
+  function startScene(s) {
+    stop(); scene = s; step = -1; reset();
+    if (s === "build") { ["app","apim","router","prom","graf","keda","gpuop","pod1"].forEach(function (k) { state.built[k] = 0; }); }
+    setLit([]); draw(); renderDots();
+    $("narr").textContent = "Press Play to watch, or Step to go one stage at a time.";
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").textContent = "Play ▶"; }
+  $("play").onclick = function () {
+    if (timer) return stop();
+    if (step >= SC[scene].length - 1) startScene(scene);
+    $("play").textContent = "Pause";
+    doStep();
+    timer = setInterval(function () { if (!doStep()) stop(); }, 3400);
+  };
+  $("stepb").onclick = function () { stop(); if (!doStep()) startScene(scene); };
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    Array.prototype.forEach.call($("tabs").children, function (c) { c.classList.toggle("on", c === b); });
+    startScene(b.dataset.s);
+  });
+  $("scene").addEventListener("click", function (e) {
+    var g = e.target.closest(".comp"); if (!g) return;
+    var k = g.getAttribute("data-k"), inf = INFO[k];
+    $("info").innerHTML = "<b>" + inf[0] + "</b><br>" + inf[1];
+    setLit([k]); draw();
+  });
+  window.S2A = { scenes: Object.keys(SC), steps: function (s) { return SC[s].length; } };
+  startScene("build");
+})();
+</script>
+</body>
+</html>
