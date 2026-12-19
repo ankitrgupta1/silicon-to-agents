@@ -876,7 +876,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
 
 Interactive widgets for the core concepts. They run in your browser, no install needed.
 
-::::{grid} 1 2 4 4
+::::{grid} 1 2 3 3
 :class: s2a-widgets
 
 :::{card} Roofline
