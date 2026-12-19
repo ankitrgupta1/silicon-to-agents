@@ -7,7 +7,7 @@ project:
   keywords: [LLM, agents, GPU, CUDA, transformers, inference, training]
   github: https://github.com/ankitrgupta1/silicon-to-agents
   toc:
-    - file: README.md
+    - file: index.md
     - title: Pathways
       children:
         - file: pathways/pathways.md
@@ -82,4 +82,7 @@ project:
 site:
   template: book-theme
   options:
+    logo: _static/logo.svg
     logo_text: Silicon to Agents
+    favicon: _static/logo.svg
+    style: _static/custom.css
