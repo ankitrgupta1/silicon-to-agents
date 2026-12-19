@@ -33,6 +33,11 @@ WIDGET_NAMES = {
     "speculative-decoding": "Speculative decoding",
     "moe-routing": "MoE routing",
     "cost-per-token": "Cost per token",
+    "autoscaling": "Autoscaling",
+    "self-hosted-stack": "Self-hosted stack",
+    "efficient-attention": "Efficient attention",
+    "tool-call-flow": "Tool call flow",
+    "context-budget": "Context budget",
 }
 
 # Layers from the top of the stack down. `hub` is the layer's landing page.
