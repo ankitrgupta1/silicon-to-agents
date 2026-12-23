@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you trust your LLM judge? · silicon-to-agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --pass: #d1d9e0; --caught: #1a7f37; --missed: #cf222e; --alarm: #bf8700; --accent: #2f6feb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --pass: #30363d; --caught: #3fb950; --missed: #f85149; --alarm: #d29922; --accent: #4493f8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .presets button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .presets button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) { .controls { grid-template-columns: repeat(3, 1fr); } }
+  label { display: block; font-size: 13px; color: var(--muted); }
+  label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 760px) { .layout { grid-template-columns: 1.1fr 1fr; } }
+  .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; }
+  .grid span { aspect-ratio: 1; border-radius: 3px; background: var(--pass); }
+  .grid span.caught { background: var(--caught); }
+  .grid span.missed { background: var(--missed); }
+  .grid span.alarm { background: var(--alarm); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .stat .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; min-width: 86px; }
+  .stat .k { font-size: 13px; color: var(--muted); }
+  .stat .k b { color: var(--ink); display: block; font-size: 14px; }
+  .meter { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .meter div { height: 100%; border-radius: 3px; }
+  .verdict { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); margin-bottom: 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+  table.cm { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13.5px; }
+  table.cm th, table.cm td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; }
+  table.cm th { color: var(--muted); font-weight: 600; font-size: 12.5px; background: var(--bg); }
+  table.cm td b { font-variant-numeric: tabular-nums; margin-right: 3px; }
+  table.cm i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Can you trust your LLM judge?</h1>
+  <p class="sub">Before a judge model grades your notes, a doctor grades a sample too and you compare. Here, each square is one note in a doctor-reviewed sample. Watch why "they agree 95% of the time" can still mean the judge misses most of the bad notes.</p>
+
+  <section class="card">
+    <h2>The judge</h2>
+    <div class="presets" id="presets">
+      <button data-p="lazy">Lazy judge</button>
+      <button data-p="good">Good judge</button>
+      <button data-p="strict">Over-strict judge</button>
+    </div>
+    <div class="controls">
+      <label>Notes the doctor says are bad: <b id="failV"></b><input id="fail" type="range" min="1" max="40" step="1" value="5"></label>
+      <label>The judge catches <b id="catchV"></b> of those bad notes (marks them FAIL)<input id="catch" type="range" min="0" max="100" step="5" value="40"></label>
+      <label>…and wrongly marks <b id="faV"></b> of good notes FAIL<input id="fa" type="range" min="0" max="40" step="1" value="2"></label>
+    </div>
+  </section>
+
+  <div class="verdict" id="verdict"></div>
+
+  <div class="layout">
+    <section class="card">
+      <h2>400 doctor-reviewed notes</h2>
+      <div class="grid" id="grid" role="img" aria-label="Grid of notes coloured by judge and doctor verdicts"></div>
+      <table class="cm" aria-label="Doctor verdict against judge verdict">
+        <tr><th></th><th>Judge: PASS</th><th>Judge: FAIL</th></tr>
+        <tr><th>Doctor: good</th><td><i style="background:var(--pass)"></i><b id="nPass"></b> agree</td><td><i style="background:var(--alarm)"></i><b id="nAlarm"></b> false alarms</td></tr>
+        <tr><th>Doctor: bad</th><td><i style="background:var(--missed)"></i><b id="nMissed"></b> missed</td><td><i style="background:var(--caught)"></i><b id="nCaught"></b> caught</td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>Three ways to score the judge</h2>
+      <div class="stats">
+        <div class="stat"><div class="v" id="raw"></div><div class="k"><b>Raw agreement</b>same verdict as the doctor. Looks great when bad notes are rare.<div class="meter"><div id="rawM" style="background:var(--accent)"></div></div></div></div>
+        <div class="stat"><div class="v" id="caught"></div><div class="k"><b>Bad notes caught</b>of the doctor's bad notes, how many the judge marked FAIL. Usually what you care about.<div class="meter"><div id="caughtM" style="background:var(--accent)"></div></div></div></div>
+        <div class="stat"><div class="v" id="kappa"></div><div class="k"><b>Cohen's kappa</b>agreement beyond luck: 0 = chance, 1 = perfect. Above about 0.6 is decent.<div class="meter"><div id="kappaM" style="background:var(--accent)"></div></div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Expected counts for a judge with the catch and false-alarm rates you set, the same as <code>s2a.llmops.expected_agreement</code>. With real data you'd use <code>judge_agreement</code> on the doctor's and judge's actual verdicts. Squares are rounded to whole notes, so their counts can be off by one from the scores.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Port of s2a.llmops.expected_agreement and the Agreement scores. Keep in step with the Python.
+function expectedAgreement(n, failRate, caught, falseAlarm) {
+  const bad = n * failRate, good = n * (1 - failRate);
+  return { bothPass: good * (1 - falseAlarm), bothFail: bad * caught, judgeMissed: bad * (1 - caught), judgeFalseAlarm: good * falseAlarm };
+}
+function scores(a) {
+  const n = a.bothPass + a.bothFail + a.judgeMissed + a.judgeFalseAlarm;
+  const raw = n ? (a.bothPass + a.bothFail) / n : 0;
+  const fails = a.bothFail + a.judgeMissed;
+  const caught = fails ? a.bothFail / fails : 1;
+  const pj = (a.bothFail + a.judgeFalseAlarm) / n, ph = (a.bothFail + a.judgeMissed) / n;
+  const chance = pj * ph + (1 - pj) * (1 - ph);
+  const kappa = !n ? 0 : chance === 1 ? 1 : (raw - chance) / (1 - chance);
+  return { raw, caught, kappa };
+}
+window.S2A = { expectedAgreement, scores };
+
+const PRESETS = { lazy: [5, 40, 2], good: [5, 90, 5], strict: [5, 95, 30] };
+const N = 400;
+function setPreset(p) { const [f, c, a] = PRESETS[p]; $("fail").value = f; $("catch").value = c; $("fa").value = a; update(); }
+
+function update() {
+  const fail = +$("fail").value / 100, caught = +$("catch").value / 100, fa = +$("fa").value / 100;
+  $("failV").textContent = Math.round(fail * 100) + "%"; $("catchV").textContent = Math.round(caught * 100) + "%"; $("faV").textContent = Math.round(fa * 100) + "%";
+  for (const b of document.querySelectorAll("#presets button")) {
+    const [f, c, a] = PRESETS[b.dataset.p]; const on = f === +$("fail").value && c === +$("catch").value && a === +$("fa").value;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  }
+  const e = expectedAgreement(N, fail, caught, fa), s = scores(e);
+  // whole squares: round bad and its split, then good and its split
+  const nBad = Math.round(N * fail), nCaught = Math.round(nBad * caught), nMissed = nBad - nCaught;
+  const nGood = N - nBad, nAlarm = Math.round(nGood * fa), nPass = nGood - nAlarm;
+  const cells = [].concat(Array(nCaught).fill("caught"), Array(nMissed).fill("missed"), Array(nAlarm).fill("alarm"), Array(nPass).fill(""));
+  $("grid").innerHTML = cells.map((c) => `<span class="${c}"></span>`).join("");
+  $("nPass").textContent = nPass; $("nCaught").textContent = nCaught; $("nMissed").textContent = nMissed; $("nAlarm").textContent = nAlarm;
+  $("raw").textContent = Math.round(s.raw * 100) + "%"; $("caught").textContent = Math.round(s.caught * 100) + "%"; $("kappa").textContent = s.kappa.toFixed(2);
+  $("rawM").style.width = s.raw * 100 + "%"; $("caughtM").style.width = s.caught * 100 + "%"; $("kappaM").style.width = Math.max(0, s.kappa) * 100 + "%";
+
+  let v;
+  const few = nBad < 10 ? ` <b>Only ${nBad} bad note${nBad === 1 ? "" : "s"} in the sample, too few to trust any of these scores:</b> review more notes or pick hard cases on purpose.` : "";
+  if (s.raw >= 0.9 && s.caught < 0.6) v = `<b>Looks trustworthy, isn't.</b> ${Math.round(s.raw * 100)}% agreement, but ${nMissed} of the doctor's ${nBad} bad notes slip through as passes. Most notes are good, so "agrees with the doctor" is easy. Kappa (${s.kappa.toFixed(2)}) shows it.`;
+  else if (s.caught >= 0.8 && fa >= 0.2) v = `<b>Catches the bad notes, but cries wolf.</b> About ${nCaught ? Math.round(nAlarm / nCaught) : nAlarm} false alarm${nAlarm === nCaught ? "" : "s"} for every real catch (${nAlarm} vs ${nCaught}). As a guardrail, people would soon stop reading its flags. Tighten the rubric or ask one narrower question.`;
+  else if (s.caught >= 0.8 && s.kappa >= 0.6) v = `<b>Good enough to rely on.</b> It catches ${nCaught} of the doctor's ${nBad} bad notes with few false alarms (kappa ${s.kappa.toFixed(2)}). Keep re-checking it on a fresh doctor sample now and then; prompts and models change.`;
+  else v = `<b>Not there yet.</b> Catches ${nCaught} of ${nBad} bad notes, kappa ${s.kappa.toFixed(2)}. Improve the judge prompt (one question, reasoning first, PASS/FAIL), then compare with the doctor again.`;
+  $("verdict").innerHTML = v + few;
+}
+for (const b of document.querySelectorAll("#presets button")) b.addEventListener("click", () => setPreset(b.dataset.p));
+for (const id of ["fail", "catch", "fa"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>

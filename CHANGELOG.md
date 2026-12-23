@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Evals and LLMOps](07-applications/llmops.md): eval sets, LLM judges and how to check them, tracing, guardrails, and model routing with cascades, with `s2a.llmops`, a [lab](labs/evals-and-llmops.ipynb) and two interactive widgets: [can you trust your LLM judge?](https://ankitrgupta1.github.io/silicon-to-agents/widgets/judge-check.html) and [which model gets the request?](https://ankitrgupta1.github.io/silicon-to-agents/widgets/model-routing.html).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
 - [Inference cost](06-inference/inference-cost.md): SLOs, error budgets and goodput, building a small eval set, and pricing models, with `error_budget`, `slo_attainment` and `goodput` in `s2a.economics`.
