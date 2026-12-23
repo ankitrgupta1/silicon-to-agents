@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [MCP, the Model Context Protocol](08-agents/mcp.md) (spec 2026-07-28): discovery and tool calls, building a server, context cost, tool poisoning and pinning, and the lethal trifecta, with `s2a.mcp`, a [lab](labs/mcp.ipynb) and an interactive widget, [MCP, message by message](https://ankitrgupta1.github.io/silicon-to-agents/widgets/mcp-flow.html).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
 - [Inference cost](06-inference/inference-cost.md): SLOs, error budgets and goodput, building a small eval set, and pricing models, with `error_budget`, `slo_attainment` and `goodput` in `s2a.economics`.
