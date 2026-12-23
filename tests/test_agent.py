@@ -99,3 +99,65 @@ def test_tokens_processed():
     assert tokens_processed(10_000, 1_000, 10, cached=False) == 145_000
     assert tokens_processed(10_000, 1_000, 10, cached=True) == 19_000
     assert tokens_processed(500, 0, 1, cached=False) == 500
+
+
+# --- exit checks, fix laps and tool failures (added 2026-12) -------------------
+
+import re as _re
+
+from s2a.agent import ModelResponse as _MR, ScriptedModel as _SM, Tool as _Tool, ToolCall as _TC, feedback_message, run_agent as _run
+
+
+def _dose_check(note: str) -> list[str]:
+    """Every drug in the plan needs a dose (toy rule: amoxicillin and aspirin)."""
+    return [f"{d} has no dose" for d in ("amoxicillin", "aspirin")
+            if d in note.lower() and not _re.search(rf"{d}\s+\d+\s*mg", note, _re.I)]
+
+
+def test_exit_check_sends_specific_feedback_and_loops_again():
+    model = _SM([_MR(text="Plan: amoxicillin three times a day."),
+                 _MR(text="Plan: amoxicillin 500 mg three times a day.")])
+    r = _run(model, [], "Write the note for patient 42.", exit_check=_dose_check)
+    assert r.stopped_because == "answered" and r.fixes == 1 and r.steps == 2
+    fb = r.messages[-2]
+    assert fb["role"] == "user" and "amoxicillin has no dose" in fb["content"] and "don't invent" in fb["content"]
+    assert "check  ->" in r.trace()
+
+
+def test_exit_check_gives_up_after_max_fixes_and_flags():
+    model = _SM([_MR(text="Plan: aspirin daily.")] * 5)
+    r = _run(model, [], "Write the note.", exit_check=_dose_check, max_fixes=2)
+    assert r.stopped_because == "flagged" and r.fixes == 2 and r.problems == ["aspirin has no dose"]
+    assert model.calls == 3                         # first try + two fix laps, then stop
+
+
+def test_feedback_message_lists_every_problem():
+    msg = feedback_message(["a", "b"])
+    assert msg.startswith("Your answer failed 2 checks:") and "1. a" in msg and "2. b" in msg
+
+
+def test_transient_failures_are_retried_in_code_then_reported_with_guidance():
+    calls = {"n": 0}
+
+    def flaky_db(patient_id: int):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise ConnectionError("database unavailable")
+        return {"patient_id": patient_id, "notes": "..."}
+
+    params = {"type": "object", "properties": {"patient_id": {"type": "integer"}}, "required": ["patient_id"]}
+    ok = _Tool("get_notes", "Fetch notes.", params, flaky_db, retries=2)
+    model = _SM([_MR(tool_calls=[_TC("get_notes", {"patient_id": 42})]), _MR(text="done")])
+    r = _run(model, [ok], "notes?")
+    assert calls["n"] == 3 and "notes" in r.messages[2]["content"]      # model never saw the blips
+
+    def down(patient_id: int):
+        raise ConnectionError("database unavailable")
+
+    bad = _Tool("get_notes", "Fetch notes.", params, down, retries=2,
+                on_failure="Don't guess the notes; tell the user they're unavailable.")
+    model = _SM([_MR(tool_calls=[_TC("get_notes", {"patient_id": 42})]), _MR(text="Notes are unavailable.")])
+    r = _run(model, [bad], "notes?")
+    err = r.messages[2]["content"]
+    assert err.startswith("Error: get_notes failed (ConnectionError: database unavailable) after 3 tries.")
+    assert "Don't guess" in err and r.messages[2]["tool_call_id"] == r.messages[1]["tool_calls"][0]["id"]
