@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Multi-agent systems and A2A](08-agents/multi-agent.md): when to use helper agents, briefs and short findings, one writer, costs, and A2A v1.0 (Agent Cards, tasks and their states), with an animated figure, `s2a.multi_agent` and a [lab](labs/multi-agent.ipynb).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
 - [Inference cost](06-inference/inference-cost.md): SLOs, error budgets and goodput, building a small eval set, and pricing models, with `error_budget`, `slo_attainment` and `goodput` in `s2a.economics`.

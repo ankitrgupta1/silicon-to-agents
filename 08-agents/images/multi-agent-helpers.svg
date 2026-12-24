@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 710" width="480" height="710" role="img" aria-labelledby="t d">
+<title id="t">One agent vs a lead with helpers</title>
+<desc id="d">Two panels with the same six documents. Top: one agent reads them one after another; its single context bar grows to 38,620 tokens and the letter is written at 35 seconds. Bottom: a lead hands two documents to each of three helpers, which read at the same time in their own contexts; each sends back a short finding that flies into the lead's small context (3,720 tokens), and the lead alone writes the letter at 25 seconds.</desc>
+<style>
+  :root { --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0;
+          --sys:#8c959f; --read:#2f6feb; --plan:#8250df; --find:#bf8700; --ok:#1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d;
+            --sys:#6e7681; --read:#4493f8; --plan:#ab7df8; --find:#d29922; --ok:#3fb950; }
+  }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .h { font-size: 18px; font-weight: 700; }
+  .m { fill: var(--muted); }
+  .s { font-size: 14px; }
+  .b { font-weight: 600; }
+  .clock { font-size: 18px; font-weight: 700; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .anim { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .lf { transform-box: fill-box; transform-origin: left center; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .clock { opacity: 0 !important; } .clock.last { opacity: 1 !important; } }
+@keyframes s_sys { 0%, 7.14% { opacity: 0 } 9.14% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_r0 { 0%, 7.14% { transform: scaleX(0); opacity: 0 } 7.24% { opacity: 1 } 14.29% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_r1 { 0%, 14.29% { transform: scaleX(0); opacity: 0 } 14.39% { opacity: 1 } 21.43% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_r2 { 0%, 21.43% { transform: scaleX(0); opacity: 0 } 21.53% { opacity: 1 } 28.57% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_r3 { 0%, 28.57% { transform: scaleX(0); opacity: 0 } 28.67% { opacity: 1 } 35.71% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_r4 { 0%, 35.71% { transform: scaleX(0); opacity: 0 } 35.81% { opacity: 1 } 42.86% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_r5 { 0%, 42.86% { transform: scaleX(0); opacity: 0 } 42.96% { opacity: 1 } 50.00% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes s_done { 0%, 57.14% { opacity: 0 } 59.14% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h1_b { 0%, 14.29% { opacity: 0 } 16.29% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h1_r0 { 0%, 14.29% { transform: scaleX(0); opacity: 0 } 14.39% { opacity: 1 } 21.43% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h1_r1 { 0%, 21.43% { transform: scaleX(0); opacity: 0 } 21.53% { opacity: 1 } 28.57% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h2_b { 0%, 14.29% { opacity: 0 } 16.29% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h2_r0 { 0%, 14.29% { transform: scaleX(0); opacity: 0 } 14.39% { opacity: 1 } 21.43% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h2_r1 { 0%, 21.43% { transform: scaleX(0); opacity: 0 } 21.53% { opacity: 1 } 28.57% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h3_b { 0%, 14.29% { opacity: 0 } 16.29% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h3_r0 { 0%, 14.29% { transform: scaleX(0); opacity: 0 } 14.39% { opacity: 1 } 21.43% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes h3_r1 { 0%, 21.43% { transform: scaleX(0); opacity: 0 } 21.53% { opacity: 1 } 28.57% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes l_sys { 0%, 7.14% { opacity: 0 } 9.14% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes l_plan { 0%, 7.14% { transform: scaleX(0); opacity: 0 } 7.24% { opacity: 1 } 14.29% { transform: scaleX(1); opacity: 1 } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes fly1 { 0%, 32.71% { transform: translate(136.5px, -224.0px) scale(5, 1); opacity: 0 } 32.81% { opacity: 1 } 41.43% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes fly2 { 0%, 32.71% { transform: translate(95.9px, -156.0px) scale(5, 1); opacity: 0 } 32.81% { opacity: 1 } 41.43% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes fly3 { 0%, 32.71% { transform: translate(72.3px, -88.0px) scale(5, 1); opacity: 0 } 32.81% { opacity: 1 } 41.43% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes l_find { 0%, 41.43% { opacity: 0 } 43.43% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes l_done { 0%, 42.86% { opacity: 0 } 44.86% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes clk0 { 0%, 7.14% { opacity: 0 } 7.24%, 14.29% { opacity: 1 } 14.39%, 100% { opacity: 0 } }
+  @keyframes clk5 { 0%, 14.29% { opacity: 0 } 14.39%, 21.43% { opacity: 1 } 21.53%, 100% { opacity: 0 } }
+  @keyframes clk10 { 0%, 21.43% { opacity: 0 } 21.53%, 28.57% { opacity: 1 } 28.67%, 100% { opacity: 0 } }
+  @keyframes clk15 { 0%, 28.57% { opacity: 0 } 28.67%, 35.71% { opacity: 1 } 35.81%, 100% { opacity: 0 } }
+  @keyframes clk20 { 0%, 35.71% { opacity: 0 } 35.81%, 42.86% { opacity: 1 } 42.96%, 100% { opacity: 0 } }
+  @keyframes clk25 { 0%, 42.86% { opacity: 0 } 42.96%, 50.00% { opacity: 1 } 50.10%, 100% { opacity: 0 } }
+  @keyframes clk30 { 0%, 50.00% { opacity: 0 } 50.10%, 57.14% { opacity: 1 } 57.24%, 100% { opacity: 0 } }
+  @keyframes clk35 { 0%, 57.14% { opacity: 0 } 57.24%, 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes clkb0 { 0%, 7.14% { opacity: 0 } 7.24%, 14.29% { opacity: 1 } 14.39%, 100% { opacity: 0 } }
+  @keyframes clkb5 { 0%, 14.29% { opacity: 0 } 14.39%, 21.43% { opacity: 1 } 21.53%, 100% { opacity: 0 } }
+  @keyframes clkb10 { 0%, 21.43% { opacity: 0 } 21.53%, 28.57% { opacity: 1 } 28.67%, 100% { opacity: 0 } }
+  @keyframes clkb15 { 0%, 28.57% { opacity: 0 } 28.67%, 35.71% { opacity: 1 } 35.81%, 100% { opacity: 0 } }
+  @keyframes clkb20 { 0%, 35.71% { opacity: 0 } 35.81%, 42.86% { opacity: 1 } 42.96%, 100% { opacity: 0 } }
+  @keyframes clkb25 { 0%, 42.86% { opacity: 0 } 42.96%, 96% { opacity: 1 } 100% { opacity: 0 } }
+</style>
+<rect width="480" height="710" fill="var(--bg)"/>
+<rect x="8" y="8" width="464" height="200" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="38">One agent reads everything</text>
+<text class="m s" x="26" y="60">bar = its context in tokens; grows with every document</text>
+<rect x="26" y="84" width="428" height="34" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:s_sys" x="26.0" y="84" width="20.5" height="34" fill="var(--sys)"><title>system prompt + request</title></rect>
+<rect class="anim lf" style="animation-name:s_r0" x="46.5" y="84" width="54.1" height="34" fill="var(--read)"><title>pharmacy</title></rect>
+<rect class="anim lf" style="animation-name:s_r1" x="102.2" y="84" width="77.7" height="34" fill="var(--read)"><title>labs</title></rect>
+<rect class="anim lf" style="animation-name:s_r2" x="181.4" y="84" width="40.2" height="34" fill="var(--read)"><title>imaging</title></rect>
+<rect class="anim lf" style="animation-name:s_r3" x="223.1" y="84" width="103.4" height="34" fill="var(--read)"><title>notes</title></rect>
+<rect class="anim lf" style="animation-name:s_r4" x="328.0" y="84" width="44.5" height="34" fill="var(--read)"><title>consult</title></rect>
+<rect class="anim lf" style="animation-name:s_r5" x="374.0" y="84" width="63.8" height="34" fill="var(--read)"><title>vitals</title></rect>
+<text class="s m" x="26" y="140">pharmacy · labs · imaging · ward notes · consult · vitals</text>
+<g class="anim" style="animation-name:s_done"><text class="s b" x="26" y="172">Peak context 38,620 tokens</text><text class="s b" x="454" y="172" text-anchor="end" style="fill:var(--ok)">✓ letter written at 35 s</text><text class="s m" x="26" y="194">7 model calls, one after another</text></g>
+<rect x="8" y="218" width="464" height="386" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="248">A lead with three helpers</text>
+<text class="m s" x="26" y="270">each bar = one agent's context; all read at once</text>
+<text class="s b" x="26" y="292">helper 1</text><text class="s m" x="96" y="292">pharmacy + notes</text>
+<rect x="26" y="300" width="428" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:h1_b" x="26.0" y="300" width="11.8" height="26" fill="var(--sys)"><title>helper system prompt + brief</title></rect>
+<rect class="anim lf" style="animation-name:h1_r0" x="37.8" y="300" width="54.1" height="26" fill="var(--read)"><title>pharmacy</title></rect>
+<rect class="anim lf" style="animation-name:h1_r1" x="93.4" y="300" width="103.4" height="26" fill="var(--read)"><title>notes</title></rect>
+<text class="s b" x="26" y="360">helper 2</text><text class="s m" x="96" y="360">labs + consult</text>
+<rect x="26" y="368" width="428" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:h2_b" x="26.0" y="368" width="11.8" height="26" fill="var(--sys)"><title>helper system prompt + brief</title></rect>
+<rect class="anim lf" style="animation-name:h2_r0" x="37.8" y="368" width="77.7" height="26" fill="var(--read)"><title>labs</title></rect>
+<rect class="anim lf" style="animation-name:h2_r1" x="116.9" y="368" width="44.5" height="26" fill="var(--read)"><title>consult</title></rect>
+<text class="s b" x="26" y="428">helper 3</text><text class="s m" x="96" y="428">imaging + vitals</text>
+<rect x="26" y="436" width="428" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:h3_b" x="26.0" y="436" width="11.8" height="26" fill="var(--sys)"><title>helper system prompt + brief</title></rect>
+<rect class="anim lf" style="animation-name:h3_r0" x="37.8" y="436" width="40.2" height="26" fill="var(--read)"><title>imaging</title></rect>
+<rect class="anim lf" style="animation-name:h3_r1" x="79.5" y="436" width="63.8" height="26" fill="var(--read)"><title>vitals</title></rect>
+<text class="s b" x="26" y="516">lead</text><text class="s m" x="70" y="516">plans, then writes the letter alone</text>
+<rect x="26" y="524" width="428" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:l_sys" x="26.0" y="524" width="20.5" height="26" fill="var(--sys)"><title>system prompt + request</title></rect>
+<rect class="anim lf" style="animation-name:l_plan" x="46.5" y="524" width="3.2" height="26" fill="var(--plan)"><title>plan</title></rect>
+<rect class="anim lf" style="animation-name:fly1" x="49.8" y="524" width="4.3" height="26" fill="var(--find)"><title>findings from helper 1</title></rect>
+<rect class="anim lf" style="animation-name:fly2" x="55.1" y="524" width="4.3" height="26" fill="var(--find)"><title>findings from helper 2</title></rect>
+<rect class="anim lf" style="animation-name:fly3" x="60.5" y="524" width="4.3" height="26" fill="var(--find)"><title>findings from helper 3</title></rect>
+<text class="anim s b" style="animation-name:l_find;fill:var(--find)" x="73.8" y="542">← 3 short findings, 1,500 tokens</text>
+<g class="anim" style="animation-name:l_done"><text class="s b" x="26" y="574">Lead peak 3,720 · biggest helper 16,100</text><text class="s b" x="454" y="594" text-anchor="end" style="fill:var(--ok)">✓ letter written at 25 s</text><text class="s m" x="26" y="594">11 model calls</text></g>
+<g transform="translate(26,624)"><rect width="12" height="12" rx="2" fill="var(--sys)"/><text class="s" x="18" y="11">prompt</text><rect x="88" width="12" height="12" rx="2" fill="var(--read)"/><text class="s" x="106" y="11">document read</text><rect x="222" width="12" height="12" rx="2" fill="var(--plan)"/><text class="s" x="240" y="11">plan</text><rect x="292" width="12" height="12" rx="2" fill="var(--find)"/><text class="s" x="310" y="11">short finding</text></g>
+<text class="m s" x="26" y="660">Toy: same 6 documents, 5 s per model call.</text>
+<text class="s b" x="26" y="680">Costs more in practice: helpers read wider and overlap.</text>
+<text class="m s" x="26" y="698">Anthropic: multi-agent ≈ 15× a chat's tokens; one agent ≈ 4×.</text>
+<text class="anim clock" style="animation-name:clk0;opacity:0" x="454" y="38" text-anchor="end">0 s</text>
+<text class="anim clock" style="animation-name:clk5;opacity:0" x="454" y="38" text-anchor="end">5 s</text>
+<text class="anim clock" style="animation-name:clk10;opacity:0" x="454" y="38" text-anchor="end">10 s</text>
+<text class="anim clock" style="animation-name:clk15;opacity:0" x="454" y="38" text-anchor="end">15 s</text>
+<text class="anim clock" style="animation-name:clk20;opacity:0" x="454" y="38" text-anchor="end">20 s</text>
+<text class="anim clock" style="animation-name:clk25;opacity:0" x="454" y="38" text-anchor="end">25 s</text>
+<text class="anim clock" style="animation-name:clk30;opacity:0" x="454" y="38" text-anchor="end">30 s</text>
+<text class="anim clock last" style="animation-name:clk35" x="454" y="38" text-anchor="end">35 s</text>
+<text class="anim clock clockb" style="animation-name:clkb0;opacity:0" x="454" y="248" text-anchor="end">0 s</text>
+<text class="anim clock clockb" style="animation-name:clkb5;opacity:0" x="454" y="248" text-anchor="end">5 s</text>
+<text class="anim clock clockb" style="animation-name:clkb10;opacity:0" x="454" y="248" text-anchor="end">10 s</text>
+<text class="anim clock clockb" style="animation-name:clkb15;opacity:0" x="454" y="248" text-anchor="end">15 s</text>
+<text class="anim clock clockb" style="animation-name:clkb20;opacity:0" x="454" y="248" text-anchor="end">20 s</text>
+<text class="anim clock clockb last" style="animation-name:clkb25" x="454" y="248" text-anchor="end" fill="var(--ok)">25 s ✓</text>
+</svg>
