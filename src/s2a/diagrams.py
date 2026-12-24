@@ -50,19 +50,16 @@ def request_path() -> Diagram:
     d.box("gpu1", 30, 570, 200, 56, "Its node's 8 GPUs", "prefill, then decode", kind="compute")
     d.box("gpu2", 250, 570, 200, 56, "8 GPUs", "full with other requests", kind="memory")
 
-    d.edge("you", "app", step=1)
-    d.edge("app", "edge", step=2)
-    d.edge("edge", "gw", step=3)
-    d.edge("gw", "router", step=4)
-    d.edge("router", "pod1", step=5, sa=("bottom", 60 / W), sb="top")
+    d.edge("you", "app", step=1, both=True)
+    d.edge("app", "edge", step=2, both=True)
+    d.edge("edge", "gw", step=3, both=True)
+    d.edge("gw", "router", step=4, both=True)
+    d.edge("router", "pod1", step=5, both=True, sa=("bottom", 60 / W), sb="top")
     d.edge("router", "pod2", dashed=True, sa=("bottom", 280 / W), sb="top")
-    d.edge("pod1", "gpu1", step=6)
+    d.edge("pod1", "gpu1", step=6, both=True)
     d.edge("pod2", "gpu2", dashed=True)
-    # step 7: the way back up, drawn in the right margin so it doesn't hide the way down
-    d.raw('<path class="edge" d="M440 440 L440 49 L414 49" marker-end="url(#arr)"/>'
-          '<circle class="num" cx="440" cy="244" r="9"/><text class="numt" x="440" y="248" text-anchor="middle">7</text>'
-          '<text class="s m" x="440" y="270" text-anchor="middle">tokens</text>'
-          '<text class="s m" x="440" y="287" text-anchor="middle">back</text>')
+    # step 7: tokens come back up the same hops, so 1–6 are two-way and 7 sits beside them
+    d.text(256, 101, "↑ 7: tokens come back up", "s m")
 
     d.packet("you", "gw", t=0.4, dur=1.8, label="prompt", via_boxes=("app", "edge"))
     d.caption(0.3, 2.6, "Your prompt goes out through the app and the edge")
@@ -111,7 +108,7 @@ def tensor_parallel() -> Diagram:
                 title="Tensor parallelism: one request on all four GPUs, every layer",
                 desc=("Request A's input is copied to four GPUs. Each holds a quarter of every layer: GPU 0 runs "
                       "attention heads 1 to 8, GPU 1 heads 9 to 16, and so on, all on the same layer at the same time. "
-                      "Each sends its partial result through the NVLink switch and gets back the full sum (an "
+                      "Each sends its partial result through the NVLink switch (NVSwitch) and gets back the full sum (an "
                       "all-reduce); then "
                       "each runs a quarter of the MLP and a second all-reduce finishes the layer on every GPU. The same "
                       "four GPUs then start layer 2: 80 layers means 160 all-reduces per token."))
@@ -119,7 +116,7 @@ def tensor_parallel() -> Diagram:
     d.box("x", 160, 12, 160, 40, "Request A", "", kind="neutral")
     for i, x in enumerate(xs):
         d.box(f"g{i}", x, 92, 100, 96, f"GPU {i}", HEADS[i], kind="compute", sub2="¼ of the MLP", top=True)
-    d.box("ar", 13, 222, 454, 52, "NVLink switch: all-reduce", "each GPU sends its part, gets back the sum", kind="net")
+    d.box("ar", 13, 222, 454, 52, "NVSwitch: all-reduce", "each GPU sends its part, gets back the sum", kind="net")
     for i, x in enumerate(xs):
         gx = x + 50
         d.edge("x", f"g{i}", sa="bottom", sb="top", via=[(240, 72), (gx, 72)])
@@ -134,7 +131,7 @@ def tensor_parallel() -> Diagram:
     for i in range(GPUS):
         d.packet("x", f"g{i}", t=0.3, dur=0.6, color="req")
     chips(0.9, 2.5)
-    d.caption(0.2, 3.4, "One request, all four GPUs, same layer: 8 heads each", y=302)
+    d.caption(0.0, 3.4, "One request, all four GPUs, same layer: 8 heads each", y=302)
     for rnd, start in enumerate((3.4, 7.8)):
         for i in range(GPUS):
             d.packet(f"g{i}", "ar", t=start, dur=0.45, color="net")
@@ -148,7 +145,7 @@ def tensor_parallel() -> Diagram:
     chips(9.9, 1.6)
     d.caption(11.0, 12.8, "Same GPUs, next layer: 80 layers = 160 all-reduces", y=302)
     chips(11.6, 1.2)                           # layer 2 starts right away: no idle tail
-    d.ticker(467, 36, [(0.0, 11.3, "layer 1 of 80"), (11.3, 13.0, "layer 2 of 80")], anchor="end")
+    d.ticker(467, 36, [(0.0, 11.3, "layer 1 of 80"), (11.3, 13.0, "layers 2 … 80")], anchor="end")
     d.text(467, 36, "each of 80 layers", "t rm", anchor="end")
     d.still("One request is spread over all four GPUs, on every layer.")
     d.still("2 all-reduces per layer: 160 per token for 80 layers (NVLink).")
