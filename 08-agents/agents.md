@@ -13,7 +13,7 @@ Models that act: calling tools, planning, remembering and working with other age
 | Multi-agent systems | Orchestrator-worker, handoffs, when one agent is better | planned |
 | Frameworks | Patterns first, then frameworks (Agents SDKs, LangGraph, smolagents, others) | planned |
 | Agent evals | Task success, trajectories, cost per task | planned |
-| Agent security | Prompt injection, permissions, sandboxing, human in the loop | planned |
+| [Agent security](agent-security.md) | Prompt injection, the lethal trifecta, layered defences, least access, sandboxing, approval fatigue | **draft** |
 
 ## Start here
 
