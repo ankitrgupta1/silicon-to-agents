@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: intermediate
 prereqs: [architectures.transformer, inference.fundamentals]
 status: evolving
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-24
 review_every_days: 120
 ---
 
@@ -36,75 +36,17 @@ The [Megatron-LM](https://arxiv.org/abs/1909.08053) trick keeps communication do
 
 The weights never move; only the partial results are combined. Because that happens twice per layer for every token, the links must be very fast, which in practice means NVLink within one server ("node"). TP is the choice for **lower latency**.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  X["Input x<br/>copied to all 4 GPUs"]:::neutral --> A0 & A1 & A2 & A3
-  subgraph ATT["Attention, split by heads"]
-    A0["GPU 0<br/>heads 1–8"]:::compute
-    A1["GPU 1<br/>heads 9–16"]:::compute
-    A2["GPU 2<br/>heads 17–24"]:::compute
-    A3["GPU 3<br/>heads 25–32"]:::compute
-  end
-  A0 & A1 & A2 & A3 --> R1(("all-reduce 1<br/>NVLink")):::net
-  R1 --> M0 & M1 & M2 & M3
-  subgraph MLP["MLP: column split, then row split"]
-    M0["GPU 0<br/>¼ of hidden units"]:::compute
-    M1["GPU 1<br/>¼ of hidden units"]:::compute
-    M2["GPU 2<br/>¼ of hidden units"]:::compute
-    M3["GPU 3<br/>¼ of hidden units"]:::compute
-  end
-  M0 & M1 & M2 & M3 --> R2(("all-reduce 2<br/>NVLink")):::net
-  R2 --> Y["Next layer"]:::neutral
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-  style ATT fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style MLP fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated: the input is copied to four GPUs, each holding a quarter of every layer (GPU 0 runs attention heads 1–8, GPU 1 heads 9–16, and so on). All four compute at once, send partial results to an all-reduce that adds them and sends the sum back, then each runs a quarter of the MLP and a second all-reduce combines them before the next layer](images/tensor-parallel.svg)
 
-*Four-way tensor parallelism for one transformer layer. Weights never move; only partial results are summed, twice per layer.*
+*Four-way tensor parallelism for one transformer layer. Weights never move; only partial results are summed, twice per layer. (Animated; with reduced motion you see the still diagram.)*
 
 ### Pipeline parallelism (PP)
 
 Split the layers into contiguous **stages**, one per GPU or group of GPUs, and pass activations from stage to stage. There is one hand-off per stage boundary, so it tolerates slower links between servers. A single request doesn't get faster, since stages run in order and the others wait (the "bubble"). With m micro-batches or requests in flight across p stages, a simple ([GPipe](https://arxiv.org/abs/1811.06965)-style) schedule leaves a fraction `(p − 1) / (m + p − 1)` idle, so it needs lots of concurrent work. PP is mainly for **fitting** a model across servers.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  subgraph S1["Stage 1 · layers 1–20"]
-    G1["GPU 1"]:::compute
-  end
-  subgraph S2["Stage 2 · layers 21–40"]
-    G2["GPU 2"]:::compute
-  end
-  subgraph S3["Stage 3 · layers 41–60"]
-    G3["GPU 3"]:::compute
-  end
-  subgraph S4["Stage 4 · layers 61–80"]
-    G4["GPU 4"]:::compute
-  end
-  IN["Requests"]:::neutral --> G1
-  G1 -- "activations" --> G2
-  G2 -- "activations" --> G3
-  G3 -- "activations" --> G4
-  G4 --> OUT["Tokens"]:::neutral
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-  style S1 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style S2 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style S3 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style S4 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated: four GPUs each hold a quarter of the layers in order. A single request is handed from GPU to GPU while the other three wait (the bubble); then requests B to F follow one after another so every GPU is busy on a different request, with one hand-off per stage](images/pipeline-parallel.svg)
 
-*Pipeline parallelism: each stage holds a group of layers and hands activations on, one hand-off per boundary. Many requests in flight keep every stage busy.*
+*Pipeline parallelism: each stage holds a group of layers and hands activations on, one hand-off per boundary. With one request alone, three GPUs wait; many requests in flight keep every stage busy.*
 
 ### Expert parallelism (EP)
 
@@ -251,6 +193,7 @@ Lab notebook: planned.
 - 2026-12: Added why EP suits throughput, hot experts and EPLB replication, interconnect numbers for multi-node, and NVL72.
 - 2026-12: Added diagrams.
 - 2026-12: Added an architecture diagram and restyled the diagrams.
+- 2026-12-24: The tensor and pipeline diagrams are now animated: you can watch the all-reduces happen, and the bubble fill up.
 
 ## Open questions
 
