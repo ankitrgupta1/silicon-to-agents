@@ -4,6 +4,10 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ## Unreleased
 
+### Changed
+
+- AGENTS.md: after fixing what a design reviewer found, the same reviewer checks the fixes before the pull request.
+
 ### Added
 
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
