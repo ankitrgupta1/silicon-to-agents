@@ -88,6 +88,10 @@ class Diagram:
         """top=True puts the title at the top of the box, leaving room below for revealed content."""
         self.boxes[k] = dict(x=x, y=y, w=w, h=h, title=title, sub=sub, sub2=sub2, kind=kind, top=top)
 
+    def raw(self, fragment):
+        """Static SVG drawn with the boxes (an extra arrow or marker the layout can't express)."""
+        self.texts.append(fragment)
+
     def text(self, x, y, s, cls="m s", anchor="start"):
         self.texts.append(f'<text class="{cls}" x="{x}" y="{y}" text-anchor="{anchor}">{_esc(s)}</text>')
 
@@ -214,6 +218,18 @@ class Diagram:
             spans.append(f'<tspan class="anim" style="animation-name:{name}">{_esc(word)} </tspan>')
         self.anims.append(f'<text class="{cls}" x="{x}" y="{y}">{"".join(spans)}</text>')
 
+    def ticker(self, x, y, items, cls="t", anchor="start"):
+        """A readout that switches instantly between values: items = [(t0, t1, text), ...]. No fades, so
+        back-to-back values never flicker. Hidden when motion is off (say it in the summary instead)."""
+        for t0, t1, txt in items:
+            name = self._name("tk")
+            a, b = self._p(t0), self._p(t1)
+            self.kf.append(f"@keyframes {name} {{ 0%, {a:.3f}% {{ opacity: 0 }} {a + .001:.3f}%, {b:.3f}% {{ opacity: 1 }} "
+                           f"{b + .001:.3f}%, 100% {{ opacity: 0 }} }}" if b < 99.9 else
+                           f"@keyframes {name} {{ 0%, {a:.3f}% {{ opacity: 0 }} {a + .001:.3f}%, 100% {{ opacity: 1 }} }}")
+            self.anims.append(f'<text class="anim packet {cls}" style="animation-name:{name};opacity:0" x="{x}" y="{y}" '
+                              f'text-anchor="{anchor}">{_esc(txt)}</text>')
+
     def caption(self, t0, t1, s, y=None):
         """The line at the bottom that says what's happening now."""
         name = self._name("cp")
@@ -234,12 +250,12 @@ class Diagram:
         css_vars_d = "".join(f"--fl-{k}:{v[2]};--st-{k}:{v[3]};" for k, v in PALETTE.items()) + \
                      "".join(f"--pk-{k}:{v[1]};" for k, v in PACKET.items())
         style = f"""
-  :root {{ --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; {css_vars_l} }}
-  @media (prefers-color-scheme: dark) {{ :root {{ --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; {css_vars_d} }} }}
+  :root {{ --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; {css_vars_l} }}
+  @media (prefers-color-scheme: dark) {{ :root {{ --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; {css_vars_d} }} }}
   text {{ font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }}
   .t {{ font-weight: 650; font-size: 16px; }} .s {{ font-size: 14.5px; }} .m {{ fill: var(--muted); }} .h {{ font-size: 18px; font-weight: 700; }}
   .g {{ font-size: 13px; fill: var(--muted); font-weight: 600; }}
-  .pk {{ font-size: 13px; font-weight: 700; fill: #fff; }}
+  .pk {{ font-size: 13px; font-weight: 700; fill: var(--pktext); }}
   .cap {{ font-size: 15px; font-weight: 600; }}
   .edge {{ fill: none; stroke: var(--line); stroke-width: 1.6; }} .edge.d {{ stroke-dasharray: 5 5; }}
   .num {{ fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }} .numt {{ font-size: 11.5px; font-weight: 700; fill: var(--muted); }}
@@ -258,7 +274,7 @@ class Diagram:
         for e in self.edges:
             d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in e["pts"])
             out.append(f'<path class="edge{" d" if e["dashed"] else ""}" d="{d}" marker-end="url(#arr)"'
-                       + (' marker-start="url(#arr2)"' if e["both"] else "") + "/>")
+                       + (' marker-start="url(#arr)"' if e["both"] else "") + "/>")
         for b in self.boxes.values():
             k = b["kind"]
             out.append(f'<rect x="{b["x"]}" y="{b["y"]}" width="{b["w"]}" height="{b["h"]}" rx="11" fill="var(--fl-{k})" stroke="var(--st-{k})"'

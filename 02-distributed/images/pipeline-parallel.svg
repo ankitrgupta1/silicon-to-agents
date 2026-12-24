@@ -2,176 +2,181 @@
 <title id="t">Pipeline parallelism: a relay of layer groups</title>
 <desc id="d">Four GPUs each hold a quarter of the layers, in order: layers 1 to 20, 21 to 40, 41 to 60 and 61 to 80. A single request, A, is handed from GPU to GPU while the other three wait, and its next token goes through all four stages again: with one request in flight, 75% of the GPU time is idle (the bubble). Then requests B to J follow one after another, so every GPU is busy, each on a different request, with a short hand-off per stage.</desc>
 <style>
-  :root { --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
   text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
   .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
   .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
-  .pk { font-size: 13px; font-weight: 700; fill: #fff; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
   .cap { font-size: 15px; font-weight: 600; }
   .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
   .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
   .glow { fill: none; stroke-width: 3.5; opacity: 0; }
-  .anim { animation-duration: 24.5s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .anim { animation-duration: 23.3s; animation-iteration-count: infinite; animation-timing-function: linear; }
   .rm { display: none; }
   @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
-  @keyframes pk1 { 0%, 1.633% { transform: translate(67.2px,52.0px); opacity: 0 } 1.714% { opacity: 1 } 2.174% { transform: translate(67.2px,68.0px); opacity: 1 } 2.316% { transform: translate(63.0px,68.0px); opacity: 1 } 2.857% { transform: translate(63.0px,84.0px); opacity: 1 } 3.592%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv2 { 0%, 2.857% { opacity: 0 } 3.469% { opacity: 1 } 6.327%, 100% { opacity: 0 } }
-  @keyframes gl3 { 0%, 2.857% { opacity: 0 } 3.469%, 5.714% { opacity: 1 } 6.327%, 100% { opacity: 0 } }
-  @keyframes pk4 { 0%, 6.327% { transform: translate(113.0px,126.0px); opacity: 0 } 6.408% { opacity: 1 } 6.939% { transform: translate(131.0px,126.0px); opacity: 1 } 7.673%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv5 { 0%, 6.939% { opacity: 0 } 7.551% { opacity: 1 } 10.408%, 100% { opacity: 0 } }
-  @keyframes gl6 { 0%, 6.939% { opacity: 0 } 7.551%, 9.796% { opacity: 1 } 10.408%, 100% { opacity: 0 } }
-  @keyframes pk7 { 0%, 10.408% { transform: translate(231.0px,126.0px); opacity: 0 } 10.490% { opacity: 1 } 11.020% { transform: translate(249.0px,126.0px); opacity: 1 } 11.755%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv8 { 0%, 11.020% { opacity: 0 } 11.633% { opacity: 1 } 14.490%, 100% { opacity: 0 } }
-  @keyframes gl9 { 0%, 11.020% { opacity: 0 } 11.633%, 13.878% { opacity: 1 } 14.490%, 100% { opacity: 0 } }
-  @keyframes pk10 { 0%, 14.490% { transform: translate(349.0px,126.0px); opacity: 0 } 14.571% { opacity: 1 } 15.102% { transform: translate(367.0px,126.0px); opacity: 1 } 15.837%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv11 { 0%, 15.102% { opacity: 0 } 15.714% { opacity: 1 } 18.571%, 100% { opacity: 0 } }
-  @keyframes gl12 { 0%, 15.102% { opacity: 0 } 15.714%, 17.959% { opacity: 1 } 18.571%, 100% { opacity: 0 } }
-  @keyframes pk13 { 0%, 18.571% { transform: translate(417.0px,84.0px); opacity: 0 } 18.653% { opacity: 1 } 18.823% { transform: translate(408.3px,84.0px); opacity: 1 } 19.748% { transform: translate(408.3px,52.0px); opacity: 1 } 20.000% { transform: translate(399.6px,52.0px); opacity: 1 } 20.735%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk14 { 0%, 18.571% { transform: translate(417.0px,168.0px); opacity: 0 } 18.653% { opacity: 1 } 18.693% { transform: translate(417.0px,192.0px); opacity: 1 } 20.490% { transform: translate(63.0px,192.0px); opacity: 1 } 20.612% { transform: translate(63.0px,168.0px); opacity: 1 } 21.347%, 100% { transform: translate(63.0px,168.0px); opacity: 0 } }
-  @keyframes rv15 { 0%, 20.612% { opacity: 0 } 21.224% { opacity: 1 } 24.082%, 100% { opacity: 0 } }
-  @keyframes gl16 { 0%, 20.612% { opacity: 0 } 21.224%, 23.469% { opacity: 1 } 24.082%, 100% { opacity: 0 } }
-  @keyframes pk17 { 0%, 24.082% { transform: translate(113.0px,126.0px); opacity: 0 } 24.163% { opacity: 1 } 24.694% { transform: translate(131.0px,126.0px); opacity: 1 } 25.429%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv18 { 0%, 24.694% { opacity: 0 } 25.306% { opacity: 1 } 28.163%, 100% { opacity: 0 } }
-  @keyframes gl19 { 0%, 24.694% { opacity: 0 } 25.306%, 27.551% { opacity: 1 } 28.163%, 100% { opacity: 0 } }
-  @keyframes pk20 { 0%, 28.163% { transform: translate(231.0px,126.0px); opacity: 0 } 28.245% { opacity: 1 } 28.776% { transform: translate(249.0px,126.0px); opacity: 1 } 29.510%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv21 { 0%, 28.776% { opacity: 0 } 29.388% { opacity: 1 } 32.245%, 100% { opacity: 0 } }
-  @keyframes gl22 { 0%, 28.776% { opacity: 0 } 29.388%, 31.633% { opacity: 1 } 32.245%, 100% { opacity: 0 } }
-  @keyframes pk23 { 0%, 32.245% { transform: translate(349.0px,126.0px); opacity: 0 } 32.327% { opacity: 1 } 32.857% { transform: translate(367.0px,126.0px); opacity: 1 } 33.592%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv24 { 0%, 32.857% { opacity: 0 } 33.469% { opacity: 1 } 36.327%, 100% { opacity: 0 } }
-  @keyframes gl25 { 0%, 32.857% { opacity: 0 } 33.469%, 35.714% { opacity: 1 } 36.327%, 100% { opacity: 0 } }
-  @keyframes pk26 { 0%, 36.327% { transform: translate(417.0px,84.0px); opacity: 0 } 36.408% { opacity: 1 } 36.578% { transform: translate(408.3px,84.0px); opacity: 1 } 37.504% { transform: translate(408.3px,52.0px); opacity: 1 } 37.755% { transform: translate(399.6px,52.0px); opacity: 1 } 38.490%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk27 { 0%, 40.816% { transform: translate(67.2px,52.0px); opacity: 0 } 40.898% { opacity: 1 } 41.358% { transform: translate(67.2px,68.0px); opacity: 1 } 41.500% { transform: translate(63.0px,68.0px); opacity: 1 } 42.041% { transform: translate(63.0px,84.0px); opacity: 1 } 42.776%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv28 { 0%, 42.041% { opacity: 0 } 42.653% { opacity: 1 } 45.510%, 100% { opacity: 0 } }
-  @keyframes gl29 { 0%, 42.041% { opacity: 0 } 42.653%, 44.898% { opacity: 1 } 45.510%, 100% { opacity: 0 } }
-  @keyframes pk30 { 0%, 45.510% { transform: translate(113.0px,126.0px); opacity: 0 } 45.592% { opacity: 1 } 46.122% { transform: translate(131.0px,126.0px); opacity: 1 } 46.857%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv31 { 0%, 46.122% { opacity: 0 } 46.735% { opacity: 1 } 49.592%, 100% { opacity: 0 } }
-  @keyframes gl32 { 0%, 46.122% { opacity: 0 } 46.735%, 48.980% { opacity: 1 } 49.592%, 100% { opacity: 0 } }
-  @keyframes pk33 { 0%, 49.592% { transform: translate(231.0px,126.0px); opacity: 0 } 49.673% { opacity: 1 } 50.204% { transform: translate(249.0px,126.0px); opacity: 1 } 50.939%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv34 { 0%, 50.204% { opacity: 0 } 50.816% { opacity: 1 } 53.673%, 100% { opacity: 0 } }
-  @keyframes gl35 { 0%, 50.204% { opacity: 0 } 50.816%, 53.061% { opacity: 1 } 53.673%, 100% { opacity: 0 } }
-  @keyframes pk36 { 0%, 53.673% { transform: translate(349.0px,126.0px); opacity: 0 } 53.755% { opacity: 1 } 54.286% { transform: translate(367.0px,126.0px); opacity: 1 } 55.020%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv37 { 0%, 54.286% { opacity: 0 } 54.898% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes gl38 { 0%, 54.286% { opacity: 0 } 54.898%, 57.143% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes pk39 { 0%, 57.755% { transform: translate(417.0px,84.0px); opacity: 0 } 57.837% { opacity: 1 } 58.007% { transform: translate(408.3px,84.0px); opacity: 1 } 58.932% { transform: translate(408.3px,52.0px); opacity: 1 } 59.184% { transform: translate(399.6px,52.0px); opacity: 1 } 59.918%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk40 { 0%, 44.898% { transform: translate(67.2px,52.0px); opacity: 0 } 44.980% { opacity: 1 } 45.439% { transform: translate(67.2px,68.0px); opacity: 1 } 45.581% { transform: translate(63.0px,68.0px); opacity: 1 } 46.122% { transform: translate(63.0px,84.0px); opacity: 1 } 46.857%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv41 { 0%, 46.122% { opacity: 0 } 46.735% { opacity: 1 } 49.592%, 100% { opacity: 0 } }
-  @keyframes gl42 { 0%, 46.122% { opacity: 0 } 46.735%, 48.980% { opacity: 1 } 49.592%, 100% { opacity: 0 } }
-  @keyframes pk43 { 0%, 49.592% { transform: translate(113.0px,126.0px); opacity: 0 } 49.673% { opacity: 1 } 50.204% { transform: translate(131.0px,126.0px); opacity: 1 } 50.939%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv44 { 0%, 50.204% { opacity: 0 } 50.816% { opacity: 1 } 53.673%, 100% { opacity: 0 } }
-  @keyframes gl45 { 0%, 50.204% { opacity: 0 } 50.816%, 53.061% { opacity: 1 } 53.673%, 100% { opacity: 0 } }
-  @keyframes pk46 { 0%, 53.673% { transform: translate(231.0px,126.0px); opacity: 0 } 53.755% { opacity: 1 } 54.286% { transform: translate(249.0px,126.0px); opacity: 1 } 55.020%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv47 { 0%, 54.286% { opacity: 0 } 54.898% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes gl48 { 0%, 54.286% { opacity: 0 } 54.898%, 57.143% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes pk49 { 0%, 57.755% { transform: translate(349.0px,126.0px); opacity: 0 } 57.837% { opacity: 1 } 58.367% { transform: translate(367.0px,126.0px); opacity: 1 } 59.102%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv50 { 0%, 58.367% { opacity: 0 } 58.980% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes gl51 { 0%, 58.367% { opacity: 0 } 58.980%, 61.224% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes pk52 { 0%, 61.837% { transform: translate(417.0px,84.0px); opacity: 0 } 61.918% { opacity: 1 } 62.088% { transform: translate(408.3px,84.0px); opacity: 1 } 63.014% { transform: translate(408.3px,52.0px); opacity: 1 } 63.265% { transform: translate(399.6px,52.0px); opacity: 1 } 64.000%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk53 { 0%, 48.980% { transform: translate(67.2px,52.0px); opacity: 0 } 49.061% { opacity: 1 } 49.521% { transform: translate(67.2px,68.0px); opacity: 1 } 49.663% { transform: translate(63.0px,68.0px); opacity: 1 } 50.204% { transform: translate(63.0px,84.0px); opacity: 1 } 50.939%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv54 { 0%, 50.204% { opacity: 0 } 50.816% { opacity: 1 } 53.673%, 100% { opacity: 0 } }
-  @keyframes gl55 { 0%, 50.204% { opacity: 0 } 50.816%, 53.061% { opacity: 1 } 53.673%, 100% { opacity: 0 } }
-  @keyframes pk56 { 0%, 53.673% { transform: translate(113.0px,126.0px); opacity: 0 } 53.755% { opacity: 1 } 54.286% { transform: translate(131.0px,126.0px); opacity: 1 } 55.020%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv57 { 0%, 54.286% { opacity: 0 } 54.898% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes gl58 { 0%, 54.286% { opacity: 0 } 54.898%, 57.143% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes pk59 { 0%, 57.755% { transform: translate(231.0px,126.0px); opacity: 0 } 57.837% { opacity: 1 } 58.367% { transform: translate(249.0px,126.0px); opacity: 1 } 59.102%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv60 { 0%, 58.367% { opacity: 0 } 58.980% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes gl61 { 0%, 58.367% { opacity: 0 } 58.980%, 61.224% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes pk62 { 0%, 61.837% { transform: translate(349.0px,126.0px); opacity: 0 } 61.918% { opacity: 1 } 62.449% { transform: translate(367.0px,126.0px); opacity: 1 } 63.184%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv63 { 0%, 62.449% { opacity: 0 } 63.061% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes gl64 { 0%, 62.449% { opacity: 0 } 63.061%, 65.306% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes pk65 { 0%, 65.918% { transform: translate(417.0px,84.0px); opacity: 0 } 66.000% { opacity: 1 } 66.170% { transform: translate(408.3px,84.0px); opacity: 1 } 67.095% { transform: translate(408.3px,52.0px); opacity: 1 } 67.347% { transform: translate(399.6px,52.0px); opacity: 1 } 68.082%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk66 { 0%, 53.061% { transform: translate(67.2px,52.0px); opacity: 0 } 53.143% { opacity: 1 } 53.602% { transform: translate(67.2px,68.0px); opacity: 1 } 53.745% { transform: translate(63.0px,68.0px); opacity: 1 } 54.286% { transform: translate(63.0px,84.0px); opacity: 1 } 55.020%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv67 { 0%, 54.286% { opacity: 0 } 54.898% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes gl68 { 0%, 54.286% { opacity: 0 } 54.898%, 57.143% { opacity: 1 } 57.755%, 100% { opacity: 0 } }
-  @keyframes pk69 { 0%, 57.755% { transform: translate(113.0px,126.0px); opacity: 0 } 57.837% { opacity: 1 } 58.367% { transform: translate(131.0px,126.0px); opacity: 1 } 59.102%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv70 { 0%, 58.367% { opacity: 0 } 58.980% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes gl71 { 0%, 58.367% { opacity: 0 } 58.980%, 61.224% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes pk72 { 0%, 61.837% { transform: translate(231.0px,126.0px); opacity: 0 } 61.918% { opacity: 1 } 62.449% { transform: translate(249.0px,126.0px); opacity: 1 } 63.184%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv73 { 0%, 62.449% { opacity: 0 } 63.061% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes gl74 { 0%, 62.449% { opacity: 0 } 63.061%, 65.306% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes pk75 { 0%, 65.918% { transform: translate(349.0px,126.0px); opacity: 0 } 66.000% { opacity: 1 } 66.531% { transform: translate(367.0px,126.0px); opacity: 1 } 67.265%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv76 { 0%, 66.531% { opacity: 0 } 67.143% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes gl77 { 0%, 66.531% { opacity: 0 } 67.143%, 69.388% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes pk78 { 0%, 70.000% { transform: translate(417.0px,84.0px); opacity: 0 } 70.082% { opacity: 1 } 70.252% { transform: translate(408.3px,84.0px); opacity: 1 } 71.177% { transform: translate(408.3px,52.0px); opacity: 1 } 71.429% { transform: translate(399.6px,52.0px); opacity: 1 } 72.163%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk79 { 0%, 57.143% { transform: translate(67.2px,52.0px); opacity: 0 } 57.224% { opacity: 1 } 57.684% { transform: translate(67.2px,68.0px); opacity: 1 } 57.826% { transform: translate(63.0px,68.0px); opacity: 1 } 58.367% { transform: translate(63.0px,84.0px); opacity: 1 } 59.102%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv80 { 0%, 58.367% { opacity: 0 } 58.980% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes gl81 { 0%, 58.367% { opacity: 0 } 58.980%, 61.224% { opacity: 1 } 61.837%, 100% { opacity: 0 } }
-  @keyframes pk82 { 0%, 61.837% { transform: translate(113.0px,126.0px); opacity: 0 } 61.918% { opacity: 1 } 62.449% { transform: translate(131.0px,126.0px); opacity: 1 } 63.184%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv83 { 0%, 62.449% { opacity: 0 } 63.061% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes gl84 { 0%, 62.449% { opacity: 0 } 63.061%, 65.306% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes pk85 { 0%, 65.918% { transform: translate(231.0px,126.0px); opacity: 0 } 66.000% { opacity: 1 } 66.531% { transform: translate(249.0px,126.0px); opacity: 1 } 67.265%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv86 { 0%, 66.531% { opacity: 0 } 67.143% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes gl87 { 0%, 66.531% { opacity: 0 } 67.143%, 69.388% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes pk88 { 0%, 70.000% { transform: translate(349.0px,126.0px); opacity: 0 } 70.082% { opacity: 1 } 70.612% { transform: translate(367.0px,126.0px); opacity: 1 } 71.347%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv89 { 0%, 70.612% { opacity: 0 } 71.224% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes gl90 { 0%, 70.612% { opacity: 0 } 71.224%, 73.469% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes pk91 { 0%, 74.082% { transform: translate(417.0px,84.0px); opacity: 0 } 74.163% { opacity: 1 } 74.333% { transform: translate(408.3px,84.0px); opacity: 1 } 75.259% { transform: translate(408.3px,52.0px); opacity: 1 } 75.510% { transform: translate(399.6px,52.0px); opacity: 1 } 76.245%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk92 { 0%, 61.224% { transform: translate(67.2px,52.0px); opacity: 0 } 61.306% { opacity: 1 } 61.766% { transform: translate(67.2px,68.0px); opacity: 1 } 61.908% { transform: translate(63.0px,68.0px); opacity: 1 } 62.449% { transform: translate(63.0px,84.0px); opacity: 1 } 63.184%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv93 { 0%, 62.449% { opacity: 0 } 63.061% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes gl94 { 0%, 62.449% { opacity: 0 } 63.061%, 65.306% { opacity: 1 } 65.918%, 100% { opacity: 0 } }
-  @keyframes pk95 { 0%, 65.918% { transform: translate(113.0px,126.0px); opacity: 0 } 66.000% { opacity: 1 } 66.531% { transform: translate(131.0px,126.0px); opacity: 1 } 67.265%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv96 { 0%, 66.531% { opacity: 0 } 67.143% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes gl97 { 0%, 66.531% { opacity: 0 } 67.143%, 69.388% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes pk98 { 0%, 70.000% { transform: translate(231.0px,126.0px); opacity: 0 } 70.082% { opacity: 1 } 70.612% { transform: translate(249.0px,126.0px); opacity: 1 } 71.347%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv99 { 0%, 70.612% { opacity: 0 } 71.224% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes gl100 { 0%, 70.612% { opacity: 0 } 71.224%, 73.469% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes pk101 { 0%, 74.082% { transform: translate(349.0px,126.0px); opacity: 0 } 74.163% { opacity: 1 } 74.694% { transform: translate(367.0px,126.0px); opacity: 1 } 75.429%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv102 { 0%, 74.694% { opacity: 0 } 75.306% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes gl103 { 0%, 74.694% { opacity: 0 } 75.306%, 77.551% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes pk104 { 0%, 78.163% { transform: translate(417.0px,84.0px); opacity: 0 } 78.245% { opacity: 1 } 78.415% { transform: translate(408.3px,84.0px); opacity: 1 } 79.340% { transform: translate(408.3px,52.0px); opacity: 1 } 79.592% { transform: translate(399.6px,52.0px); opacity: 1 } 80.327%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk105 { 0%, 65.306% { transform: translate(67.2px,52.0px); opacity: 0 } 65.388% { opacity: 1 } 65.847% { transform: translate(67.2px,68.0px); opacity: 1 } 65.989% { transform: translate(63.0px,68.0px); opacity: 1 } 66.531% { transform: translate(63.0px,84.0px); opacity: 1 } 67.265%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv106 { 0%, 66.531% { opacity: 0 } 67.143% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes gl107 { 0%, 66.531% { opacity: 0 } 67.143%, 69.388% { opacity: 1 } 70.000%, 100% { opacity: 0 } }
-  @keyframes pk108 { 0%, 70.000% { transform: translate(113.0px,126.0px); opacity: 0 } 70.082% { opacity: 1 } 70.612% { transform: translate(131.0px,126.0px); opacity: 1 } 71.347%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv109 { 0%, 70.612% { opacity: 0 } 71.224% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes gl110 { 0%, 70.612% { opacity: 0 } 71.224%, 73.469% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes pk111 { 0%, 74.082% { transform: translate(231.0px,126.0px); opacity: 0 } 74.163% { opacity: 1 } 74.694% { transform: translate(249.0px,126.0px); opacity: 1 } 75.429%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv112 { 0%, 74.694% { opacity: 0 } 75.306% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes gl113 { 0%, 74.694% { opacity: 0 } 75.306%, 77.551% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes pk114 { 0%, 78.163% { transform: translate(349.0px,126.0px); opacity: 0 } 78.245% { opacity: 1 } 78.776% { transform: translate(367.0px,126.0px); opacity: 1 } 79.510%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv115 { 0%, 78.776% { opacity: 0 } 79.388% { opacity: 1 } 82.245%, 100% { opacity: 0 } }
-  @keyframes gl116 { 0%, 78.776% { opacity: 0 } 79.388%, 81.633% { opacity: 1 } 82.245%, 100% { opacity: 0 } }
-  @keyframes pk117 { 0%, 82.245% { transform: translate(417.0px,84.0px); opacity: 0 } 82.327% { opacity: 1 } 82.496% { transform: translate(408.3px,84.0px); opacity: 1 } 83.422% { transform: translate(408.3px,52.0px); opacity: 1 } 83.673% { transform: translate(399.6px,52.0px); opacity: 1 } 84.408%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk118 { 0%, 69.388% { transform: translate(67.2px,52.0px); opacity: 0 } 69.469% { opacity: 1 } 69.929% { transform: translate(67.2px,68.0px); opacity: 1 } 70.071% { transform: translate(63.0px,68.0px); opacity: 1 } 70.612% { transform: translate(63.0px,84.0px); opacity: 1 } 71.347%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv119 { 0%, 70.612% { opacity: 0 } 71.224% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes gl120 { 0%, 70.612% { opacity: 0 } 71.224%, 73.469% { opacity: 1 } 74.082%, 100% { opacity: 0 } }
-  @keyframes pk121 { 0%, 74.082% { transform: translate(113.0px,126.0px); opacity: 0 } 74.163% { opacity: 1 } 74.694% { transform: translate(131.0px,126.0px); opacity: 1 } 75.429%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv122 { 0%, 74.694% { opacity: 0 } 75.306% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes gl123 { 0%, 74.694% { opacity: 0 } 75.306%, 77.551% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes pk124 { 0%, 78.163% { transform: translate(231.0px,126.0px); opacity: 0 } 78.245% { opacity: 1 } 78.776% { transform: translate(249.0px,126.0px); opacity: 1 } 79.510%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv125 { 0%, 78.776% { opacity: 0 } 79.388% { opacity: 1 } 82.245%, 100% { opacity: 0 } }
-  @keyframes gl126 { 0%, 78.776% { opacity: 0 } 79.388%, 81.633% { opacity: 1 } 82.245%, 100% { opacity: 0 } }
-  @keyframes pk127 { 0%, 82.245% { transform: translate(349.0px,126.0px); opacity: 0 } 82.327% { opacity: 1 } 82.857% { transform: translate(367.0px,126.0px); opacity: 1 } 83.592%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv128 { 0%, 82.857% { opacity: 0 } 83.469% { opacity: 1 } 86.327%, 100% { opacity: 0 } }
-  @keyframes gl129 { 0%, 82.857% { opacity: 0 } 83.469%, 85.714% { opacity: 1 } 86.327%, 100% { opacity: 0 } }
-  @keyframes pk130 { 0%, 86.327% { transform: translate(417.0px,84.0px); opacity: 0 } 86.408% { opacity: 1 } 86.578% { transform: translate(408.3px,84.0px); opacity: 1 } 87.504% { transform: translate(408.3px,52.0px); opacity: 1 } 87.755% { transform: translate(399.6px,52.0px); opacity: 1 } 88.490%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes pk131 { 0%, 73.469% { transform: translate(67.2px,52.0px); opacity: 0 } 73.551% { opacity: 1 } 74.011% { transform: translate(67.2px,68.0px); opacity: 1 } 74.153% { transform: translate(63.0px,68.0px); opacity: 1 } 74.694% { transform: translate(63.0px,84.0px); opacity: 1 } 75.429%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
-  @keyframes rv132 { 0%, 74.694% { opacity: 0 } 75.306% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes gl133 { 0%, 74.694% { opacity: 0 } 75.306%, 77.551% { opacity: 1 } 78.163%, 100% { opacity: 0 } }
-  @keyframes pk134 { 0%, 78.163% { transform: translate(113.0px,126.0px); opacity: 0 } 78.245% { opacity: 1 } 78.776% { transform: translate(131.0px,126.0px); opacity: 1 } 79.510%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
-  @keyframes rv135 { 0%, 78.776% { opacity: 0 } 79.388% { opacity: 1 } 82.245%, 100% { opacity: 0 } }
-  @keyframes gl136 { 0%, 78.776% { opacity: 0 } 79.388%, 81.633% { opacity: 1 } 82.245%, 100% { opacity: 0 } }
-  @keyframes pk137 { 0%, 82.245% { transform: translate(231.0px,126.0px); opacity: 0 } 82.327% { opacity: 1 } 82.857% { transform: translate(249.0px,126.0px); opacity: 1 } 83.592%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
-  @keyframes rv138 { 0%, 82.857% { opacity: 0 } 83.469% { opacity: 1 } 86.327%, 100% { opacity: 0 } }
-  @keyframes gl139 { 0%, 82.857% { opacity: 0 } 83.469%, 85.714% { opacity: 1 } 86.327%, 100% { opacity: 0 } }
-  @keyframes pk140 { 0%, 86.327% { transform: translate(349.0px,126.0px); opacity: 0 } 86.408% { opacity: 1 } 86.939% { transform: translate(367.0px,126.0px); opacity: 1 } 87.673%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
-  @keyframes rv141 { 0%, 86.939% { opacity: 0 } 87.551% { opacity: 1 } 90.408%, 100% { opacity: 0 } }
-  @keyframes gl142 { 0%, 86.939% { opacity: 0 } 87.551%, 89.796% { opacity: 1 } 90.408%, 100% { opacity: 0 } }
-  @keyframes pk143 { 0%, 90.408% { transform: translate(417.0px,84.0px); opacity: 0 } 90.490% { opacity: 1 } 90.660% { transform: translate(408.3px,84.0px); opacity: 1 } 91.585% { transform: translate(408.3px,52.0px); opacity: 1 } 91.837% { transform: translate(399.6px,52.0px); opacity: 1 } 92.571%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
-  @keyframes rv144 { 0%, 2.857% { opacity: 0 } 3.469% { opacity: 1 } 19.184%, 100% { opacity: 0 } }
-  @keyframes rv145 { 0%, 20.612% { opacity: 0 } 21.224% { opacity: 1 } 36.939%, 100% { opacity: 0 } }
-  @keyframes rv146 { 0%, 42.041% { opacity: 0 } 42.653% { opacity: 1 } 46.122%, 100% { opacity: 0 } }
-  @keyframes rv147 { 0%, 46.122% { opacity: 0 } 46.735% { opacity: 1 } 50.204%, 100% { opacity: 0 } }
-  @keyframes rv148 { 0%, 50.204% { opacity: 0 } 50.816% { opacity: 1 } 54.286%, 100% { opacity: 0 } }
-  @keyframes rv149 { 0%, 54.286% { opacity: 0 } 54.898% { opacity: 1 } 78.776%, 100% { opacity: 0 } }
-  @keyframes rv150 { 0%, 78.776% { opacity: 0 } 79.388% { opacity: 1 } 82.857%, 100% { opacity: 0 } }
-  @keyframes rv151 { 0%, 82.857% { opacity: 0 } 83.469% { opacity: 1 } 86.939%, 100% { opacity: 0 } }
-  @keyframes rv152 { 0%, 86.939% { opacity: 0 } 87.551% { opacity: 1 } 91.020%, 100% { opacity: 0 } }
-  @keyframes cp153 { 0%, 1.224% { opacity: 0 } 1.714%, 19.510% { opacity: 1 } 20.000%, 100% { opacity: 0 } }
-  @keyframes cp154 { 0%, 20.000% { opacity: 0 } 20.490%, 38.694% { opacity: 1 } 39.184%, 100% { opacity: 0 } }
-  @keyframes cp155 { 0%, 39.184% { opacity: 0 } 39.673%, 53.796% { opacity: 1 } 54.286%, 100% { opacity: 0 } }
-  @keyframes cp156 { 0%, 54.286% { opacity: 0 } 54.776%, 77.878% { opacity: 1 } 78.367%, 100% { opacity: 0 } }
-  @keyframes cp157 { 0%, 78.367% { opacity: 0 } 78.857%, 97.673% { opacity: 1 } 98.163%, 100% { opacity: 0 } }
+  @keyframes pk1 { 0%, 1.717% { transform: translate(67.2px,52.0px); opacity: 0 } 1.803% { opacity: 1 } 2.286% { transform: translate(67.2px,68.0px); opacity: 1 } 2.435% { transform: translate(63.0px,68.0px); opacity: 1 } 3.004% { transform: translate(63.0px,84.0px); opacity: 1 } 3.777%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv2 { 0%, 3.004% { opacity: 0 } 3.648% { opacity: 1 } 6.652%, 100% { opacity: 0 } }
+  @keyframes gl3 { 0%, 3.004% { opacity: 0 } 3.648%, 6.009% { opacity: 1 } 6.652%, 100% { opacity: 0 } }
+  @keyframes pk4 { 0%, 6.652% { transform: translate(113.0px,126.0px); opacity: 0 } 6.738% { opacity: 1 } 7.296% { transform: translate(131.0px,126.0px); opacity: 1 } 8.069%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv5 { 0%, 7.296% { opacity: 0 } 7.940% { opacity: 1 } 10.944%, 100% { opacity: 0 } }
+  @keyframes gl6 { 0%, 7.296% { opacity: 0 } 7.940%, 10.300% { opacity: 1 } 10.944%, 100% { opacity: 0 } }
+  @keyframes pk7 { 0%, 10.944% { transform: translate(231.0px,126.0px); opacity: 0 } 11.030% { opacity: 1 } 11.588% { transform: translate(249.0px,126.0px); opacity: 1 } 12.361%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv8 { 0%, 11.588% { opacity: 0 } 12.232% { opacity: 1 } 15.236%, 100% { opacity: 0 } }
+  @keyframes gl9 { 0%, 11.588% { opacity: 0 } 12.232%, 14.592% { opacity: 1 } 15.236%, 100% { opacity: 0 } }
+  @keyframes pk10 { 0%, 15.236% { transform: translate(349.0px,126.0px); opacity: 0 } 15.322% { opacity: 1 } 15.880% { transform: translate(367.0px,126.0px); opacity: 1 } 16.652%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv11 { 0%, 15.880% { opacity: 0 } 16.524% { opacity: 1 } 19.528%, 100% { opacity: 0 } }
+  @keyframes gl12 { 0%, 15.880% { opacity: 0 } 16.524%, 18.884% { opacity: 1 } 19.528%, 100% { opacity: 0 } }
+  @keyframes pk13 { 0%, 19.528% { transform: translate(417.0px,84.0px); opacity: 0 } 19.614% { opacity: 1 } 19.792% { transform: translate(408.3px,84.0px); opacity: 1 } 20.765% { transform: translate(408.3px,52.0px); opacity: 1 } 21.030% { transform: translate(399.6px,52.0px); opacity: 1 } 21.803%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk14 { 0%, 19.528% { transform: translate(417.0px,168.0px); opacity: 0 } 19.614% { opacity: 1 } 19.656% { transform: translate(417.0px,192.0px); opacity: 1 } 21.546% { transform: translate(63.0px,192.0px); opacity: 1 } 21.674% { transform: translate(63.0px,168.0px); opacity: 1 } 22.446%, 100% { transform: translate(63.0px,168.0px); opacity: 0 } }
+  @keyframes rv15 { 0%, 21.674% { opacity: 0 } 22.318% { opacity: 1 } 25.322%, 100% { opacity: 0 } }
+  @keyframes gl16 { 0%, 21.674% { opacity: 0 } 22.318%, 24.678% { opacity: 1 } 25.322%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 25.322% { transform: translate(113.0px,126.0px); opacity: 0 } 25.408% { opacity: 1 } 25.966% { transform: translate(131.0px,126.0px); opacity: 1 } 26.738%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv18 { 0%, 25.966% { opacity: 0 } 26.609% { opacity: 1 } 29.614%, 100% { opacity: 0 } }
+  @keyframes gl19 { 0%, 25.966% { opacity: 0 } 26.609%, 28.970% { opacity: 1 } 29.614%, 100% { opacity: 0 } }
+  @keyframes pk20 { 0%, 29.614% { transform: translate(231.0px,126.0px); opacity: 0 } 29.700% { opacity: 1 } 30.258% { transform: translate(249.0px,126.0px); opacity: 1 } 31.030%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv21 { 0%, 30.258% { opacity: 0 } 30.901% { opacity: 1 } 33.906%, 100% { opacity: 0 } }
+  @keyframes gl22 { 0%, 30.258% { opacity: 0 } 30.901%, 33.262% { opacity: 1 } 33.906%, 100% { opacity: 0 } }
+  @keyframes pk23 { 0%, 33.906% { transform: translate(349.0px,126.0px); opacity: 0 } 33.991% { opacity: 1 } 34.549% { transform: translate(367.0px,126.0px); opacity: 1 } 35.322%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv24 { 0%, 34.549% { opacity: 0 } 35.193% { opacity: 1 } 38.197%, 100% { opacity: 0 } }
+  @keyframes gl25 { 0%, 34.549% { opacity: 0 } 35.193%, 37.554% { opacity: 1 } 38.197%, 100% { opacity: 0 } }
+  @keyframes pk26 { 0%, 38.197% { transform: translate(417.0px,84.0px); opacity: 0 } 38.283% { opacity: 1 } 38.462% { transform: translate(408.3px,84.0px); opacity: 1 } 39.435% { transform: translate(408.3px,52.0px); opacity: 1 } 39.700% { transform: translate(399.6px,52.0px); opacity: 1 } 40.472%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk27 { 0%, 42.918% { transform: translate(67.2px,52.0px); opacity: 0 } 43.004% { opacity: 1 } 43.488% { transform: translate(67.2px,68.0px); opacity: 1 } 43.637% { transform: translate(63.0px,68.0px); opacity: 1 } 44.206% { transform: translate(63.0px,84.0px); opacity: 1 } 44.979%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv28 { 0%, 44.206% { opacity: 0 } 44.850% { opacity: 1 } 47.854%, 100% { opacity: 0 } }
+  @keyframes gl29 { 0%, 44.206% { opacity: 0 } 44.850%, 47.210% { opacity: 1 } 47.854%, 100% { opacity: 0 } }
+  @keyframes pk30 { 0%, 47.854% { transform: translate(113.0px,126.0px); opacity: 0 } 47.940% { opacity: 1 } 48.498% { transform: translate(131.0px,126.0px); opacity: 1 } 49.270%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv31 { 0%, 48.498% { opacity: 0 } 49.142% { opacity: 1 } 52.146%, 100% { opacity: 0 } }
+  @keyframes gl32 { 0%, 48.498% { opacity: 0 } 49.142%, 51.502% { opacity: 1 } 52.146%, 100% { opacity: 0 } }
+  @keyframes pk33 { 0%, 52.146% { transform: translate(231.0px,126.0px); opacity: 0 } 52.232% { opacity: 1 } 52.790% { transform: translate(249.0px,126.0px); opacity: 1 } 53.562%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv34 { 0%, 52.790% { opacity: 0 } 53.433% { opacity: 1 } 56.438%, 100% { opacity: 0 } }
+  @keyframes gl35 { 0%, 52.790% { opacity: 0 } 53.433%, 55.794% { opacity: 1 } 56.438%, 100% { opacity: 0 } }
+  @keyframes pk36 { 0%, 56.438% { transform: translate(349.0px,126.0px); opacity: 0 } 56.524% { opacity: 1 } 57.082% { transform: translate(367.0px,126.0px); opacity: 1 } 57.854%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv37 { 0%, 57.082% { opacity: 0 } 57.725% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes gl38 { 0%, 57.082% { opacity: 0 } 57.725%, 60.086% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes pk39 { 0%, 60.730% { transform: translate(417.0px,84.0px); opacity: 0 } 60.815% { opacity: 1 } 60.994% { transform: translate(408.3px,84.0px); opacity: 1 } 61.967% { transform: translate(408.3px,52.0px); opacity: 1 } 62.232% { transform: translate(399.6px,52.0px); opacity: 1 } 63.004%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk40 { 0%, 47.210% { transform: translate(67.2px,52.0px); opacity: 0 } 47.296% { opacity: 1 } 47.779% { transform: translate(67.2px,68.0px); opacity: 1 } 47.929% { transform: translate(63.0px,68.0px); opacity: 1 } 48.498% { transform: translate(63.0px,84.0px); opacity: 1 } 49.270%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv41 { 0%, 48.498% { opacity: 0 } 49.142% { opacity: 1 } 52.146%, 100% { opacity: 0 } }
+  @keyframes gl42 { 0%, 48.498% { opacity: 0 } 49.142%, 51.502% { opacity: 1 } 52.146%, 100% { opacity: 0 } }
+  @keyframes pk43 { 0%, 52.146% { transform: translate(113.0px,126.0px); opacity: 0 } 52.232% { opacity: 1 } 52.790% { transform: translate(131.0px,126.0px); opacity: 1 } 53.562%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv44 { 0%, 52.790% { opacity: 0 } 53.433% { opacity: 1 } 56.438%, 100% { opacity: 0 } }
+  @keyframes gl45 { 0%, 52.790% { opacity: 0 } 53.433%, 55.794% { opacity: 1 } 56.438%, 100% { opacity: 0 } }
+  @keyframes pk46 { 0%, 56.438% { transform: translate(231.0px,126.0px); opacity: 0 } 56.524% { opacity: 1 } 57.082% { transform: translate(249.0px,126.0px); opacity: 1 } 57.854%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv47 { 0%, 57.082% { opacity: 0 } 57.725% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes gl48 { 0%, 57.082% { opacity: 0 } 57.725%, 60.086% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes pk49 { 0%, 60.730% { transform: translate(349.0px,126.0px); opacity: 0 } 60.815% { opacity: 1 } 61.373% { transform: translate(367.0px,126.0px); opacity: 1 } 62.146%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv50 { 0%, 61.373% { opacity: 0 } 62.017% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes gl51 { 0%, 61.373% { opacity: 0 } 62.017%, 64.378% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes pk52 { 0%, 65.021% { transform: translate(417.0px,84.0px); opacity: 0 } 65.107% { opacity: 1 } 65.286% { transform: translate(408.3px,84.0px); opacity: 1 } 66.259% { transform: translate(408.3px,52.0px); opacity: 1 } 66.524% { transform: translate(399.6px,52.0px); opacity: 1 } 67.296%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk53 { 0%, 51.502% { transform: translate(67.2px,52.0px); opacity: 0 } 51.588% { opacity: 1 } 52.071% { transform: translate(67.2px,68.0px); opacity: 1 } 52.221% { transform: translate(63.0px,68.0px); opacity: 1 } 52.790% { transform: translate(63.0px,84.0px); opacity: 1 } 53.562%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv54 { 0%, 52.790% { opacity: 0 } 53.433% { opacity: 1 } 56.438%, 100% { opacity: 0 } }
+  @keyframes gl55 { 0%, 52.790% { opacity: 0 } 53.433%, 55.794% { opacity: 1 } 56.438%, 100% { opacity: 0 } }
+  @keyframes pk56 { 0%, 56.438% { transform: translate(113.0px,126.0px); opacity: 0 } 56.524% { opacity: 1 } 57.082% { transform: translate(131.0px,126.0px); opacity: 1 } 57.854%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv57 { 0%, 57.082% { opacity: 0 } 57.725% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes gl58 { 0%, 57.082% { opacity: 0 } 57.725%, 60.086% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes pk59 { 0%, 60.730% { transform: translate(231.0px,126.0px); opacity: 0 } 60.815% { opacity: 1 } 61.373% { transform: translate(249.0px,126.0px); opacity: 1 } 62.146%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv60 { 0%, 61.373% { opacity: 0 } 62.017% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes gl61 { 0%, 61.373% { opacity: 0 } 62.017%, 64.378% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes pk62 { 0%, 65.021% { transform: translate(349.0px,126.0px); opacity: 0 } 65.107% { opacity: 1 } 65.665% { transform: translate(367.0px,126.0px); opacity: 1 } 66.438%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv63 { 0%, 65.665% { opacity: 0 } 66.309% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes gl64 { 0%, 65.665% { opacity: 0 } 66.309%, 68.670% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes pk65 { 0%, 69.313% { transform: translate(417.0px,84.0px); opacity: 0 } 69.399% { opacity: 1 } 69.578% { transform: translate(408.3px,84.0px); opacity: 1 } 70.551% { transform: translate(408.3px,52.0px); opacity: 1 } 70.815% { transform: translate(399.6px,52.0px); opacity: 1 } 71.588%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk66 { 0%, 55.794% { transform: translate(67.2px,52.0px); opacity: 0 } 55.880% { opacity: 1 } 56.363% { transform: translate(67.2px,68.0px); opacity: 1 } 56.512% { transform: translate(63.0px,68.0px); opacity: 1 } 57.082% { transform: translate(63.0px,84.0px); opacity: 1 } 57.854%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv67 { 0%, 57.082% { opacity: 0 } 57.725% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes gl68 { 0%, 57.082% { opacity: 0 } 57.725%, 60.086% { opacity: 1 } 60.730%, 100% { opacity: 0 } }
+  @keyframes pk69 { 0%, 60.730% { transform: translate(113.0px,126.0px); opacity: 0 } 60.815% { opacity: 1 } 61.373% { transform: translate(131.0px,126.0px); opacity: 1 } 62.146%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv70 { 0%, 61.373% { opacity: 0 } 62.017% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes gl71 { 0%, 61.373% { opacity: 0 } 62.017%, 64.378% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes pk72 { 0%, 65.021% { transform: translate(231.0px,126.0px); opacity: 0 } 65.107% { opacity: 1 } 65.665% { transform: translate(249.0px,126.0px); opacity: 1 } 66.438%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv73 { 0%, 65.665% { opacity: 0 } 66.309% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes gl74 { 0%, 65.665% { opacity: 0 } 66.309%, 68.670% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes pk75 { 0%, 69.313% { transform: translate(349.0px,126.0px); opacity: 0 } 69.399% { opacity: 1 } 69.957% { transform: translate(367.0px,126.0px); opacity: 1 } 70.730%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv76 { 0%, 69.957% { opacity: 0 } 70.601% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes gl77 { 0%, 69.957% { opacity: 0 } 70.601%, 72.961% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes pk78 { 0%, 73.605% { transform: translate(417.0px,84.0px); opacity: 0 } 73.691% { opacity: 1 } 73.870% { transform: translate(408.3px,84.0px); opacity: 1 } 74.843% { transform: translate(408.3px,52.0px); opacity: 1 } 75.107% { transform: translate(399.6px,52.0px); opacity: 1 } 75.880%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk79 { 0%, 60.086% { transform: translate(67.2px,52.0px); opacity: 0 } 60.172% { opacity: 1 } 60.655% { transform: translate(67.2px,68.0px); opacity: 1 } 60.804% { transform: translate(63.0px,68.0px); opacity: 1 } 61.373% { transform: translate(63.0px,84.0px); opacity: 1 } 62.146%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv80 { 0%, 61.373% { opacity: 0 } 62.017% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes gl81 { 0%, 61.373% { opacity: 0 } 62.017%, 64.378% { opacity: 1 } 65.021%, 100% { opacity: 0 } }
+  @keyframes pk82 { 0%, 65.021% { transform: translate(113.0px,126.0px); opacity: 0 } 65.107% { opacity: 1 } 65.665% { transform: translate(131.0px,126.0px); opacity: 1 } 66.438%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv83 { 0%, 65.665% { opacity: 0 } 66.309% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes gl84 { 0%, 65.665% { opacity: 0 } 66.309%, 68.670% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes pk85 { 0%, 69.313% { transform: translate(231.0px,126.0px); opacity: 0 } 69.399% { opacity: 1 } 69.957% { transform: translate(249.0px,126.0px); opacity: 1 } 70.730%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv86 { 0%, 69.957% { opacity: 0 } 70.601% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes gl87 { 0%, 69.957% { opacity: 0 } 70.601%, 72.961% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes pk88 { 0%, 73.605% { transform: translate(349.0px,126.0px); opacity: 0 } 73.691% { opacity: 1 } 74.249% { transform: translate(367.0px,126.0px); opacity: 1 } 75.021%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv89 { 0%, 74.249% { opacity: 0 } 74.893% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes gl90 { 0%, 74.249% { opacity: 0 } 74.893%, 77.253% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes pk91 { 0%, 77.897% { transform: translate(417.0px,84.0px); opacity: 0 } 77.983% { opacity: 1 } 78.162% { transform: translate(408.3px,84.0px); opacity: 1 } 79.135% { transform: translate(408.3px,52.0px); opacity: 1 } 79.399% { transform: translate(399.6px,52.0px); opacity: 1 } 80.172%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk92 { 0%, 64.378% { transform: translate(67.2px,52.0px); opacity: 0 } 64.464% { opacity: 1 } 64.947% { transform: translate(67.2px,68.0px); opacity: 1 } 65.096% { transform: translate(63.0px,68.0px); opacity: 1 } 65.665% { transform: translate(63.0px,84.0px); opacity: 1 } 66.438%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv93 { 0%, 65.665% { opacity: 0 } 66.309% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes gl94 { 0%, 65.665% { opacity: 0 } 66.309%, 68.670% { opacity: 1 } 69.313%, 100% { opacity: 0 } }
+  @keyframes pk95 { 0%, 69.313% { transform: translate(113.0px,126.0px); opacity: 0 } 69.399% { opacity: 1 } 69.957% { transform: translate(131.0px,126.0px); opacity: 1 } 70.730%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv96 { 0%, 69.957% { opacity: 0 } 70.601% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes gl97 { 0%, 69.957% { opacity: 0 } 70.601%, 72.961% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes pk98 { 0%, 73.605% { transform: translate(231.0px,126.0px); opacity: 0 } 73.691% { opacity: 1 } 74.249% { transform: translate(249.0px,126.0px); opacity: 1 } 75.021%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv99 { 0%, 74.249% { opacity: 0 } 74.893% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes gl100 { 0%, 74.249% { opacity: 0 } 74.893%, 77.253% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes pk101 { 0%, 77.897% { transform: translate(349.0px,126.0px); opacity: 0 } 77.983% { opacity: 1 } 78.541% { transform: translate(367.0px,126.0px); opacity: 1 } 79.313%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv102 { 0%, 78.541% { opacity: 0 } 79.185% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes gl103 { 0%, 78.541% { opacity: 0 } 79.185%, 81.545% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes pk104 { 0%, 82.189% { transform: translate(417.0px,84.0px); opacity: 0 } 82.275% { opacity: 1 } 82.453% { transform: translate(408.3px,84.0px); opacity: 1 } 83.426% { transform: translate(408.3px,52.0px); opacity: 1 } 83.691% { transform: translate(399.6px,52.0px); opacity: 1 } 84.464%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk105 { 0%, 68.670% { transform: translate(67.2px,52.0px); opacity: 0 } 68.755% { opacity: 1 } 69.239% { transform: translate(67.2px,68.0px); opacity: 1 } 69.388% { transform: translate(63.0px,68.0px); opacity: 1 } 69.957% { transform: translate(63.0px,84.0px); opacity: 1 } 70.730%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv106 { 0%, 69.957% { opacity: 0 } 70.601% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes gl107 { 0%, 69.957% { opacity: 0 } 70.601%, 72.961% { opacity: 1 } 73.605%, 100% { opacity: 0 } }
+  @keyframes pk108 { 0%, 73.605% { transform: translate(113.0px,126.0px); opacity: 0 } 73.691% { opacity: 1 } 74.249% { transform: translate(131.0px,126.0px); opacity: 1 } 75.021%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv109 { 0%, 74.249% { opacity: 0 } 74.893% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes gl110 { 0%, 74.249% { opacity: 0 } 74.893%, 77.253% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes pk111 { 0%, 77.897% { transform: translate(231.0px,126.0px); opacity: 0 } 77.983% { opacity: 1 } 78.541% { transform: translate(249.0px,126.0px); opacity: 1 } 79.313%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv112 { 0%, 78.541% { opacity: 0 } 79.185% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes gl113 { 0%, 78.541% { opacity: 0 } 79.185%, 81.545% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes pk114 { 0%, 82.189% { transform: translate(349.0px,126.0px); opacity: 0 } 82.275% { opacity: 1 } 82.833% { transform: translate(367.0px,126.0px); opacity: 1 } 83.605%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv115 { 0%, 82.833% { opacity: 0 } 83.476% { opacity: 1 } 86.481%, 100% { opacity: 0 } }
+  @keyframes gl116 { 0%, 82.833% { opacity: 0 } 83.476%, 85.837% { opacity: 1 } 86.481%, 100% { opacity: 0 } }
+  @keyframes pk117 { 0%, 86.481% { transform: translate(417.0px,84.0px); opacity: 0 } 86.567% { opacity: 1 } 86.745% { transform: translate(408.3px,84.0px); opacity: 1 } 87.718% { transform: translate(408.3px,52.0px); opacity: 1 } 87.983% { transform: translate(399.6px,52.0px); opacity: 1 } 88.755%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk118 { 0%, 72.961% { transform: translate(67.2px,52.0px); opacity: 0 } 73.047% { opacity: 1 } 73.530% { transform: translate(67.2px,68.0px); opacity: 1 } 73.680% { transform: translate(63.0px,68.0px); opacity: 1 } 74.249% { transform: translate(63.0px,84.0px); opacity: 1 } 75.021%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv119 { 0%, 74.249% { opacity: 0 } 74.893% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes gl120 { 0%, 74.249% { opacity: 0 } 74.893%, 77.253% { opacity: 1 } 77.897%, 100% { opacity: 0 } }
+  @keyframes pk121 { 0%, 77.897% { transform: translate(113.0px,126.0px); opacity: 0 } 77.983% { opacity: 1 } 78.541% { transform: translate(131.0px,126.0px); opacity: 1 } 79.313%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv122 { 0%, 78.541% { opacity: 0 } 79.185% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes gl123 { 0%, 78.541% { opacity: 0 } 79.185%, 81.545% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes pk124 { 0%, 82.189% { transform: translate(231.0px,126.0px); opacity: 0 } 82.275% { opacity: 1 } 82.833% { transform: translate(249.0px,126.0px); opacity: 1 } 83.605%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv125 { 0%, 82.833% { opacity: 0 } 83.476% { opacity: 1 } 86.481%, 100% { opacity: 0 } }
+  @keyframes gl126 { 0%, 82.833% { opacity: 0 } 83.476%, 85.837% { opacity: 1 } 86.481%, 100% { opacity: 0 } }
+  @keyframes pk127 { 0%, 86.481% { transform: translate(349.0px,126.0px); opacity: 0 } 86.567% { opacity: 1 } 87.124% { transform: translate(367.0px,126.0px); opacity: 1 } 87.897%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv128 { 0%, 87.124% { opacity: 0 } 87.768% { opacity: 1 } 90.773%, 100% { opacity: 0 } }
+  @keyframes gl129 { 0%, 87.124% { opacity: 0 } 87.768%, 90.129% { opacity: 1 } 90.773%, 100% { opacity: 0 } }
+  @keyframes pk130 { 0%, 90.773% { transform: translate(417.0px,84.0px); opacity: 0 } 90.858% { opacity: 1 } 91.037% { transform: translate(408.3px,84.0px); opacity: 1 } 92.010% { transform: translate(408.3px,52.0px); opacity: 1 } 92.275% { transform: translate(399.6px,52.0px); opacity: 1 } 93.047%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes pk131 { 0%, 77.253% { transform: translate(67.2px,52.0px); opacity: 0 } 77.339% { opacity: 1 } 77.822% { transform: translate(67.2px,68.0px); opacity: 1 } 77.972% { transform: translate(63.0px,68.0px); opacity: 1 } 78.541% { transform: translate(63.0px,84.0px); opacity: 1 } 79.313%, 100% { transform: translate(63.0px,84.0px); opacity: 0 } }
+  @keyframes rv132 { 0%, 78.541% { opacity: 0 } 79.185% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes gl133 { 0%, 78.541% { opacity: 0 } 79.185%, 81.545% { opacity: 1 } 82.189%, 100% { opacity: 0 } }
+  @keyframes pk134 { 0%, 82.189% { transform: translate(113.0px,126.0px); opacity: 0 } 82.275% { opacity: 1 } 82.833% { transform: translate(131.0px,126.0px); opacity: 1 } 83.605%, 100% { transform: translate(131.0px,126.0px); opacity: 0 } }
+  @keyframes rv135 { 0%, 82.833% { opacity: 0 } 83.476% { opacity: 1 } 86.481%, 100% { opacity: 0 } }
+  @keyframes gl136 { 0%, 82.833% { opacity: 0 } 83.476%, 85.837% { opacity: 1 } 86.481%, 100% { opacity: 0 } }
+  @keyframes pk137 { 0%, 86.481% { transform: translate(231.0px,126.0px); opacity: 0 } 86.567% { opacity: 1 } 87.124% { transform: translate(249.0px,126.0px); opacity: 1 } 87.897%, 100% { transform: translate(249.0px,126.0px); opacity: 0 } }
+  @keyframes rv138 { 0%, 87.124% { opacity: 0 } 87.768% { opacity: 1 } 90.773%, 100% { opacity: 0 } }
+  @keyframes gl139 { 0%, 87.124% { opacity: 0 } 87.768%, 90.129% { opacity: 1 } 90.773%, 100% { opacity: 0 } }
+  @keyframes pk140 { 0%, 90.773% { transform: translate(349.0px,126.0px); opacity: 0 } 90.858% { opacity: 1 } 91.416% { transform: translate(367.0px,126.0px); opacity: 1 } 92.189%, 100% { transform: translate(367.0px,126.0px); opacity: 0 } }
+  @keyframes rv141 { 0%, 91.416% { opacity: 0 } 92.060% { opacity: 1 } 95.064%, 100% { opacity: 0 } }
+  @keyframes gl142 { 0%, 91.416% { opacity: 0 } 92.060%, 94.421% { opacity: 1 } 95.064%, 100% { opacity: 0 } }
+  @keyframes pk143 { 0%, 95.064% { transform: translate(417.0px,84.0px); opacity: 0 } 95.150% { opacity: 1 } 95.329% { transform: translate(408.3px,84.0px); opacity: 1 } 96.302% { transform: translate(408.3px,52.0px); opacity: 1 } 96.567% { transform: translate(399.6px,52.0px); opacity: 1 } 97.339%, 100% { transform: translate(399.6px,52.0px); opacity: 0 } }
+  @keyframes tk144 { 0%, 0.000% { opacity: 0 } 0.001%, 3.004% { opacity: 1 } 3.005%, 100% { opacity: 0 } }
+  @keyframes tk145 { 0%, 3.004% { opacity: 0 } 3.005%, 20.172% { opacity: 1 } 20.173%, 100% { opacity: 0 } }
+  @keyframes tk146 { 0%, 20.172% { opacity: 0 } 20.173%, 21.674% { opacity: 1 } 21.675%, 100% { opacity: 0 } }
+  @keyframes tk147 { 0%, 21.674% { opacity: 0 } 21.675%, 38.841% { opacity: 1 } 38.842%, 100% { opacity: 0 } }
+  @keyframes tk148 { 0%, 38.841% { opacity: 0 } 38.842%, 44.206% { opacity: 1 } 44.207%, 100% { opacity: 0 } }
+  @keyframes tk149 { 0%, 44.206% { opacity: 0 } 44.207%, 48.498% { opacity: 1 } 48.499%, 100% { opacity: 0 } }
+  @keyframes tk150 { 0%, 48.498% { opacity: 0 } 48.499%, 52.790% { opacity: 1 } 52.791%, 100% { opacity: 0 } }
+  @keyframes tk151 { 0%, 52.790% { opacity: 0 } 52.791%, 57.082% { opacity: 1 } 57.083%, 100% { opacity: 0 } }
+  @keyframes tk152 { 0%, 57.082% { opacity: 0 } 57.083%, 82.833% { opacity: 1 } 82.834%, 100% { opacity: 0 } }
+  @keyframes tk153 { 0%, 82.833% { opacity: 0 } 82.834%, 87.124% { opacity: 1 } 87.125%, 100% { opacity: 0 } }
+  @keyframes tk154 { 0%, 87.124% { opacity: 0 } 87.125%, 91.416% { opacity: 1 } 91.417%, 100% { opacity: 0 } }
+  @keyframes tk155 { 0%, 91.416% { opacity: 0 } 91.417%, 95.708% { opacity: 1 } 95.709%, 100% { opacity: 0 } }
+  @keyframes tk156 { 0%, 95.708% { opacity: 0 } 95.709%, 99.785% { opacity: 1 } 99.786%, 100% { opacity: 0 } }
+  @keyframes cp157 { 0%, 1.288% { opacity: 0 } 1.803%, 20.515% { opacity: 1 } 21.030%, 100% { opacity: 0 } }
+  @keyframes cp158 { 0%, 21.030% { opacity: 0 } 21.545%, 40.687% { opacity: 1 } 41.202%, 100% { opacity: 0 } }
+  @keyframes cp159 { 0%, 41.202% { opacity: 0 } 41.717%, 56.567% { opacity: 1 } 57.082%, 100% { opacity: 0 } }
+  @keyframes cp160 { 0%, 57.082% { opacity: 0 } 57.597%, 69.442% { opacity: 1 } 69.957%, 100% { opacity: 0 } }
+  @keyframes cp161 { 0%, 69.957% { opacity: 0 } 70.472%, 82.318% { opacity: 1 } 82.833%, 100% { opacity: 0 } }
+  @keyframes cp162 { 0%, 82.833% { opacity: 0 } 83.348%, 98.412% { opacity: 1 } 98.927%, 100% { opacity: 0 } }
 </style>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
 <rect width="480" height="300" fill="var(--bg)"/>
@@ -341,20 +346,25 @@
 <g class="anim packet" style="animation-name:rv141"><rect x="404" y="136" width="26" height="22" rx="7" fill="var(--pk-net)"/><text class="pk" x="417" y="151.5" text-anchor="middle">J</text></g>
 <rect class="anim glow" style="animation-name:gl142;stroke:var(--st-compute)" x="364" y="81" width="106" height="90" rx="14"/>
 <g class="anim packet" style="animation-name:pk143"><circle r="7" fill="var(--pk-net)"/></g>
-<g class="anim packet" style="animation-name:rv144"><text class="t" x="24" y="240">GPUs busy: 1 of 4</text></g>
-<g class="anim packet" style="animation-name:rv145"><text class="t" x="24" y="240">GPUs busy: 1 of 4</text></g>
-<g class="anim packet" style="animation-name:rv146"><text class="t" x="24" y="240">GPUs busy: 1 of 4</text></g>
-<g class="anim packet" style="animation-name:rv147"><text class="t" x="24" y="240">GPUs busy: 2 of 4</text></g>
-<g class="anim packet" style="animation-name:rv148"><text class="t" x="24" y="240">GPUs busy: 3 of 4</text></g>
-<g class="anim packet" style="animation-name:rv149"><text class="t" x="24" y="240">GPUs busy: 4 of 4</text></g>
-<g class="anim packet" style="animation-name:rv150"><text class="t" x="24" y="240">GPUs busy: 3 of 4</text></g>
-<g class="anim packet" style="animation-name:rv151"><text class="t" x="24" y="240">GPUs busy: 2 of 4</text></g>
-<g class="anim packet" style="animation-name:rv152"><text class="t" x="24" y="240">GPUs busy: 1 of 4</text></g>
-<text class="anim cap caption" style="animation-name:cp153;opacity:0" x="240.0" y="276" text-anchor="middle">One request alone: only one GPU busy at a time</text>
-<text class="anim cap caption" style="animation-name:cp154;opacity:0" x="240.0" y="276" text-anchor="middle">Its next token goes through all four again: 75% idle</text>
-<text class="anim cap caption" style="animation-name:cp155;opacity:0" x="240.0" y="276" text-anchor="middle">Many requests in flight, each one stage behind the next</text>
-<text class="anim cap caption" style="animation-name:cp156;opacity:0" x="240.0" y="276" text-anchor="middle">Every GPU busy on a different request (≈9% idle at 32)</text>
-<text class="anim cap caption" style="animation-name:cp157;opacity:0" x="240.0" y="276" text-anchor="middle">One short hand-off per stage: slower links are fine</text>
+<text class="anim packet t" style="animation-name:tk144;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 0 of 4</text>
+<text class="anim packet t" style="animation-name:tk145;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 1 of 4</text>
+<text class="anim packet t" style="animation-name:tk146;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 0 of 4</text>
+<text class="anim packet t" style="animation-name:tk147;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 1 of 4</text>
+<text class="anim packet t" style="animation-name:tk148;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 0 of 4</text>
+<text class="anim packet t" style="animation-name:tk149;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 1 of 4</text>
+<text class="anim packet t" style="animation-name:tk150;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 2 of 4</text>
+<text class="anim packet t" style="animation-name:tk151;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 3 of 4</text>
+<text class="anim packet t" style="animation-name:tk152;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 4 of 4</text>
+<text class="anim packet t" style="animation-name:tk153;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 3 of 4</text>
+<text class="anim packet t" style="animation-name:tk154;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 2 of 4</text>
+<text class="anim packet t" style="animation-name:tk155;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 1 of 4</text>
+<text class="anim packet t" style="animation-name:tk156;opacity:0" x="24" y="240" text-anchor="start">GPUs busy: 0 of 4</text>
+<text class="anim cap caption" style="animation-name:cp157;opacity:0" x="240.0" y="276" text-anchor="middle">One request alone: only one GPU busy at a time</text>
+<text class="anim cap caption" style="animation-name:cp158;opacity:0" x="240.0" y="276" text-anchor="middle">Its next token goes through all four again: 75% idle</text>
+<text class="anim cap caption" style="animation-name:cp159;opacity:0" x="240.0" y="276" text-anchor="middle">Many requests in flight, each one stage behind the next</text>
+<text class="anim cap caption" style="animation-name:cp160;opacity:0" x="240.0" y="276" text-anchor="middle">Every GPU busy, each on a different request</text>
+<text class="anim cap caption" style="animation-name:cp161;opacity:0" x="240.0" y="276" text-anchor="middle">One short hand-off per stage: slower links are fine</text>
+<text class="anim cap caption" style="animation-name:cp162;opacity:0" x="240.0" y="276" text-anchor="middle">No new requests: the pipeline drains</text>
 <text class="rm s" x="240.0" y="268" text-anchor="middle">Each GPU holds a group of whole layers; requests are handed along.</text>
 <text class="rm s" x="240.0" y="286" text-anchor="middle">1 request in flight: 75% idle (the bubble); 32 in flight: ≈9%.</text>
 </svg>

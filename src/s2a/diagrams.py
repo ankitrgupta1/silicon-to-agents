@@ -58,6 +58,11 @@ def request_path() -> Diagram:
     d.edge("router", "pod2", dashed=True, sa=("bottom", 280 / W), sb="top")
     d.edge("pod1", "gpu1", step=6)
     d.edge("pod2", "gpu2", dashed=True)
+    # step 7: the way back up, drawn in the right margin so it doesn't hide the way down
+    d.raw('<path class="edge" d="M440 440 L440 49 L414 49" marker-end="url(#arr)"/>'
+          '<circle class="num" cx="440" cy="244" r="9"/><text class="numt" x="440" y="248" text-anchor="middle">7</text>'
+          '<text class="s m" x="440" y="270" text-anchor="middle">tokens</text>'
+          '<text class="s m" x="440" y="287" text-anchor="middle">back</text>')
 
     d.packet("you", "gw", t=0.4, dur=1.8, label="prompt", via_boxes=("app", "edge"))
     d.caption(0.3, 2.6, "Your prompt goes out through the app and the edge")
@@ -83,9 +88,9 @@ def request_path() -> Diagram:
         dur = 1.9 if i == 0 else 1.4
         if i:
             d.glow("gpu1", t - 0.3, 0.35)
-        d.packet("gpu1", "you", t=t, dur=dur, label="token 1" if i == 0 else "", color="tok", via_boxes=up)
+        d.packet("gpu1", "you", t=t, dur=dur, color="tok", via_boxes=up)
         arrive.append(t + dur)
-    d.badge("pod1", 12.4, 1.8, "detokenize · stream", color="tok", dx=-8, dy=70)
+    d.badge("pod1", 12.4, 1.8, "detokenize", color="tok", dx=-112, dy=70)
     d.caption(12.2, 14.6, "7: the pod streams the first token back up")
     d.badge("you", arrive[0], 2.0, "time to first token", color="tok", dx=-6, dy=-2)
     d.badge("you", arrive[1], 2.2, "time between tokens", color="tok", dx=-6, dy=-2)
@@ -102,18 +107,19 @@ def request_path() -> Diagram:
 # ----------------------------------------------------------------------------- tensor parallelism
 
 def tensor_parallel() -> Diagram:
-    d = Diagram(480, 344, loop=15.5,
+    d = Diagram(480, 344, loop=13.0,
                 title="Tensor parallelism: one request on all four GPUs, every layer",
                 desc=("Request A's input is copied to four GPUs. Each holds a quarter of every layer: GPU 0 runs "
                       "attention heads 1 to 8, GPU 1 heads 9 to 16, and so on, all on the same layer at the same time. "
-                      "They swap partial results over NVLink in an all-reduce, so each ends up with the full sum; then "
+                      "Each sends its partial result through the NVLink switch and gets back the full sum (an "
+                      "all-reduce); then "
                       "each runs a quarter of the MLP and a second all-reduce finishes the layer on every GPU. The same "
                       "four GPUs then start layer 2: 80 layers means 160 all-reduces per token."))
     xs = _xs()
     d.box("x", 160, 12, 160, 40, "Request A", "", kind="neutral")
     for i, x in enumerate(xs):
         d.box(f"g{i}", x, 92, 100, 96, f"GPU {i}", HEADS[i], kind="compute", sub2="¼ of the MLP", top=True)
-    d.box("ar", 13, 222, 454, 52, "All-reduce over NVLink", "GPUs swap partials directly; each gets the sum", kind="net")
+    d.box("ar", 13, 222, 454, 52, "NVLink switch: all-reduce", "each GPU sends its part, gets back the sum", kind="net")
     for i, x in enumerate(xs):
         gx = x + 50
         d.edge("x", f"g{i}", sa="bottom", sb="top", via=[(240, 72), (gx, 72)])
@@ -140,9 +146,10 @@ def tensor_parallel() -> Diagram:
     d.caption(6.0, 8.5, "Then each runs its quarter of the MLP", y=302)
     d.caption(8.5, 11.0, "All-reduce 2: the layer is finished on every GPU", y=302)
     chips(9.9, 1.6)
-    d.caption(11.0, 15.2, "Same GPUs, next layer: 80 layers = 160 all-reduces", y=302)
-    d.reveal('<text class="t" x="467" y="36" text-anchor="end">layer 1 of 80</text>', 0.0, 9.75)
-    d.reveal('<text class="t" x="467" y="36" text-anchor="end">layer 2 of 80</text>', 9.75)
+    d.caption(11.0, 12.8, "Same GPUs, next layer: 80 layers = 160 all-reduces", y=302)
+    chips(11.6, 1.2)                           # layer 2 starts right away: no idle tail
+    d.ticker(467, 36, [(0.0, 11.3, "layer 1 of 80"), (11.3, 13.0, "layer 2 of 80")], anchor="end")
+    d.text(467, 36, "each of 80 layers", "t rm", anchor="end")
     d.still("One request is spread over all four GPUs, on every layer.")
     d.still("2 all-reduces per layer: 160 per token for 80 layers (NVLink).")
     return d
@@ -154,7 +161,7 @@ def pipeline_parallel() -> Diagram:
     stage, work = 1.0, 0.85                    # a request spends 0.85 s computing, 0.15 s handing off
     crowd0, crowd_n = 10.0, 9
     names = "BCDEFGHIJ"
-    loop = crowd0 + (crowd_n - 1) * stage + 0.3 + GPUS * stage + 0.35 + 1.8
+    loop = crowd0 + (crowd_n - 1) * stage + 0.3 + GPUS * stage + 0.35 + 0.6
     d = Diagram(480, 300, loop=round(loop, 1),
                 title="Pipeline parallelism: a relay of layer groups",
                 desc=("Four GPUs each hold a quarter of the layers, in order: layers 1 to 20, 21 to 40, 41 to 60 and 61 "
@@ -212,14 +219,13 @@ def pipeline_parallel() -> Diagram:
             spans[-1][1] = b
         else:
             spans.append([a, b, n])
-    for a, b, n in spans:
-        if n:
-            d.reveal(f'<text class="t" x="24" y="240">GPUs busy: {n} of 4</text>', a, b - a)
+    d.ticker(24, 240, [(a, b, f"GPUs busy: {n} of 4") for a, b, n in spans])
     d.caption(0.3, 4.9, "One request alone: only one GPU busy at a time", y=276)
     d.caption(4.9, 9.6, "Its next token goes through all four again: 75% idle", y=276)
     d.caption(9.6, 13.3, "Many requests in flight, each one stage behind the next", y=276)
-    d.caption(13.3, 19.2, "Every GPU busy on a different request (≈9% idle at 32)", y=276)
-    d.caption(19.2, loop - 0.4, "One short hand-off per stage: slower links are fine", y=276)
+    d.caption(13.3, 16.3, "Every GPU busy, each on a different request", y=276)
+    d.caption(16.3, 19.3, "One short hand-off per stage: slower links are fine", y=276)
+    d.caption(19.3, loop - 0.2, "No new requests: the pipeline drains", y=276)
     d.still("Each GPU holds a group of whole layers; requests are handed along.")
     d.still("1 request in flight: 75% idle (the bubble); 32 in flight: ≈9%.")
     return d
