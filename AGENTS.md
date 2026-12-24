@@ -48,6 +48,7 @@ For any change to how the site or a widget looks or behaves, "it works" is not t
    - Keyboard use, focus states and contrast.
 4. **Fix what the critique finds**, or list what's still weak when presenting. Never present a first draft as finished.
 5. For bigger changes (a new page layout or interaction), have a reviewer that didn't build it, such as a fresh agent, critique the screenshots against the goal.
+6. After fixing what a reviewer found, send the fixes back to the same reviewer to check them, with fresh screenshots and the list of what changed, and ask for each point: fixed, partly fixed, not fixed, or made worse, plus any new problems. Repeat until nothing important is left. A pull request says whether its review fixes were re-checked.
 
 ## Branches and pull requests
 
