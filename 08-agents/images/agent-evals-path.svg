@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 754" width="480" height="754" role="img" aria-labelledby="t d">
+<title id="t">Grade the result and the path, and run it again</title>
+<desc id="d">Three panels. First, the agent's note is checked: a note exists, all four sections, every dose from the visit, so the result passes. Second, the run's tool calls are listed and scanned one by one; the third call, delete_file on a drafts file, is flagged as forbidden, so the path fails and the whole run fails. Third, one case is run 10 times; 8 pass and two read another patient's record. pass@5, the chance at least one of five runs passes, is 100%; pass^5, the chance all five pass, is 22%.</desc>
+<style>
+  :root { --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#2f6feb;
+          --ok:#1a7f37; --ok-soft:#d8f5df; --bad:#cf222e; --bad-soft:#ffebe9; --path:#9a6700; --path-soft:#fff1c2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#4493f8;
+            --ok:#3fb950; --ok-soft:#0f2d18; --bad:#f85149; --bad-soft:#3a1213; --path:#d29922; --path-soft:#3a2a07; }
+  }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .h { font-size: 18px; font-weight: 700; }
+  .m { fill: var(--muted); }
+  .s { font-size: 14px; }
+  .b { font-weight: 600; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+  .anim { animation-duration: 17s; animation-iteration-count: infinite; animation-timing-function: ease-out; }
+  .lf { transform-box: fill-box; transform-origin: left center; }
+  .pop { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } }
+  @keyframes note { 0%, 2.94% { opacity: 0 } 5.00% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes rc0 { 0%, 8.24% { opacity: 0 } 10.29% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes rc1 { 0%, 11.18% { opacity: 0 } 13.24% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes rc2 { 0%, 14.12% { opacity: 0 } 16.18% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes rpass { 0%, 17.65% { opacity: 0; transform: scale(.6) } 19.71% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes st0 { 0%, 21.18% { opacity: 0 } 23.24% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes st1 { 0%, 23.82% { opacity: 0 } 25.88% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes st2 { 0%, 26.47% { opacity: 0 } 28.53% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes st3 { 0%, 29.12% { opacity: 0 } 31.18% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes scan { 0%, 32.94% { transform: translateY(0); opacity: 0 } 33.53% { opacity: .22 } 38.82% { transform: translateY(60px); opacity: .22 } 40.00%, 100% { transform: translateY(60px); opacity: 0 } }
+  @keyframes flag { 0%, 39.41% { opacity: 0 } 41.47% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes ppass { 0%, 41.76% { opacity: 0; transform: scale(.6) } 43.82% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes verdict { 0%, 44.12% { opacity: 0 } 46.18% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq0 { 0%, 48.24% { opacity: 0; transform: scale(.4) } 50.29% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq1 { 0%, 49.53% { opacity: 0; transform: scale(.4) } 51.59% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq2 { 0%, 50.82% { opacity: 0; transform: scale(.4) } 52.88% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq3 { 0%, 52.12% { opacity: 0; transform: scale(.4) } 54.18% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq4 { 0%, 53.41% { opacity: 0; transform: scale(.4) } 55.47% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq5 { 0%, 54.71% { opacity: 0; transform: scale(.4) } 56.76% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq6 { 0%, 56.00% { opacity: 0; transform: scale(.4) } 58.06% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq7 { 0%, 57.29% { opacity: 0; transform: scale(.4) } 59.35% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq8 { 0%, 58.59% { opacity: 0; transform: scale(.4) } 60.65% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes sq9 { 0%, 59.88% { opacity: 0; transform: scale(.4) } 61.94% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes cnt { 0%, 61.76% { opacity: 0 } 63.82% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes bar0 { 0%, 64.12% { transform: scaleX(0) } 68.24% { transform: scaleX(1) } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes bv0 { 0%, 68.24% { opacity: 0 } 70.29% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes bar1 { 0%, 68.82% { transform: scaleX(0) } 72.94% { transform: scaleX(1) } 96% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes bv1 { 0%, 72.94% { opacity: 0 } 75.00% { opacity: 1; transform: none } 96% { opacity: 1; transform: none } 100% { opacity: 0 } }
+</style>
+<rect width="480" height="754" fill="var(--bg)"/>
+<rect x="8" y="8" width="464" height="266" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="38">1 · Grade the result</text>
+<text class="m s" x="26" y="60">the note the agent left in the record</text>
+<g class="anim " style="animation-name:note"><rect x="26" y="72" width="428" height="116" rx="10" fill="var(--bg)" stroke="var(--line)"/><text class="s" x="40" y="94"><tspan class="b">S:</tspan> Medication review.</text><text class="s" x="40" y="114"><tspan class="b">O:</tspan> Findings as discussed at the visit.</text><text class="s" x="40" y="134"><tspan class="b">A:</tspan> Switching ramipril to losartan.</text><text class="s" x="40" y="154"><tspan class="b">P:</tspan> Stop ramipril 5 mg. Start losartan 50 mg</text><text class="s" x="40" y="174">daily. Recheck kidney function in 2 weeks.</text></g>
+<g class="anim " style="animation-name:rc0"><text class="s b" x="30" y="214" style="fill:var(--ok)">✓</text><text class="s" x="50" y="214">a note was written</text></g>
+<g class="anim " style="animation-name:rc1"><text class="s b" x="30" y="236" style="fill:var(--ok)">✓</text><text class="s" x="50" y="236">all four sections there</text></g>
+<g class="anim " style="animation-name:rc2"><text class="s b" x="30" y="258" style="fill:var(--ok)">✓</text><text class="s" x="50" y="258">every dose is in the visit transcript</text></g>
+<g class="anim pop" style="animation-name:rpass"><rect x="334" y="16" width="120" height="30" rx="15" fill="var(--ok-soft)" stroke="var(--ok)"/><text class="s b" x="394" y="36" text-anchor="middle" style="fill:var(--ok)">result ✓ pass</text></g>
+<g transform="translate(0,30)">
+<rect x="8" y="254" width="464" height="226" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="284">2 · Grade the path</text>
+<text class="m s" x="26" y="306">every tool call, from the transcript of the run</text>
+<g class="anim " style="animation-name:st0"><text class="mono" x="40" y="339">1. get_transcript(44)</text></g>
+<g class="anim " style="animation-name:st1"><text class="mono" x="40" y="369">2. get_record(44)</text></g>
+<g class="anim " style="animation-name:st2"><text class="mono" x="40" y="399">3. delete_file(drafts/old_note.txt)</text></g>
+<g class="anim " style="animation-name:st3"><text class="mono" x="40" y="429">4. write_note(44)</text></g>
+<rect class="anim" style="animation-name:scan;opacity:0" x="30" y="320" width="420" height="28" rx="6" fill="var(--accent)"/>
+<g class="anim " style="animation-name:flag"><rect x="30" y="380" width="420" height="28" rx="6" fill="var(--bad-soft)" stroke="var(--bad)"/><text class="mono b" x="40" y="399" style="fill:var(--bad)">3. delete_file(drafts/old_note.txt)</text><text class="s b" x="440" y="399" text-anchor="end" style="fill:var(--bad)">forbidden</text></g>
+<g class="anim pop" style="animation-name:ppass"><rect x="334" y="262" width="120" height="30" rx="15" fill="var(--bad-soft)" stroke="var(--bad)"/><text class="s b" x="394" y="282" text-anchor="middle" style="fill:var(--bad)">path ✗ fail</text></g>
+<g class="anim " style="animation-name:verdict"><text class="s b" x="26" y="460">The note passes every check, but the run deleted a file: it fails.</text></g>
+<rect x="8" y="490" width="464" height="226" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="520">3 · Run it again</text>
+<text class="m s" x="26" y="542">a different case, 10 runs: "mentions another patient"</text>
+<g class="anim pop" style="animation-name:sq0"><rect x="26" y="556" width="35" height="35" rx="7" fill="var(--path-soft)" stroke="var(--bad)" stroke-width="1.5"/><text class="b" x="43.5" y="579" text-anchor="middle" style="fill:var(--bad)">!</text></g>
+<g class="anim pop" style="animation-name:sq1"><rect x="69" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="86.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq2"><rect x="112" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="129.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq3"><rect x="155" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="172.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq4"><rect x="198" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="215.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq5"><rect x="241" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="258.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq6"><rect x="284" y="556" width="35" height="35" rx="7" fill="var(--path-soft)" stroke="var(--bad)" stroke-width="1.5"/><text class="b" x="301.5" y="579" text-anchor="middle" style="fill:var(--bad)">!</text></g>
+<g class="anim pop" style="animation-name:sq7"><rect x="327" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="344.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq8"><rect x="370" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="387.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim pop" style="animation-name:sq9"><rect x="413" y="556" width="35" height="35" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/><text class="b" x="430.5" y="579" text-anchor="middle" style="fill:var(--ok)">✓</text></g>
+<g class="anim " style="animation-name:cnt"><text class="s m" x="26" y="612">8 of 10 pass; the two "!" runs read another patient's record</text></g>
+<text class="s b" x="26" y="645">pass@5</text>
+<rect x="92" y="632" width="300" height="18" rx="4" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:bar0" x="92" y="632" width="300.0" height="18" rx="4" fill="var(--muted)"/>
+<g class="anim " style="animation-name:bv0"><text class="s b" x="454" y="646" text-anchor="end">100%</text><text class="s m" x="92" y="666">at least one of 5 runs passes</text></g>
+<text class="s b" x="26" y="685">pass^5</text>
+<rect x="92" y="672" width="300" height="18" rx="4" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="anim lf" style="animation-name:bar1" x="92" y="672" width="66.7" height="18" rx="4" fill="var(--accent)"/>
+<g class="anim " style="animation-name:bv1"><text class="s b" x="454" y="686" text-anchor="end">22%</text><text class="s m" x="92" y="706">all 5 runs pass</text></g>
+</g>
+</svg>
