@@ -201,7 +201,8 @@ class Diagram:
     def reveal(self, svg_fragment, t, dur=None):
         """Show any SVG fragment from t (until dur, or the end of the loop)."""
         name = self._name("rv")
-        end = f"{self._p(t + dur):.3f}%, 100% {{ opacity: 0 }}" if dur else "100% { opacity: 1 }"
+        end = (f"{self._p(t + dur - .15):.3f}% {{ opacity: 1 }} {self._p(t + dur):.3f}%, 100% {{ opacity: 0 }}" if dur
+               else "100% { opacity: 1 }")
         self.kf.append(f"@keyframes {name} {{ 0%, {self._p(t):.3f}% {{ opacity: 0 }} {self._p(t + .15):.3f}% {{ opacity: 1 }} "
                        f"{'' if dur else '97% { opacity: 1 } '}{end} }}")
         cls = "anim packet" if dur else "anim"     # timed reveals are hidden when motion is off
@@ -277,6 +278,8 @@ class Diagram:
                        + (' marker-start="url(#arr)"' if e["both"] else "") + "/>")
         for b in self.boxes.values():
             k = b["kind"]
+            if k == "hidden":
+                continue
             out.append(f'<rect x="{b["x"]}" y="{b["y"]}" width="{b["w"]}" height="{b["h"]}" rx="11" fill="var(--fl-{k})" stroke="var(--st-{k})"'
                        + (' stroke-dasharray="4 3"' if k == "idle" else "") + "/>")
             cx = b["x"] + b["w"] / 2

@@ -34,7 +34,7 @@ What crosses the link is the KV cache plus the first token. Without the cache, t
 
 ![Animated: a long prompt with nothing cached goes from the router to the prefill pool, which builds its KV cache and first token and sends both GPU to GPU (NIXL) to the decode pool, which streams the reply. A short prompt, and then one whose prefix is already cached, go straight to the decode pool, which prefills them itself. Finally the planner moves one engine from the prefill pool to the decode pool: 5P3D becomes 4P4D](images/disaggregation.svg)
 
-*Disaggregated serving with conditional routing. New prompts never interrupt the decode pool; the price is moving the KV cache, so short or cached prompts skip the copy.*
+*Disaggregated serving with conditional routing. Long prompts no longer stall decode; short or mostly cached ones are cheap enough to prefill on a decode GPU, which skips the copy.*
 
 ### Tuning each side separately
 
