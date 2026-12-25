@@ -59,7 +59,7 @@ def request_path() -> Diagram:
     d.edge("pod1", "gpu1", step=6, both=True)
     d.edge("pod2", "gpu2", dashed=True)
     # step 7: tokens come back up the same hops, so 1–6 are two-way and 7 sits beside them
-    d.text(256, 101, "↑ 7: tokens come back up", "s m")
+    d.reveal('<text class="s m" x="256" y="101">↑ 7: tokens come back up</text>', 12.2)   # after the prompt has passed
 
     d.packet("you", "gw", t=0.4, dur=1.8, label="prompt", via_boxes=("app", "edge"))
     d.caption(0.3, 2.6, "Your prompt goes out through the app and the edge")
@@ -143,12 +143,12 @@ def tensor_parallel() -> Diagram:
     d.caption(6.0, 8.5, "Then each runs its quarter of the MLP", y=302)
     d.caption(8.5, 11.0, "All-reduce 2: the layer is finished on every GPU", y=302)
     chips(9.9, 1.6)
-    d.caption(11.0, 12.8, "Same GPUs, next layer: 80 layers = 160 all-reduces", y=302)
+    d.caption(11.0, 12.8, "Layers 2–80 the same, then the next token restarts", y=302)
     chips(11.6, 1.2)                           # layer 2 starts right away: no idle tail
     d.ticker(467, 36, [(0.0, 11.3, "layer 1 of 80"), (11.3, 13.0, "layers 2 … 80")], anchor="end")
     d.text(467, 36, "each of 80 layers", "t rm", anchor="end")
     d.still("One request is spread over all four GPUs, on every layer.")
-    d.still("2 all-reduces per layer: 160 per token for 80 layers (NVLink).")
+    d.still("2 all-reduces per layer: 160 per token for 80 layers (NVSwitch).")
     return d
 
 

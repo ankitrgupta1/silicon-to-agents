@@ -159,7 +159,7 @@
 <rect class="anim glow" style="animation-name:gl48;stroke:var(--st-compute)" x="246" y="89" width="106" height="102" rx="14"/>
 <g class="anim packet" style="animation-name:rv49"><rect x="404" y="160" width="26" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="417" y="175.5" text-anchor="middle">A</text></g>
 <rect class="anim glow" style="animation-name:gl50;stroke:var(--st-compute)" x="364" y="89" width="106" height="102" rx="14"/>
-<text class="anim cap caption" style="animation-name:cp51;opacity:0" x="240.0" y="302" text-anchor="middle">Same GPUs, next layer: 80 layers = 160 all-reduces</text>
+<text class="anim cap caption" style="animation-name:cp51;opacity:0" x="240.0" y="302" text-anchor="middle">Layers 2–80 the same, then the next token restarts</text>
 <g class="anim packet" style="animation-name:rv52"><rect x="50" y="160" width="26" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="63" y="175.5" text-anchor="middle">A</text></g>
 <rect class="anim glow" style="animation-name:gl53;stroke:var(--st-compute)" x="10" y="89" width="106" height="102" rx="14"/>
 <g class="anim packet" style="animation-name:rv54"><rect x="168" y="160" width="26" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="181" y="175.5" text-anchor="middle">A</text></g>
@@ -171,5 +171,5 @@
 <text class="anim packet t" style="animation-name:tk60;opacity:0" x="467" y="36" text-anchor="end">layer 1 of 80</text>
 <text class="anim packet t" style="animation-name:tk61;opacity:0" x="467" y="36" text-anchor="end">layers 2 … 80</text>
 <text class="rm s" x="240.0" y="312" text-anchor="middle">One request is spread over all four GPUs, on every layer.</text>
-<text class="rm s" x="240.0" y="330" text-anchor="middle">2 all-reduces per layer: 160 per token for 80 layers (NVLink).</text>
+<text class="rm s" x="240.0" y="330" text-anchor="middle">2 all-reduces per layer: 160 per token for 80 layers (NVSwitch).</text>
 </svg>
