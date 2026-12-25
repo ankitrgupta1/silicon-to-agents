@@ -80,3 +80,10 @@ def test_unknown_box_in_a_packet_fails_loudly():
     d = tiny()
     with pytest.raises(KeyError):
         d.packet("a", "nope", t=0, dur=1)
+
+
+def test_still_summary_lines_fit_the_width():
+    for make in diagrams.TARGETS.values():
+        d = make()
+        for line in d.summary:
+            assert len(line) * 7.0 <= d.w - 16, line   # ~7 px a character at 14.5 px

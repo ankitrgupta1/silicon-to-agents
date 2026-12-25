@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 566" width="480" height="566" role="img" aria-labelledby="t d">
+<title id="t">Disaggregated serving: prefill and decode on separate GPUs</title>
+<desc id="d">A router sends a long prompt with nothing cached to the prefill pool, which builds its KV cache and first token and ships both GPU to GPU (with NIXL) to the decode pool, which streams the rest of the reply in big batches. A short prompt, or one whose prefix is already cached, goes straight to the decode pool, which prefills it itself, since shipping a cache isn&#x27;t free. When prompts get shorter, the planner moves an engine from prefill to decode: 5P3D becomes 4P4D.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 17.6s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes pk1 { 0%, 1.705% { transform: translate(240.0px,52.0px); opacity: 0 } 1.818% { opacity: 1 } 4.261% { transform: translate(240.0px,78.0px); opacity: 1 } 5.284%, 100% { transform: translate(240.0px,78.0px); opacity: 0 } }
+  @keyframes gl2 { 0%, 4.261% { opacity: 0 } 5.114%, 8.523% { opacity: 1 } 9.375%, 100% { opacity: 0 } }
+  @keyframes pk3 { 0%, 9.375% { transform: translate(132.0px,134.0px); opacity: 0 } 9.489% { opacity: 1 } 11.932% { transform: translate(132.0px,170.0px); opacity: 1 } 12.955%, 100% { transform: translate(132.0px,170.0px); opacity: 0 } }
+  @keyframes gl4 { 0%, 11.932% { opacity: 0 } 12.784%, 20.170% { opacity: 1 } 21.023%, 100% { opacity: 0 } }
+  @keyframes bd5 { 0%, 12.500% { opacity: 0 } 13.636%, 19.318% { opacity: 1 } 20.455%, 100% { opacity: 0 } }
+  @keyframes pk6 { 0%, 21.023% { transform: translate(121.0px,340.0px); opacity: 0 } 21.136% { opacity: 1 } 21.943% { transform: translate(121.0px,374.0px); opacity: 1 } 26.921% { transform: translate(305.0px,374.0px); opacity: 1 } 27.841% { transform: translate(305.0px,340.0px); opacity: 1 } 28.864%, 100% { transform: translate(305.0px,340.0px); opacity: 0 } }
+  @keyframes gl7 { 0%, 27.841% { opacity: 0 } 28.693%, 40.625% { opacity: 1 } 41.477%, 100% { opacity: 0 } }
+  @keyframes pk8 { 0%, 28.409% { transform: translate(412.5px,340.0px); opacity: 0 } 28.523% { opacity: 1 } 30.682% { transform: translate(412.5px,412.0px); opacity: 1 } 31.705%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk9 { 0%, 30.966% { transform: translate(412.5px,340.0px); opacity: 0 } 31.080% { opacity: 1 } 33.239% { transform: translate(412.5px,412.0px); opacity: 1 } 34.261%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk10 { 0%, 33.523% { transform: translate(412.5px,340.0px); opacity: 0 } 33.636% { opacity: 1 } 35.795% { transform: translate(412.5px,412.0px); opacity: 1 } 36.818%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk11 { 0%, 36.080% { transform: translate(412.5px,340.0px); opacity: 0 } 36.193% { opacity: 1 } 38.352% { transform: translate(412.5px,412.0px); opacity: 1 } 39.375%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes cp12 { 0%, 1.136% { opacity: 0 } 1.818%, 8.693% { opacity: 1 } 9.375%, 100% { opacity: 0 } }
+  @keyframes cp13 { 0%, 9.375% { opacity: 0 } 10.057%, 20.341% { opacity: 1 } 21.023%, 100% { opacity: 0 } }
+  @keyframes cp14 { 0%, 21.023% { opacity: 0 } 21.705%, 27.727% { opacity: 1 } 28.409%, 100% { opacity: 0 } }
+  @keyframes cp15 { 0%, 28.409% { opacity: 0 } 29.091%, 39.091% { opacity: 1 } 39.773%, 100% { opacity: 0 } }
+  @keyframes pk16 { 0%, 40.909% { transform: translate(240.0px,52.0px); opacity: 0 } 41.023% { opacity: 1 } 43.466% { transform: translate(240.0px,78.0px); opacity: 1 } 44.489%, 100% { transform: translate(240.0px,78.0px); opacity: 0 } }
+  @keyframes gl17 { 0%, 43.466% { opacity: 0 } 44.318%, 46.591% { opacity: 1 } 47.443%, 100% { opacity: 0 } }
+  @keyframes pk18 { 0%, 47.443% { transform: translate(348.0px,134.0px); opacity: 0 } 47.557% { opacity: 1 } 50.000% { transform: translate(348.0px,170.0px); opacity: 1 } 51.023%, 100% { transform: translate(348.0px,170.0px); opacity: 0 } }
+  @keyframes gl19 { 0%, 50.000% { opacity: 0 } 50.852%, 59.375% { opacity: 1 } 60.227%, 100% { opacity: 0 } }
+  @keyframes pk20 { 0%, 51.705% { transform: translate(412.5px,340.0px); opacity: 0 } 51.818% { opacity: 1 } 53.977% { transform: translate(412.5px,412.0px); opacity: 1 } 55.000%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk21 { 0%, 54.261% { transform: translate(412.5px,340.0px); opacity: 0 } 54.375% { opacity: 1 } 56.534% { transform: translate(412.5px,412.0px); opacity: 1 } 57.557%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk22 { 0%, 56.818% { transform: translate(412.5px,340.0px); opacity: 0 } 56.932% { opacity: 1 } 59.091% { transform: translate(412.5px,412.0px); opacity: 1 } 60.114%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk23 { 0%, 56.818% { transform: translate(240.0px,52.0px); opacity: 0 } 56.932% { opacity: 1 } 59.375% { transform: translate(240.0px,78.0px); opacity: 1 } 60.398%, 100% { transform: translate(240.0px,78.0px); opacity: 0 } }
+  @keyframes gl24 { 0%, 59.375% { opacity: 0 } 60.227%, 62.500% { opacity: 1 } 63.352%, 100% { opacity: 0 } }
+  @keyframes pk25 { 0%, 63.352% { transform: translate(348.0px,134.0px); opacity: 0 } 63.466% { opacity: 1 } 65.909% { transform: translate(348.0px,170.0px); opacity: 1 } 66.932%, 100% { transform: translate(348.0px,170.0px); opacity: 0 } }
+  @keyframes gl26 { 0%, 65.909% { opacity: 0 } 66.761%, 75.284% { opacity: 1 } 76.136%, 100% { opacity: 0 } }
+  @keyframes pk27 { 0%, 67.614% { transform: translate(412.5px,340.0px); opacity: 0 } 67.727% { opacity: 1 } 69.886% { transform: translate(412.5px,412.0px); opacity: 1 } 70.909%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk28 { 0%, 70.170% { transform: translate(412.5px,340.0px); opacity: 0 } 70.284% { opacity: 1 } 72.443% { transform: translate(412.5px,412.0px); opacity: 1 } 73.466%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes pk29 { 0%, 72.727% { transform: translate(412.5px,340.0px); opacity: 0 } 72.841% { opacity: 1 } 75.000% { transform: translate(412.5px,412.0px); opacity: 1 } 76.023%, 100% { transform: translate(412.5px,412.0px); opacity: 0 } }
+  @keyframes bd30 { 0%, 50.568% { opacity: 0 } 51.705%, 56.250% { opacity: 1 } 57.386%, 100% { opacity: 0 } }
+  @keyframes bd31 { 0%, 66.477% { opacity: 0 } 67.614%, 72.159% { opacity: 1 } 73.295%, 100% { opacity: 0 } }
+  @keyframes cp32 { 0%, 39.773% { opacity: 0 } 40.455%, 56.136% { opacity: 1 } 56.818%, 100% { opacity: 0 } }
+  @keyframes cp33 { 0%, 56.818% { opacity: 0 } 57.500%, 72.614% { opacity: 1 } 73.295%, 100% { opacity: 0 } }
+  @keyframes gl34 { 0%, 73.295% { opacity: 0 } 74.148%, 80.398% { opacity: 1 } 81.250%, 100% { opacity: 0 } }
+  @keyframes pk35 { 0%, 79.545% { transform: translate(150.0px,296.0px); opacity: 0 } 79.659% { opacity: 1 } 85.227% { transform: translate(262.0px,296.0px); opacity: 1 } 86.250%, 100% { transform: translate(262.0px,296.0px); opacity: 0 } }
+  @keyframes rv36 { 0%, 79.545% { opacity: 0 } 80.398% { opacity: 1 } 98.864%, 100% { opacity: 0 } }
+  @keyframes rv37 { 0%, 85.227% { opacity: 0 } 86.080% { opacity: 1 } 98.864%, 100% { opacity: 0 } }
+  @keyframes tk38 { 0%, 0.000% { opacity: 0 } 0.001%, 79.545% { opacity: 1 } 79.546%, 100% { opacity: 0 } }
+  @keyframes tk39 { 0%, 79.545% { opacity: 0 } 79.546%, 100% { opacity: 1 } }
+  @keyframes tk40 { 0%, 0.000% { opacity: 0 } 0.001%, 85.227% { opacity: 1 } 85.228%, 100% { opacity: 0 } }
+  @keyframes tk41 { 0%, 85.227% { opacity: 0 } 85.228%, 100% { opacity: 1 } }
+  @keyframes tk42 { 0%, 0.000% { opacity: 0 } 0.001%, 85.227% { opacity: 1 } 85.228%, 100% { opacity: 0 } }
+  @keyframes tk43 { 0%, 85.227% { opacity: 0 } 85.228%, 100% { opacity: 1 } }
+  @keyframes cp44 { 0%, 73.295% { opacity: 0 } 73.977%, 78.864% { opacity: 1 } 79.545%, 100% { opacity: 0 } }
+  @keyframes cp45 { 0%, 79.545% { opacity: 0 } 80.227%, 97.614% { opacity: 1 } 98.295%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="566" fill="var(--bg)"/>
+<path class="edge" d="M240.0 52.0 L240.0 78.0" marker-end="url(#arr)"/>
+<path class="edge" d="M132.0 134.0 L132.0 170.0" marker-end="url(#arr)"/>
+<path class="edge" d="M348.0 134.0 L348.0 170.0" marker-end="url(#arr)"/>
+<path class="edge" d="M121.0 340.0 L121.0 374.0 L305.0 374.0 L305.0 340.0" marker-end="url(#arr)"/>
+<path class="edge" d="M412.5 340.0 L412.5 412.0" marker-end="url(#arr)"/>
+<path class="edge d" d="M56.8 412.0 L56.9 412.0 L56.9 340.0 L57.0 340.0" marker-end="url(#arr)"/>
+<rect x="140" y="12" width="200" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="37.0" text-anchor="middle">New requests</text>
+<rect x="60" y="78" width="360" height="56" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="240.0" y="102.0" text-anchor="middle">Router</text>
+<text class="s m" x="240.0" y="120.0" text-anchor="middle">prefill elsewhere only if long and uncached</text>
+<rect x="14" y="170" width="214" height="170" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="121.0" y="191.0" text-anchor="middle">Prefill pool</text>
+<text class="s m" x="121.0" y="209.0" text-anchor="middle">compute-bound</text>
+<rect x="252" y="170" width="214" height="170" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="359.0" y="191.0" text-anchor="middle">Decode pool</text>
+<text class="s m" x="359.0" y="209.0" text-anchor="middle">memory-bound, big batches</text>
+<rect x="24" y="226" width="58" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="53.0" y="251.0" text-anchor="middle">P1</text>
+<rect x="92" y="226" width="58" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="121.0" y="251.0" text-anchor="middle">P2</text>
+<rect x="160" y="226" width="58" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="189.0" y="251.0" text-anchor="middle">P3</text>
+<rect x="24" y="276" width="58" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="53.0" y="301.0" text-anchor="middle">P4</text>
+<rect x="92" y="276" width="58" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="121.0" y="301.0" text-anchor="middle">P5</text>
+<rect x="262" y="226" width="58" height="40" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="291.0" y="251.0" text-anchor="middle">D1</text>
+<rect x="330" y="226" width="58" height="40" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="359.0" y="251.0" text-anchor="middle">D2</text>
+<rect x="398" y="226" width="58" height="40" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="427.0" y="251.0" text-anchor="middle">D3</text>
+<rect x="262" y="276" width="58" height="40" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="291.0" y="301.0" text-anchor="middle" style="fill:var(--muted)"></text>
+<rect x="252" y="412" width="214" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="359.0" y="437.0" text-anchor="middle">Streamed reply</text>
+<rect x="14" y="412" width="214" height="56" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/>
+<text class="t" x="121.0" y="436.0" text-anchor="middle">Planner</text>
+<text class="s m" x="121.0" y="454.0" text-anchor="middle">moves engines between pools</text>
+<text class="s m" x="124" y="157" text-anchor="end">long, uncached</text>
+<text class="s m" x="356" y="157" text-anchor="start">short or cached</text>
+<text class="s m" x="213" y="394" text-anchor="middle">KV cache + first token (NIXL)</text>
+<g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-req)"/><rect x="12" y="-10" width="93.6" height="20" rx="10" fill="var(--pk-req)"/><text x="58.8" y="4.5" text-anchor="middle" class="pk">long prompt</text></g>
+<rect class="anim glow" style="animation-name:gl2;stroke:var(--st-net)" x="57" y="75" width="366" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl4;stroke:var(--st-compute)" x="157" y="223" width="64" height="46" rx="14"/>
+<g class="anim" style="animation-name:bd5;opacity:0"><rect x="157.6" y="279" width="60.4" height="22" rx="11" fill="var(--pk-req)"/><text x="187.8" y="294.5" text-anchor="middle" class="pk">prefill</text></g>
+<g class="anim packet" style="animation-name:pk6"><circle r="7" fill="var(--pk-net)"/><rect x="12" y="-10" width="101.2" height="20" rx="10" fill="var(--pk-net)"/><text x="62.6" y="4.5" text-anchor="middle" class="pk">KV + token 1</text></g>
+<rect class="anim glow" style="animation-name:gl7;stroke:var(--st-memory)" x="259" y="223" width="64" height="46" rx="14"/>
+<g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk9"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk10"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk11"><circle r="7" fill="var(--pk-tok)"/></g>
+<text class="anim cap caption" style="animation-name:cp12;opacity:0" x="240.0" y="500" text-anchor="middle">A long prompt with nothing cached…</text>
+<text class="anim cap caption" style="animation-name:cp13;opacity:0" x="240.0" y="500" text-anchor="middle">…is prefilled in the prefill pool</text>
+<text class="anim cap caption" style="animation-name:cp14;opacity:0" x="240.0" y="500" text-anchor="middle">Its KV cache and first token go GPU to GPU</text>
+<text class="anim cap caption" style="animation-name:cp15;opacity:0" x="240.0" y="500" text-anchor="middle">The decode pool streams the rest of the reply</text>
+<g class="anim packet" style="animation-name:pk16"><circle r="7" fill="var(--pk-warn)"/><rect x="12" y="-10" width="101.2" height="20" rx="10" fill="var(--pk-warn)"/><text x="62.6" y="4.5" text-anchor="middle" class="pk">short prompt</text></g>
+<rect class="anim glow" style="animation-name:gl17;stroke:var(--st-net)" x="57" y="75" width="366" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk18"><circle r="7" fill="var(--pk-warn)"/></g>
+<rect class="anim glow" style="animation-name:gl19;stroke:var(--st-memory)" x="327" y="223" width="64" height="46" rx="14"/>
+<g class="anim packet" style="animation-name:pk20"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk21"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk22"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk23"><circle r="7" fill="var(--pk-net)"/><rect x="12" y="-10" width="108.8" height="20" rx="10" fill="var(--pk-net)"/><text x="66.4" y="4.5" text-anchor="middle" class="pk">cached prompt</text></g>
+<rect class="anim glow" style="animation-name:gl24;stroke:var(--st-net)" x="57" y="75" width="366" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk25"><circle r="7" fill="var(--pk-net)"/></g>
+<rect class="anim glow" style="animation-name:gl26;stroke:var(--st-memory)" x="395" y="223" width="64" height="46" rx="14"/>
+<g class="anim packet" style="animation-name:pk27"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk28"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk29"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim" style="animation-name:bd30;opacity:0"><rect x="304.4" y="279" width="103.6" height="22" rx="11" fill="var(--pk-warn)"/><text x="356.2" y="294.5" text-anchor="middle" class="pk">prefills here</text></g>
+<g class="anim" style="animation-name:bd31;opacity:0"><rect x="352.4" y="279" width="103.6" height="22" rx="11" fill="var(--pk-net)"/><text x="404.2" y="294.5" text-anchor="middle" class="pk">prefix cached</text></g>
+<text class="anim cap caption" style="animation-name:cp32;opacity:0" x="240.0" y="500" text-anchor="middle">A short prompt goes straight to decode: no copy</text>
+<text class="anim cap caption" style="animation-name:cp33;opacity:0" x="240.0" y="500" text-anchor="middle">So does one whose prefix is already cached</text>
+<rect class="anim glow" style="animation-name:gl34;stroke:var(--st-cache)" x="11" y="409" width="220" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk35"><circle r="7" fill="var(--pk-warn)"/><rect x="12" y="-10" width="55.6" height="20" rx="10" fill="var(--pk-warn)"/><text x="39.8" y="4.5" text-anchor="middle" class="pk">engine</text></g>
+<g class="anim packet" style="animation-name:rv36"><rect x="92" y="276" width="58" height="40" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/></g>
+<g class="anim packet" style="animation-name:rv37"><rect x="262" y="276" width="58" height="40" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/><text class="t" x="291" y="301" text-anchor="middle">D4</text></g>
+<text class="anim packet s" style="animation-name:tk38;opacity:0" x="24" y="330" text-anchor="start">5 engines</text>
+<text class="anim packet s" style="animation-name:tk39;opacity:0" x="24" y="330" text-anchor="start">4 engines</text>
+<text class="anim packet s" style="animation-name:tk40;opacity:0" x="262" y="330" text-anchor="start">3 engines</text>
+<text class="anim packet s" style="animation-name:tk41;opacity:0" x="262" y="330" text-anchor="start">4 engines</text>
+<text class="anim packet s" style="animation-name:tk42;opacity:0" x="240" y="534" text-anchor="middle">layout: 5P3D</text>
+<text class="anim packet s" style="animation-name:tk43;opacity:0" x="240" y="534" text-anchor="middle">layout: 4P4D</text>
+<text class="anim cap caption" style="animation-name:cp44;opacity:0" x="240.0" y="500" text-anchor="middle">Prompts got shorter: the planner sees it</text>
+<text class="anim cap caption" style="animation-name:cp45;opacity:0" x="240.0" y="500" text-anchor="middle">It moves an engine to decode: 5P3D → 4P4D</text>
+<text class="rm s" x="240.0" y="534" text-anchor="middle">Long, uncached prompts: prefill pool, then KV copied to decode.</text>
+<text class="rm s" x="240.0" y="552" text-anchor="middle">Short or cached ones go straight to decode. 5P3D → 4P4D.</text>
+</svg>

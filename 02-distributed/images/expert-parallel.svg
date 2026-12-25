@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 452" width="480" height="452" role="img" aria-labelledby="t d">
+<title id="t">Expert parallelism: tokens travel to their experts</title>
+<desc id="d">A mixture-of-experts layer with 256 experts spread over 8 GPUs (4 shown), 32 whole experts on each. The router picks two experts per token; an all-to-all sends each token to the GPUs that hold its experts, and a second all-to-all brings the results back to be combined. When the jobs are spread evenly, all GPUs finish together. When popular experts sit on one GPU, it gets four jobs and the others wait for it, because the layer ends only when the busiest GPU does. A load balancer such as EPLB copies busy experts onto quieter GPUs to even it out.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 16.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes pk1 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.384% { transform: translate(240.0px,101.0px); opacity: 1 } 5.116% { transform: translate(63.0px,101.0px); opacity: 1 } 5.625% { transform: translate(63.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk2 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.865% { transform: translate(240.0px,101.0px); opacity: 1 } 4.635% { transform: translate(181.0px,101.0px); opacity: 1 } 5.625% { transform: translate(181.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(181.0px,134.0px); opacity: 0 } }
+  @keyframes pk3 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.865% { transform: translate(240.0px,101.0px); opacity: 1 } 4.635% { transform: translate(181.0px,101.0px); opacity: 1 } 5.625% { transform: translate(181.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(181.0px,134.0px); opacity: 0 } }
+  @keyframes pk4 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.865% { transform: translate(240.0px,101.0px); opacity: 1 } 4.635% { transform: translate(299.0px,101.0px); opacity: 1 } 5.625% { transform: translate(299.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(299.0px,134.0px); opacity: 0 } }
+  @keyframes pk5 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.865% { transform: translate(240.0px,101.0px); opacity: 1 } 4.635% { transform: translate(299.0px,101.0px); opacity: 1 } 5.625% { transform: translate(299.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(299.0px,134.0px); opacity: 0 } }
+  @keyframes pk6 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.384% { transform: translate(240.0px,101.0px); opacity: 1 } 5.116% { transform: translate(417.0px,101.0px); opacity: 1 } 5.625% { transform: translate(417.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(417.0px,134.0px); opacity: 0 } }
+  @keyframes pk7 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.384% { transform: translate(240.0px,101.0px); opacity: 1 } 5.116% { transform: translate(63.0px,101.0px); opacity: 1 } 5.625% { transform: translate(63.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk8 { 0%, 1.875% { transform: translate(240.0px,68.0px); opacity: 0 } 2.000% { opacity: 1 } 2.384% { transform: translate(240.0px,101.0px); opacity: 1 } 5.116% { transform: translate(417.0px,101.0px); opacity: 1 } 5.625% { transform: translate(417.0px,134.0px); opacity: 1 } 6.750%, 100% { transform: translate(417.0px,134.0px); opacity: 0 } }
+  @keyframes rv9 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 10.625%, 100% { opacity: 0 } }
+  @keyframes rv10 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes gl11 { 0%, 6.250% { opacity: 0 } 7.187%, 14.062% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes pk12 { 0%, 15.000% { transform: translate(63.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(63.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes pk13 { 0%, 15.000% { transform: translate(63.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(63.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes rv14 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 10.625%, 100% { opacity: 0 } }
+  @keyframes rv15 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes gl16 { 0%, 6.250% { opacity: 0 } 7.187%, 14.062% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 15.000% { transform: translate(181.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(181.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(181.0px,312.0px); opacity: 0 } }
+  @keyframes pk18 { 0%, 15.000% { transform: translate(181.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(181.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(181.0px,312.0px); opacity: 0 } }
+  @keyframes rv19 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 10.625%, 100% { opacity: 0 } }
+  @keyframes rv20 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes gl21 { 0%, 6.250% { opacity: 0 } 7.187%, 14.062% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes pk22 { 0%, 15.000% { transform: translate(299.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(299.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(299.0px,312.0px); opacity: 0 } }
+  @keyframes pk23 { 0%, 15.000% { transform: translate(299.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(299.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(299.0px,312.0px); opacity: 0 } }
+  @keyframes rv24 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 10.625%, 100% { opacity: 0 } }
+  @keyframes rv25 { 0%, 5.625% { opacity: 0 } 6.562% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes gl26 { 0%, 6.250% { opacity: 0 } 7.187%, 14.062% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes pk27 { 0%, 15.000% { transform: translate(417.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(417.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(417.0px,312.0px); opacity: 0 } }
+  @keyframes pk28 { 0%, 15.000% { transform: translate(417.0px,234.0px); opacity: 0 } 15.125% { opacity: 1 } 18.750% { transform: translate(417.0px,312.0px); opacity: 1 } 19.875%, 100% { transform: translate(417.0px,312.0px); opacity: 0 } }
+  @keyframes gl29 { 0%, 18.750% { opacity: 0 } 19.688%, 23.438% { opacity: 1 } 24.375%, 100% { opacity: 0 } }
+  @keyframes cp30 { 0%, 1.250% { opacity: 0 } 2.000%, 9.250% { opacity: 1 } 10.000%, 100% { opacity: 0 } }
+  @keyframes cp31 { 0%, 10.000% { opacity: 0 } 10.750%, 24.250% { opacity: 1 } 25.000%, 100% { opacity: 0 } }
+  @keyframes pk32 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.384% { transform: translate(240.0px,101.0px); opacity: 1 } 30.116% { transform: translate(63.0px,101.0px); opacity: 1 } 30.625% { transform: translate(63.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk33 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.865% { transform: translate(240.0px,101.0px); opacity: 1 } 29.635% { transform: translate(181.0px,101.0px); opacity: 1 } 30.625% { transform: translate(181.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(181.0px,134.0px); opacity: 0 } }
+  @keyframes pk34 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.384% { transform: translate(240.0px,101.0px); opacity: 1 } 30.116% { transform: translate(63.0px,101.0px); opacity: 1 } 30.625% { transform: translate(63.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk35 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.865% { transform: translate(240.0px,101.0px); opacity: 1 } 29.635% { transform: translate(299.0px,101.0px); opacity: 1 } 30.625% { transform: translate(299.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(299.0px,134.0px); opacity: 0 } }
+  @keyframes pk36 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.384% { transform: translate(240.0px,101.0px); opacity: 1 } 30.116% { transform: translate(63.0px,101.0px); opacity: 1 } 30.625% { transform: translate(63.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk37 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.384% { transform: translate(240.0px,101.0px); opacity: 1 } 30.116% { transform: translate(417.0px,101.0px); opacity: 1 } 30.625% { transform: translate(417.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(417.0px,134.0px); opacity: 0 } }
+  @keyframes pk38 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.384% { transform: translate(240.0px,101.0px); opacity: 1 } 30.116% { transform: translate(63.0px,101.0px); opacity: 1 } 30.625% { transform: translate(63.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk39 { 0%, 26.875% { transform: translate(240.0px,68.0px); opacity: 0 } 27.000% { opacity: 1 } 27.865% { transform: translate(240.0px,101.0px); opacity: 1 } 29.635% { transform: translate(299.0px,101.0px); opacity: 1 } 30.625% { transform: translate(299.0px,134.0px); opacity: 1 } 31.750%, 100% { transform: translate(299.0px,134.0px); opacity: 0 } }
+  @keyframes rv40 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 35.625%, 100% { opacity: 0 } }
+  @keyframes rv41 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 40.000%, 100% { opacity: 0 } }
+  @keyframes rv42 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 44.375%, 100% { opacity: 0 } }
+  @keyframes rv43 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 48.750%, 100% { opacity: 0 } }
+  @keyframes gl44 { 0%, 31.250% { opacity: 0 } 32.188%, 47.812% { opacity: 1 } 48.750%, 100% { opacity: 0 } }
+  @keyframes pk45 { 0%, 48.750% { transform: translate(63.0px,234.0px); opacity: 0 } 48.875% { opacity: 1 } 52.500% { transform: translate(63.0px,312.0px); opacity: 1 } 53.625%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes pk46 { 0%, 48.750% { transform: translate(63.0px,234.0px); opacity: 0 } 48.875% { opacity: 1 } 52.500% { transform: translate(63.0px,312.0px); opacity: 1 } 53.625%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes pk47 { 0%, 48.750% { transform: translate(63.0px,234.0px); opacity: 0 } 48.875% { opacity: 1 } 52.500% { transform: translate(63.0px,312.0px); opacity: 1 } 53.625%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes pk48 { 0%, 48.750% { transform: translate(63.0px,234.0px); opacity: 0 } 48.875% { opacity: 1 } 52.500% { transform: translate(63.0px,312.0px); opacity: 1 } 53.625%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes rv49 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 35.625%, 100% { opacity: 0 } }
+  @keyframes gl50 { 0%, 31.250% { opacity: 0 } 32.188%, 34.688% { opacity: 1 } 35.625%, 100% { opacity: 0 } }
+  @keyframes bd51 { 0%, 35.625% { opacity: 0 } 36.875%, 47.500% { opacity: 1 } 48.750%, 100% { opacity: 0 } }
+  @keyframes pk52 { 0%, 35.625% { transform: translate(181.0px,234.0px); opacity: 0 } 35.750% { opacity: 1 } 39.375% { transform: translate(181.0px,312.0px); opacity: 1 } 40.500%, 100% { transform: translate(181.0px,312.0px); opacity: 0 } }
+  @keyframes rv53 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 35.625%, 100% { opacity: 0 } }
+  @keyframes rv54 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 40.000%, 100% { opacity: 0 } }
+  @keyframes gl55 { 0%, 31.250% { opacity: 0 } 32.188%, 39.062% { opacity: 1 } 40.000%, 100% { opacity: 0 } }
+  @keyframes bd56 { 0%, 40.000% { opacity: 0 } 41.250%, 47.500% { opacity: 1 } 48.750%, 100% { opacity: 0 } }
+  @keyframes pk57 { 0%, 40.000% { transform: translate(299.0px,234.0px); opacity: 0 } 40.125% { opacity: 1 } 43.750% { transform: translate(299.0px,312.0px); opacity: 1 } 44.875%, 100% { transform: translate(299.0px,312.0px); opacity: 0 } }
+  @keyframes pk58 { 0%, 40.000% { transform: translate(299.0px,234.0px); opacity: 0 } 40.125% { opacity: 1 } 43.750% { transform: translate(299.0px,312.0px); opacity: 1 } 44.875%, 100% { transform: translate(299.0px,312.0px); opacity: 0 } }
+  @keyframes rv59 { 0%, 30.625% { opacity: 0 } 31.562% { opacity: 1 } 35.625%, 100% { opacity: 0 } }
+  @keyframes gl60 { 0%, 31.250% { opacity: 0 } 32.188%, 34.688% { opacity: 1 } 35.625%, 100% { opacity: 0 } }
+  @keyframes bd61 { 0%, 35.625% { opacity: 0 } 36.875%, 47.500% { opacity: 1 } 48.750%, 100% { opacity: 0 } }
+  @keyframes pk62 { 0%, 35.625% { transform: translate(417.0px,234.0px); opacity: 0 } 35.750% { opacity: 1 } 39.375% { transform: translate(417.0px,312.0px); opacity: 1 } 40.500%, 100% { transform: translate(417.0px,312.0px); opacity: 0 } }
+  @keyframes gl63 { 0%, 52.500% { opacity: 0 } 53.438%, 57.188% { opacity: 1 } 58.125%, 100% { opacity: 0 } }
+  @keyframes cp64 { 0%, 25.625% { opacity: 0 } 26.375%, 36.125% { opacity: 1 } 36.875%, 100% { opacity: 0 } }
+  @keyframes cp65 { 0%, 36.875% { opacity: 0 } 37.625%, 58.000% { opacity: 1 } 58.750%, 100% { opacity: 0 } }
+  @keyframes pk66 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.134% { transform: translate(240.0px,101.0px); opacity: 1 } 63.866% { transform: translate(63.0px,101.0px); opacity: 1 } 64.375% { transform: translate(63.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk67 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.615% { transform: translate(240.0px,101.0px); opacity: 1 } 63.385% { transform: translate(181.0px,101.0px); opacity: 1 } 64.375% { transform: translate(181.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(181.0px,134.0px); opacity: 0 } }
+  @keyframes pk68 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.615% { transform: translate(240.0px,101.0px); opacity: 1 } 63.385% { transform: translate(181.0px,101.0px); opacity: 1 } 64.375% { transform: translate(181.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(181.0px,134.0px); opacity: 0 } }
+  @keyframes pk69 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.615% { transform: translate(240.0px,101.0px); opacity: 1 } 63.385% { transform: translate(299.0px,101.0px); opacity: 1 } 64.375% { transform: translate(299.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(299.0px,134.0px); opacity: 0 } }
+  @keyframes pk70 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.134% { transform: translate(240.0px,101.0px); opacity: 1 } 63.866% { transform: translate(63.0px,101.0px); opacity: 1 } 64.375% { transform: translate(63.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(63.0px,134.0px); opacity: 0 } }
+  @keyframes pk71 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.134% { transform: translate(240.0px,101.0px); opacity: 1 } 63.866% { transform: translate(417.0px,101.0px); opacity: 1 } 64.375% { transform: translate(417.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(417.0px,134.0px); opacity: 0 } }
+  @keyframes pk72 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.134% { transform: translate(240.0px,101.0px); opacity: 1 } 63.866% { transform: translate(417.0px,101.0px); opacity: 1 } 64.375% { transform: translate(417.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(417.0px,134.0px); opacity: 0 } }
+  @keyframes pk73 { 0%, 60.625% { transform: translate(240.0px,68.0px); opacity: 0 } 60.750% { opacity: 1 } 61.615% { transform: translate(240.0px,101.0px); opacity: 1 } 63.385% { transform: translate(299.0px,101.0px); opacity: 1 } 64.375% { transform: translate(299.0px,134.0px); opacity: 1 } 65.500%, 100% { transform: translate(299.0px,134.0px); opacity: 0 } }
+  @keyframes rv74 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 69.375%, 100% { opacity: 0 } }
+  @keyframes rv75 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes gl76 { 0%, 65.000% { opacity: 0 } 65.938%, 72.812% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes pk77 { 0%, 73.750% { transform: translate(63.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(63.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes pk78 { 0%, 73.750% { transform: translate(63.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(63.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(63.0px,312.0px); opacity: 0 } }
+  @keyframes rv79 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 69.375%, 100% { opacity: 0 } }
+  @keyframes rv80 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes gl81 { 0%, 65.000% { opacity: 0 } 65.938%, 72.812% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes pk82 { 0%, 73.750% { transform: translate(181.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(181.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(181.0px,312.0px); opacity: 0 } }
+  @keyframes pk83 { 0%, 73.750% { transform: translate(181.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(181.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(181.0px,312.0px); opacity: 0 } }
+  @keyframes rv84 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 69.375%, 100% { opacity: 0 } }
+  @keyframes rv85 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes gl86 { 0%, 65.000% { opacity: 0 } 65.938%, 72.812% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes pk87 { 0%, 73.750% { transform: translate(299.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(299.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(299.0px,312.0px); opacity: 0 } }
+  @keyframes pk88 { 0%, 73.750% { transform: translate(299.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(299.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(299.0px,312.0px); opacity: 0 } }
+  @keyframes rv89 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 69.375%, 100% { opacity: 0 } }
+  @keyframes rv90 { 0%, 64.375% { opacity: 0 } 65.312% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes gl91 { 0%, 65.000% { opacity: 0 } 65.938%, 72.812% { opacity: 1 } 73.750%, 100% { opacity: 0 } }
+  @keyframes pk92 { 0%, 73.750% { transform: translate(417.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(417.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(417.0px,312.0px); opacity: 0 } }
+  @keyframes pk93 { 0%, 73.750% { transform: translate(417.0px,234.0px); opacity: 0 } 73.875% { opacity: 1 } 77.500% { transform: translate(417.0px,312.0px); opacity: 1 } 78.625%, 100% { transform: translate(417.0px,312.0px); opacity: 0 } }
+  @keyframes gl94 { 0%, 77.500% { opacity: 0 } 78.438%, 82.187% { opacity: 1 } 83.125%, 100% { opacity: 0 } }
+  @keyframes cp95 { 0%, 59.375% { opacity: 0 } 60.125%, 83.625% { opacity: 1 } 84.375%, 100% { opacity: 0 } }
+  @keyframes tk96 { 0%, 0.000% { opacity: 0 } 0.001%, 26.875% { opacity: 1 } 26.876%, 100% { opacity: 0 } }
+  @keyframes tk97 { 0%, 26.875% { opacity: 0 } 26.876%, 60.625% { opacity: 1 } 60.626%, 100% { opacity: 0 } }
+  @keyframes tk98 { 0%, 60.625% { opacity: 0 } 60.626%, 100% { opacity: 1 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="452" fill="var(--bg)"/>
+<path class="edge" d="M240.0 68.0 L240.0 101.0 L63.0 101.0 L63.0 134.0" marker-end="url(#arr)"/>
+<path class="edge" d="M63.0 234.0 L63.0 312.0" marker-end="url(#arr)"/>
+<path class="edge" d="M240.0 68.0 L240.0 101.0 L181.0 101.0 L181.0 134.0" marker-end="url(#arr)"/>
+<path class="edge" d="M181.0 234.0 L181.0 312.0" marker-end="url(#arr)"/>
+<path class="edge" d="M240.0 68.0 L240.0 101.0 L299.0 101.0 L299.0 134.0" marker-end="url(#arr)"/>
+<path class="edge" d="M299.0 234.0 L299.0 312.0" marker-end="url(#arr)"/>
+<path class="edge" d="M240.0 68.0 L240.0 101.0 L417.0 101.0 L417.0 134.0" marker-end="url(#arr)"/>
+<path class="edge" d="M417.0 234.0 L417.0 312.0" marker-end="url(#arr)"/>
+<rect x="90" y="12" width="300" height="56" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="240.0" y="36.0" text-anchor="middle">Router</text>
+<text class="s m" x="240.0" y="54.0" text-anchor="middle">each token picks its top-2 experts</text>
+<rect x="13" y="134" width="100" height="100" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="63.0" y="155.0" text-anchor="middle">GPU 0</text>
+<text class="s m" x="63.0" y="173.0" text-anchor="middle">0, 8, 16 …</text>
+<rect x="131" y="134" width="100" height="100" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="181.0" y="155.0" text-anchor="middle">GPU 1</text>
+<text class="s m" x="181.0" y="173.0" text-anchor="middle">1, 9, 17 …</text>
+<rect x="249" y="134" width="100" height="100" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="299.0" y="155.0" text-anchor="middle">GPU 2</text>
+<text class="s m" x="299.0" y="173.0" text-anchor="middle">2, 10, 18 …</text>
+<rect x="367" y="134" width="100" height="100" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="417.0" y="155.0" text-anchor="middle">GPU 3</text>
+<text class="s m" x="417.0" y="173.0" text-anchor="middle">3, 11, 19 …</text>
+<rect x="13" y="312" width="454" height="50" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="333.0" text-anchor="middle">All-to-all back, then combine</text>
+<text class="s m" x="240.0" y="351.0" text-anchor="middle">each token: weighted sum of its 2</text>
+<text class="s m" x="232" y="94" text-anchor="end">all-to-all: send out</text>
+<text class="s m" x="467" y="94" text-anchor="end">4 of 8 GPUs, 32 experts each</text>
+<g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk4"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk6"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv9"><rect x="21" y="200" width="18" height="22" rx="6" fill="var(--pk-req)"/><text class="pk" x="30" y="215.5" text-anchor="middle">A</text></g>
+<g class="anim packet" style="animation-name:rv10"><rect x="43" y="200" width="18" height="22" rx="6" fill="var(--pk-tok)"/><text class="pk" x="52" y="215.5" text-anchor="middle">D</text></g>
+<rect class="anim glow" style="animation-name:gl11;stroke:var(--st-compute)" x="10" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk13"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv14"><rect x="139" y="200" width="18" height="22" rx="6" fill="var(--pk-req)"/><text class="pk" x="148" y="215.5" text-anchor="middle">A</text></g>
+<g class="anim packet" style="animation-name:rv15"><rect x="161" y="200" width="18" height="22" rx="6" fill="var(--pk-net)"/><text class="pk" x="170" y="215.5" text-anchor="middle">B</text></g>
+<rect class="anim glow" style="animation-name:gl16;stroke:var(--st-compute)" x="128" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk18"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:rv19"><rect x="257" y="200" width="18" height="22" rx="6" fill="var(--pk-net)"/><text class="pk" x="266" y="215.5" text-anchor="middle">B</text></g>
+<g class="anim packet" style="animation-name:rv20"><rect x="279" y="200" width="18" height="22" rx="6" fill="var(--pk-warn)"/><text class="pk" x="288" y="215.5" text-anchor="middle">C</text></g>
+<rect class="anim glow" style="animation-name:gl21;stroke:var(--st-compute)" x="246" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk22"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk23"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv24"><rect x="375" y="200" width="18" height="22" rx="6" fill="var(--pk-warn)"/><text class="pk" x="384" y="215.5" text-anchor="middle">C</text></g>
+<g class="anim packet" style="animation-name:rv25"><rect x="397" y="200" width="18" height="22" rx="6" fill="var(--pk-tok)"/><text class="pk" x="406" y="215.5" text-anchor="middle">D</text></g>
+<rect class="anim glow" style="animation-name:gl26;stroke:var(--st-compute)" x="364" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk27"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk28"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl29;stroke:var(--st-neutral)" x="10" y="309" width="460" height="56" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp30;opacity:0" x="240.0" y="400" text-anchor="middle">Each token goes to the 2 GPUs holding its experts</text>
+<text class="anim cap caption" style="animation-name:cp31;opacity:0" x="240.0" y="400" text-anchor="middle">Even spread: 2 jobs each, the layer ends together</text>
+<g class="anim packet" style="animation-name:pk32"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk33"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk34"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk35"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk36"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk37"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk38"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk39"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv40"><rect x="21" y="200" width="18" height="22" rx="6" fill="var(--pk-req)"/><text class="pk" x="30" y="215.5" text-anchor="middle">A</text></g>
+<g class="anim packet" style="animation-name:rv41"><rect x="43" y="200" width="18" height="22" rx="6" fill="var(--pk-net)"/><text class="pk" x="52" y="215.5" text-anchor="middle">B</text></g>
+<g class="anim packet" style="animation-name:rv42"><rect x="65" y="200" width="18" height="22" rx="6" fill="var(--pk-warn)"/><text class="pk" x="74" y="215.5" text-anchor="middle">C</text></g>
+<g class="anim packet" style="animation-name:rv43"><rect x="87" y="200" width="18" height="22" rx="6" fill="var(--pk-tok)"/><text class="pk" x="96" y="215.5" text-anchor="middle">D</text></g>
+<rect class="anim glow" style="animation-name:gl44;stroke:var(--st-compute)" x="10" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk45"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk46"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk47"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk48"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv49"><rect x="139" y="200" width="18" height="22" rx="6" fill="var(--pk-req)"/><text class="pk" x="148" y="215.5" text-anchor="middle">A</text></g>
+<rect class="anim glow" style="animation-name:gl50;stroke:var(--st-compute)" x="128" y="131" width="106" height="106" rx="14"/>
+<g class="anim" style="animation-name:bd51;opacity:0"><rect x="162.6" y="209" width="60.4" height="22" rx="11" fill="var(--pk-warn)"/><text x="192.8" y="224.5" text-anchor="middle" class="pk">waiting</text></g>
+<g class="anim packet" style="animation-name:pk52"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:rv53"><rect x="257" y="200" width="18" height="22" rx="6" fill="var(--pk-net)"/><text class="pk" x="266" y="215.5" text-anchor="middle">B</text></g>
+<g class="anim packet" style="animation-name:rv54"><rect x="279" y="200" width="18" height="22" rx="6" fill="var(--pk-tok)"/><text class="pk" x="288" y="215.5" text-anchor="middle">D</text></g>
+<rect class="anim glow" style="animation-name:gl55;stroke:var(--st-compute)" x="246" y="131" width="106" height="106" rx="14"/>
+<g class="anim" style="animation-name:bd56;opacity:0"><rect x="280.6" y="209" width="60.4" height="22" rx="11" fill="var(--pk-warn)"/><text x="310.8" y="224.5" text-anchor="middle" class="pk">waiting</text></g>
+<g class="anim packet" style="animation-name:pk57"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk58"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv59"><rect x="375" y="200" width="18" height="22" rx="6" fill="var(--pk-warn)"/><text class="pk" x="384" y="215.5" text-anchor="middle">C</text></g>
+<rect class="anim glow" style="animation-name:gl60;stroke:var(--st-compute)" x="364" y="131" width="106" height="106" rx="14"/>
+<g class="anim" style="animation-name:bd61;opacity:0"><rect x="398.6" y="209" width="60.4" height="22" rx="11" fill="var(--pk-warn)"/><text x="428.8" y="224.5" text-anchor="middle" class="pk">waiting</text></g>
+<g class="anim packet" style="animation-name:pk62"><circle r="7" fill="var(--pk-warn)"/></g>
+<rect class="anim glow" style="animation-name:gl63;stroke:var(--st-neutral)" x="10" y="309" width="460" height="56" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp64;opacity:0" x="240.0" y="400" text-anchor="middle">Popular experts all on GPU 0: it gets 4 jobs</text>
+<text class="anim cap caption" style="animation-name:cp65;opacity:0" x="240.0" y="400" text-anchor="middle">The rest wait: the layer ends when GPU 0 does</text>
+<g class="anim packet" style="animation-name:pk66"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk67"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk68"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk69"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk70"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk71"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk72"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk73"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv74"><rect x="21" y="200" width="18" height="22" rx="6" fill="var(--pk-req)"/><text class="pk" x="30" y="215.5" text-anchor="middle">A</text></g>
+<g class="anim packet" style="animation-name:rv75"><rect x="43" y="200" width="18" height="22" rx="6" fill="var(--pk-warn)"/><text class="pk" x="52" y="215.5" text-anchor="middle">C</text></g>
+<rect class="anim glow" style="animation-name:gl76;stroke:var(--st-compute)" x="10" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk77"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk78"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv79"><rect x="139" y="200" width="18" height="22" rx="6" fill="var(--pk-req)"/><text class="pk" x="148" y="215.5" text-anchor="middle">A</text></g>
+<g class="anim packet" style="animation-name:rv80"><rect x="161" y="200" width="18" height="22" rx="6" fill="var(--pk-net)"/><text class="pk" x="170" y="215.5" text-anchor="middle">B</text></g>
+<rect class="anim glow" style="animation-name:gl81;stroke:var(--st-compute)" x="128" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk82"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk83"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:rv84"><rect x="257" y="200" width="18" height="22" rx="6" fill="var(--pk-net)"/><text class="pk" x="266" y="215.5" text-anchor="middle">B</text></g>
+<g class="anim packet" style="animation-name:rv85"><rect x="279" y="200" width="18" height="22" rx="6" fill="var(--pk-tok)"/><text class="pk" x="288" y="215.5" text-anchor="middle">D</text></g>
+<rect class="anim glow" style="animation-name:gl86;stroke:var(--st-compute)" x="246" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk87"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk88"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv89"><rect x="375" y="200" width="18" height="22" rx="6" fill="var(--pk-warn)"/><text class="pk" x="384" y="215.5" text-anchor="middle">C</text></g>
+<g class="anim packet" style="animation-name:rv90"><rect x="397" y="200" width="18" height="22" rx="6" fill="var(--pk-tok)"/><text class="pk" x="406" y="215.5" text-anchor="middle">D</text></g>
+<rect class="anim glow" style="animation-name:gl91;stroke:var(--st-compute)" x="364" y="131" width="106" height="106" rx="14"/>
+<g class="anim packet" style="animation-name:pk92"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk93"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl94;stroke:var(--st-neutral)" x="10" y="309" width="460" height="56" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp95;opacity:0" x="240.0" y="400" text-anchor="middle">EPLB copies busy experts to quieter GPUs: even again</text>
+<text class="anim packet s" style="animation-name:tk96;opacity:0" x="24" y="430" text-anchor="start">layer: 2 jobs</text>
+<text class="anim packet s" style="animation-name:tk97;opacity:0" x="24" y="430" text-anchor="start">layer: 4 jobs (2× slower)</text>
+<text class="anim packet s" style="animation-name:tk98;opacity:0" x="24" y="430" text-anchor="start">layer: 2 jobs</text>
+<text class="rm s" x="240.0" y="420" text-anchor="middle">Each token travels to the GPUs with its 2 experts and back;</text>
+<text class="rm s" x="240.0" y="438" text-anchor="middle">the layer ends when the busiest GPU finishes.</text>
+</svg>
