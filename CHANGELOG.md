@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Animated architecture diagrams: `s2a.flowsvg` draws diagrams where packets travel along the arrows (one SVG each, plays on GitHub and the site, light and dark, a still diagram with numbered steps when motion is off), with specs in `s2a.diagrams`. First three: the [request path](06-inference/request-lifecycle.md) and [tensor and pipeline parallelism](02-distributed/parallelism.md).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
 - [Inference cost](06-inference/inference-cost.md): SLOs, error budgets and goodput, building a small eval set, and pricing models, with `error_budget`, `slo_attainment` and `goodput` in `s2a.economics`.

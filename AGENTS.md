@@ -32,6 +32,8 @@ Widget rules:
 - Pages must still read well as plain text; interactivity adds to the explanation, never replaces it.
 - GPU-heavy work (training, kernels, serving) stays in Colab notebooks or recorded results, since it can't run in a browser.
 
+Diagrams where something moves between parts (requests, tokens, messages, caches) are drawn with `s2a.flowsvg`: add a spec to `s2a.diagrams`, run `python -m s2a.diagrams`, and embed the SVG with full alt text. Keep Mermaid for diagrams where nothing moves (hierarchies, timelines, decision trees, comparisons).
+
 ## Design and UX review
 
 For any change to how the site or a widget looks or behaves, "it works" is not the bar. Before showing it to anyone or opening a pull request:

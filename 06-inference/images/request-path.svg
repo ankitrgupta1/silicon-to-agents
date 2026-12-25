@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 714" width="480" height="714" role="img" aria-labelledby="t d">
+<title id="t">The life of a request, packet by packet</title>
+<desc id="d">Your prompt travels from you through the app backend, the edge and the API gateway, which checks keys and limits, to a router inside a Kubernetes cluster. The router skips the busy model copy and picks the one with room and your prefix cached. That vLLM pod tokenizes and queues the prompt, its GPUs run prefill, and the pod turns the first token back into text and streams it up the same path. Then each decode step sends one more token back, until a stop token; the gateway counts the tokens for billing.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 22.6s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes rv1 { 0%, 53.982% { opacity: 0 } 54.646% { opacity: 1 } 97% { opacity: 1 } 100% { opacity: 1 } }
+  @keyframes pk2 { 0%, 1.770% { transform: translate(240.0px,84.0px); opacity: 0 } 1.858% { opacity: 1 } 3.556% { transform: translate(240.0px,108.0px); opacity: 1 } 3.566% { transform: translate(240.0px,108.0px); opacity: 0 } 4.859% { transform: translate(240.0px,158.0px); opacity: 0 } 4.869% { transform: translate(240.0px,158.0px); opacity: 1 } 6.645% { transform: translate(240.0px,182.0px); opacity: 1 } 6.655% { transform: translate(240.0px,182.0px); opacity: 0 } 7.948% { transform: translate(240.0px,232.0px); opacity: 0 } 7.958% { transform: translate(240.0px,232.0px); opacity: 1 } 9.735% { transform: translate(240.0px,256.0px); opacity: 1 } 10.531%, 100% { transform: translate(240.0px,256.0px); opacity: 0 } }
+  @keyframes cp3 { 0%, 1.327% { opacity: 0 } 1.858%, 10.973% { opacity: 1 } 11.504%, 100% { opacity: 0 } }
+  @keyframes gl4 { 0%, 9.735% { opacity: 0 } 10.398%, 18.805% { opacity: 1 } 19.469%, 100% { opacity: 0 } }
+  @keyframes cp5 { 0%, 11.504% { opacity: 0 } 12.035%, 20.708% { opacity: 1 } 21.239%, 100% { opacity: 0 } }
+  @keyframes pk6 { 0%, 20.354% { transform: translate(240.0px,306.0px); opacity: 0 } 20.442% { opacity: 1 } 22.566% { transform: translate(240.0px,356.0px); opacity: 1 } 23.363%, 100% { transform: translate(240.0px,356.0px); opacity: 0 } }
+  @keyframes gl7 { 0%, 22.566% { opacity: 0 } 23.230%, 30.310% { opacity: 1 } 30.973%, 100% { opacity: 0 } }
+  @keyframes gl8 { 0%, 24.336% { opacity: 0 } 25.000%, 30.310% { opacity: 1 } 30.973%, 100% { opacity: 0 } }
+  @keyframes cp9 { 0%, 21.239% { opacity: 0 } 21.770%, 32.212% { opacity: 1 } 32.743%, 100% { opacity: 0 } }
+  @keyframes pk10 { 0%, 31.858% { transform: translate(130.0px,422.0px); opacity: 0 } 31.947% { opacity: 1 } 34.071% { transform: translate(130.0px,456.0px); opacity: 1 } 34.867%, 100% { transform: translate(130.0px,456.0px); opacity: 0 } }
+  @keyframes gl11 { 0%, 34.071% { opacity: 0 } 34.735%, 41.814% { opacity: 1 } 42.478%, 100% { opacity: 0 } }
+  @keyframes bd12 { 0%, 34.513% { opacity: 0 } 35.398%, 41.593% { opacity: 1 } 42.478%, 100% { opacity: 0 } }
+  @keyframes cp13 { 0%, 32.743% { opacity: 0 } 33.274%, 42.832% { opacity: 1 } 43.363%, 100% { opacity: 0 } }
+  @keyframes pk14 { 0%, 42.920% { transform: translate(130.0px,512.0px); opacity: 0 } 43.009% { opacity: 1 } 45.133% { transform: translate(130.0px,570.0px); opacity: 1 } 45.929%, 100% { transform: translate(130.0px,570.0px); opacity: 0 } }
+  @keyframes gl15 { 0%, 45.133% { opacity: 0 } 45.796%, 52.434% { opacity: 1 } 53.097%, 100% { opacity: 0 } }
+  @keyframes cp16 { 0%, 43.363% { opacity: 0 } 43.894%, 53.451% { opacity: 1 } 53.982%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 53.982% { transform: translate(130.0px,570.0px); opacity: 0 } 54.071% { opacity: 1 } 55.455% { transform: translate(130.0px,512.0px); opacity: 1 } 55.465% { transform: translate(130.0px,512.0px); opacity: 0 } 55.953% { transform: translate(130.0px,456.0px); opacity: 0 } 55.963% { transform: translate(130.0px,456.0px); opacity: 1 } 56.817% { transform: translate(130.0px,422.0px); opacity: 1 } 56.827% { transform: translate(130.0px,422.0px); opacity: 0 } 57.957% { transform: translate(240.0px,356.0px); opacity: 0 } 57.967% { transform: translate(240.0px,356.0px); opacity: 1 } 59.227% { transform: translate(240.0px,306.0px); opacity: 1 } 59.237% { transform: translate(240.0px,306.0px); opacity: 0 } 59.672% { transform: translate(240.0px,256.0px); opacity: 0 } 59.682% { transform: translate(240.0px,256.0px); opacity: 1 } 60.281% { transform: translate(240.0px,232.0px); opacity: 1 } 60.291% { transform: translate(240.0px,232.0px); opacity: 0 } 60.726% { transform: translate(240.0px,182.0px); opacity: 0 } 60.736% { transform: translate(240.0px,182.0px); opacity: 1 } 61.335% { transform: translate(240.0px,158.0px); opacity: 1 } 61.345% { transform: translate(240.0px,158.0px); opacity: 0 } 61.780% { transform: translate(240.0px,108.0px); opacity: 0 } 61.790% { transform: translate(240.0px,108.0px); opacity: 1 } 62.389% { transform: translate(240.0px,84.0px); opacity: 1 } 63.186%, 100% { transform: translate(240.0px,84.0px); opacity: 0 } }
+  @keyframes gl18 { 0%, 63.274% { opacity: 0 } 63.938%, 64.159% { opacity: 1 } 64.823%, 100% { opacity: 0 } }
+  @keyframes pk19 { 0%, 64.602% { transform: translate(130.0px,570.0px); opacity: 0 } 64.690% { opacity: 1 } 65.687% { transform: translate(130.0px,512.0px); opacity: 1 } 65.697% { transform: translate(130.0px,512.0px); opacity: 0 } 66.054% { transform: translate(130.0px,456.0px); opacity: 0 } 66.064% { transform: translate(130.0px,456.0px); opacity: 1 } 66.690% { transform: translate(130.0px,422.0px); opacity: 1 } 66.700% { transform: translate(130.0px,422.0px); opacity: 0 } 67.531% { transform: translate(240.0px,356.0px); opacity: 0 } 67.541% { transform: translate(240.0px,356.0px); opacity: 1 } 68.466% { transform: translate(240.0px,306.0px); opacity: 1 } 68.476% { transform: translate(240.0px,306.0px); opacity: 0 } 68.794% { transform: translate(240.0px,256.0px); opacity: 0 } 68.804% { transform: translate(240.0px,256.0px); opacity: 1 } 69.243% { transform: translate(240.0px,232.0px); opacity: 1 } 69.253% { transform: translate(240.0px,232.0px); opacity: 0 } 69.571% { transform: translate(240.0px,182.0px); opacity: 0 } 69.581% { transform: translate(240.0px,182.0px); opacity: 1 } 70.020% { transform: translate(240.0px,158.0px); opacity: 1 } 70.030% { transform: translate(240.0px,158.0px); opacity: 0 } 70.347% { transform: translate(240.0px,108.0px); opacity: 0 } 70.357% { transform: translate(240.0px,108.0px); opacity: 1 } 70.796% { transform: translate(240.0px,84.0px); opacity: 1 } 71.593%, 100% { transform: translate(240.0px,84.0px); opacity: 0 } }
+  @keyframes gl20 { 0%, 66.372% { opacity: 0 } 67.035%, 67.257% { opacity: 1 } 67.920%, 100% { opacity: 0 } }
+  @keyframes pk21 { 0%, 67.699% { transform: translate(130.0px,570.0px); opacity: 0 } 67.788% { opacity: 1 } 68.785% { transform: translate(130.0px,512.0px); opacity: 1 } 68.795% { transform: translate(130.0px,512.0px); opacity: 0 } 69.151% { transform: translate(130.0px,456.0px); opacity: 0 } 69.161% { transform: translate(130.0px,456.0px); opacity: 1 } 69.788% { transform: translate(130.0px,422.0px); opacity: 1 } 69.798% { transform: translate(130.0px,422.0px); opacity: 0 } 70.628% { transform: translate(240.0px,356.0px); opacity: 0 } 70.638% { transform: translate(240.0px,356.0px); opacity: 1 } 71.564% { transform: translate(240.0px,306.0px); opacity: 1 } 71.574% { transform: translate(240.0px,306.0px); opacity: 0 } 71.891% { transform: translate(240.0px,256.0px); opacity: 0 } 71.901% { transform: translate(240.0px,256.0px); opacity: 1 } 72.340% { transform: translate(240.0px,232.0px); opacity: 1 } 72.350% { transform: translate(240.0px,232.0px); opacity: 0 } 72.668% { transform: translate(240.0px,182.0px); opacity: 0 } 72.678% { transform: translate(240.0px,182.0px); opacity: 1 } 73.117% { transform: translate(240.0px,158.0px); opacity: 1 } 73.127% { transform: translate(240.0px,158.0px); opacity: 0 } 73.445% { transform: translate(240.0px,108.0px); opacity: 0 } 73.455% { transform: translate(240.0px,108.0px); opacity: 1 } 73.894% { transform: translate(240.0px,84.0px); opacity: 1 } 74.690%, 100% { transform: translate(240.0px,84.0px); opacity: 0 } }
+  @keyframes gl22 { 0%, 69.469% { opacity: 0 } 70.133%, 70.354% { opacity: 1 } 71.018%, 100% { opacity: 0 } }
+  @keyframes pk23 { 0%, 70.796% { transform: translate(130.0px,570.0px); opacity: 0 } 70.885% { opacity: 1 } 71.882% { transform: translate(130.0px,512.0px); opacity: 1 } 71.892% { transform: translate(130.0px,512.0px); opacity: 0 } 72.249% { transform: translate(130.0px,456.0px); opacity: 0 } 72.259% { transform: translate(130.0px,456.0px); opacity: 1 } 72.885% { transform: translate(130.0px,422.0px); opacity: 1 } 72.895% { transform: translate(130.0px,422.0px); opacity: 0 } 73.725% { transform: translate(240.0px,356.0px); opacity: 0 } 73.735% { transform: translate(240.0px,356.0px); opacity: 1 } 74.661% { transform: translate(240.0px,306.0px); opacity: 1 } 74.671% { transform: translate(240.0px,306.0px); opacity: 0 } 74.989% { transform: translate(240.0px,256.0px); opacity: 0 } 74.999% { transform: translate(240.0px,256.0px); opacity: 1 } 75.438% { transform: translate(240.0px,232.0px); opacity: 1 } 75.448% { transform: translate(240.0px,232.0px); opacity: 0 } 75.765% { transform: translate(240.0px,182.0px); opacity: 0 } 75.775% { transform: translate(240.0px,182.0px); opacity: 1 } 76.214% { transform: translate(240.0px,158.0px); opacity: 1 } 76.224% { transform: translate(240.0px,158.0px); opacity: 0 } 76.542% { transform: translate(240.0px,108.0px); opacity: 0 } 76.552% { transform: translate(240.0px,108.0px); opacity: 1 } 76.991% { transform: translate(240.0px,84.0px); opacity: 1 } 77.788%, 100% { transform: translate(240.0px,84.0px); opacity: 0 } }
+  @keyframes gl24 { 0%, 72.566% { opacity: 0 } 73.230%, 73.451% { opacity: 1 } 74.115%, 100% { opacity: 0 } }
+  @keyframes pk25 { 0%, 73.894% { transform: translate(130.0px,570.0px); opacity: 0 } 73.982% { opacity: 1 } 74.979% { transform: translate(130.0px,512.0px); opacity: 1 } 74.989% { transform: translate(130.0px,512.0px); opacity: 0 } 75.346% { transform: translate(130.0px,456.0px); opacity: 0 } 75.356% { transform: translate(130.0px,456.0px); opacity: 1 } 75.982% { transform: translate(130.0px,422.0px); opacity: 1 } 75.992% { transform: translate(130.0px,422.0px); opacity: 0 } 76.823% { transform: translate(240.0px,356.0px); opacity: 0 } 76.833% { transform: translate(240.0px,356.0px); opacity: 1 } 77.758% { transform: translate(240.0px,306.0px); opacity: 1 } 77.768% { transform: translate(240.0px,306.0px); opacity: 0 } 78.086% { transform: translate(240.0px,256.0px); opacity: 0 } 78.096% { transform: translate(240.0px,256.0px); opacity: 1 } 78.535% { transform: translate(240.0px,232.0px); opacity: 1 } 78.545% { transform: translate(240.0px,232.0px); opacity: 0 } 78.863% { transform: translate(240.0px,182.0px); opacity: 0 } 78.873% { transform: translate(240.0px,182.0px); opacity: 1 } 79.312% { transform: translate(240.0px,158.0px); opacity: 1 } 79.322% { transform: translate(240.0px,158.0px); opacity: 0 } 79.639% { transform: translate(240.0px,108.0px); opacity: 0 } 79.649% { transform: translate(240.0px,108.0px); opacity: 1 } 80.088% { transform: translate(240.0px,84.0px); opacity: 1 } 80.885%, 100% { transform: translate(240.0px,84.0px); opacity: 0 } }
+  @keyframes gl26 { 0%, 75.664% { opacity: 0 } 76.327%, 76.549% { opacity: 1 } 77.212%, 100% { opacity: 0 } }
+  @keyframes pk27 { 0%, 76.991% { transform: translate(130.0px,570.0px); opacity: 0 } 77.080% { opacity: 1 } 78.077% { transform: translate(130.0px,512.0px); opacity: 1 } 78.087% { transform: translate(130.0px,512.0px); opacity: 0 } 78.443% { transform: translate(130.0px,456.0px); opacity: 0 } 78.453% { transform: translate(130.0px,456.0px); opacity: 1 } 79.080% { transform: translate(130.0px,422.0px); opacity: 1 } 79.090% { transform: translate(130.0px,422.0px); opacity: 0 } 79.920% { transform: translate(240.0px,356.0px); opacity: 0 } 79.930% { transform: translate(240.0px,356.0px); opacity: 1 } 80.856% { transform: translate(240.0px,306.0px); opacity: 1 } 80.866% { transform: translate(240.0px,306.0px); opacity: 0 } 81.183% { transform: translate(240.0px,256.0px); opacity: 0 } 81.193% { transform: translate(240.0px,256.0px); opacity: 1 } 81.632% { transform: translate(240.0px,232.0px); opacity: 1 } 81.642% { transform: translate(240.0px,232.0px); opacity: 0 } 81.960% { transform: translate(240.0px,182.0px); opacity: 0 } 81.970% { transform: translate(240.0px,182.0px); opacity: 1 } 82.409% { transform: translate(240.0px,158.0px); opacity: 1 } 82.419% { transform: translate(240.0px,158.0px); opacity: 0 } 82.737% { transform: translate(240.0px,108.0px); opacity: 0 } 82.747% { transform: translate(240.0px,108.0px); opacity: 1 } 83.186% { transform: translate(240.0px,84.0px); opacity: 1 } 83.982%, 100% { transform: translate(240.0px,84.0px); opacity: 0 } }
+  @keyframes bd28 { 0%, 54.867% { opacity: 0 } 55.752%, 61.947% { opacity: 1 } 62.832%, 100% { opacity: 0 } }
+  @keyframes cp29 { 0%, 53.982% { opacity: 0 } 54.513%, 64.071% { opacity: 1 } 64.602%, 100% { opacity: 0 } }
+  @keyframes bd30 { 0%, 62.389% { opacity: 0 } 63.274%, 70.354% { opacity: 1 } 71.239%, 100% { opacity: 0 } }
+  @keyframes bd31 { 0%, 70.796% { opacity: 0 } 71.681%, 79.646% { opacity: 1 } 80.531%, 100% { opacity: 0 } }
+  @keyframes cp32 { 0%, 64.602% { opacity: 0 } 65.133%, 82.655% { opacity: 1 } 83.186%, 100% { opacity: 0 } }
+  @keyframes wd33 { 0%, 62.389% { fill-opacity: 0 } 62.920%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd34 { 0%, 70.796% { fill-opacity: 0 } 71.327%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd35 { 0%, 73.894% { fill-opacity: 0 } 74.425%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd36 { 0%, 76.991% { fill-opacity: 0 } 77.522%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd37 { 0%, 80.088% { fill-opacity: 0 } 80.619%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd38 { 0%, 83.186% { fill-opacity: 0 } 83.717%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes gl39 { 0%, 84.071% { opacity: 0 } 84.735%, 89.602% { opacity: 1 } 90.265%, 100% { opacity: 0 } }
+  @keyframes cp40 { 0%, 83.186% { opacity: 0 } 83.717%, 95.044% { opacity: 1 } 95.575%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="714" fill="var(--bg)"/>
+<rect x="14" y="330" width="452" height="316" rx="16" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="26" y="349">Kubernetes cluster (e.g. AKS)</text>
+<path class="edge" d="M240.0 84.0 L240.0 108.0" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path class="edge" d="M240.0 158.0 L240.0 182.0" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path class="edge" d="M240.0 232.0 L240.0 256.0" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path class="edge" d="M240.0 306.0 L240.0 356.0" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path class="edge" d="M130.0 422.0 L130.0 456.0" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path class="edge d" d="M350.0 422.0 L350.0 456.0" marker-end="url(#arr)"/>
+<path class="edge" d="M130.0 512.0 L130.0 570.0" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path class="edge d" d="M350.0 512.0 L350.0 570.0" marker-end="url(#arr)"/>
+<rect x="70" y="14" width="340" height="70" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="35.0" text-anchor="middle">You</text>
+<rect x="70" y="108" width="340" height="50" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="129.0" text-anchor="middle">App backend</text>
+<text class="s m" x="240.0" y="147.0" text-anchor="middle">the product&#x27;s own servers</text>
+<rect x="70" y="182" width="340" height="50" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="240.0" y="203.0" text-anchor="middle">Edge</text>
+<text class="s m" x="240.0" y="221.0" text-anchor="middle">e.g. Azure Front Door</text>
+<rect x="70" y="256" width="340" height="50" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="240.0" y="277.0" text-anchor="middle">API gateway</text>
+<text class="s m" x="240.0" y="295.0" text-anchor="middle">keys, rate and token limits</text>
+<rect x="70" y="356" width="340" height="66" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="240.0" y="376.0" text-anchor="middle">Router (CPU node)</text>
+<text class="s m" x="240.0" y="394.0" text-anchor="middle">picks a copy: load + cached prefix</text>
+<text class="s m" x="240.0" y="412.0" text-anchor="middle">e.g. llm-d, NVIDIA Dynamo</text>
+<rect x="30" y="456" width="200" height="56" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="130.0" y="480.0" text-anchor="middle">vLLM pod · copy 1</text>
+<text class="s m" x="130.0" y="498.0" text-anchor="middle">tokenize · queue · batch</text>
+<rect x="250" y="456" width="200" height="56" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="350.0" y="480.0" text-anchor="middle">vLLM pod · copy 2</text>
+<text class="s m" x="350.0" y="498.0" text-anchor="middle">busy · no cached prefix</text>
+<rect x="30" y="570" width="200" height="56" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="130.0" y="594.0" text-anchor="middle">Its node&#x27;s 8 GPUs</text>
+<text class="s m" x="130.0" y="612.0" text-anchor="middle">prefill, then decode</text>
+<rect x="250" y="570" width="200" height="56" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="350.0" y="594.0" text-anchor="middle">8 GPUs</text>
+<text class="s m" x="350.0" y="612.0" text-anchor="middle">full with other requests</text>
+<g class="anim" style="animation-name:rv1"><text class="s m" x="256" y="101">↑ 7: tokens come back up</text></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/><rect x="12" y="-10" width="55.6" height="20" rx="10" fill="var(--pk-req)"/><text x="39.8" y="4.5" text-anchor="middle" class="pk">prompt</text></g>
+<text class="anim cap caption" style="animation-name:cp3;opacity:0" x="240.0" y="692" text-anchor="middle">Your prompt goes out through the app and the edge</text>
+<rect class="anim glow" style="animation-name:gl4;stroke:var(--st-net)" x="67" y="253" width="346" height="56" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp5;opacity:0" x="240.0" y="692" text-anchor="middle">Gateway: checks your key, rate and token limits</text>
+<g class="anim packet" style="animation-name:pk6"><circle r="7" fill="var(--pk-req)"/><rect x="12" y="-10" width="55.6" height="20" rx="10" fill="var(--pk-req)"/><text x="39.8" y="4.5" text-anchor="middle" class="pk">prompt</text></g>
+<rect class="anim glow" style="animation-name:gl7;stroke:var(--st-net)" x="67" y="353" width="346" height="72" rx="14"/>
+<rect class="anim glow" style="animation-name:gl8;stroke:var(--st-memory)" x="247" y="453" width="206" height="62" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp9;opacity:0" x="240.0" y="692" text-anchor="middle">Router: skips the busy copy, picks the one with your prefix</text>
+<g class="anim packet" style="animation-name:pk10"><circle r="7" fill="var(--pk-req)"/><rect x="12" y="-10" width="55.6" height="20" rx="10" fill="var(--pk-req)"/><text x="39.8" y="4.5" text-anchor="middle" class="pk">prompt</text></g>
+<rect class="anim glow" style="animation-name:gl11;stroke:var(--st-compute)" x="27" y="453" width="206" height="62" rx="14"/>
+<g class="anim" style="animation-name:bd12;opacity:0"><rect x="168.8" y="515" width="53.2" height="22" rx="11" fill="var(--pk-warn)"/><text x="195.4" y="530.5" text-anchor="middle" class="pk">queued</text></g>
+<text class="anim cap caption" style="animation-name:cp13;opacity:0" x="240.0" y="692" text-anchor="middle">Pod: tokenizes it and queues it until memory is free</text>
+<g class="anim packet" style="animation-name:pk14"><circle r="7" fill="var(--pk-req)"/><rect x="12" y="-10" width="63.2" height="20" rx="10" fill="var(--pk-req)"/><text x="43.6" y="4.5" text-anchor="middle" class="pk">prefill</text></g>
+<rect class="anim glow" style="animation-name:gl15;stroke:var(--st-compute)" x="27" y="567" width="206" height="62" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp16;opacity:0" x="240.0" y="692" text-anchor="middle">GPUs: prefill reads the whole prompt in one pass</text>
+<g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl18;stroke:var(--st-compute)" x="27" y="567" width="206" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk19"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl20;stroke:var(--st-compute)" x="27" y="567" width="206" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk21"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl22;stroke:var(--st-compute)" x="27" y="567" width="206" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk23"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl24;stroke:var(--st-compute)" x="27" y="567" width="206" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk25"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl26;stroke:var(--st-compute)" x="27" y="567" width="206" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk27"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim" style="animation-name:bd28;opacity:0"><rect x="36.0" y="515" width="82.0" height="22" rx="11" fill="var(--pk-tok)"/><text x="77.0" y="530.5" text-anchor="middle" class="pk">detokenize</text></g>
+<text class="anim cap caption" style="animation-name:cp29;opacity:0" x="240.0" y="692" text-anchor="middle">7: the pod streams the first token back up</text>
+<g class="anim" style="animation-name:bd30;opacity:0"><rect x="257.2" y="1" width="146.8" height="22" rx="11" fill="var(--pk-tok)"/><text x="330.6" y="16.5" text-anchor="middle" class="pk">time to first token</text></g>
+<g class="anim" style="animation-name:bd31;opacity:0"><rect x="257.2" y="1" width="146.8" height="22" rx="11" fill="var(--pk-tok)"/><text x="330.6" y="16.5" text-anchor="middle" class="pk">time between tokens</text></g>
+<text class="anim cap caption" style="animation-name:cp32;opacity:0" x="240.0" y="692" text-anchor="middle">Decode: one pass per token for the whole batch</text>
+<text class="s" x="88" y="62"><tspan class="anim" style="animation-name:wd33">Here&#x27;s </tspan><tspan class="anim" style="animation-name:wd34">your </tspan><tspan class="anim" style="animation-name:wd35">discharge </tspan><tspan class="anim" style="animation-name:wd36">summary: </tspan><tspan class="anim" style="animation-name:wd37">the </tspan><tspan class="anim" style="animation-name:wd38">patient… </tspan></text>
+<rect class="anim glow" style="animation-name:gl39;stroke:var(--st-net)" x="67" y="253" width="346" height="56" rx="14"/>
+<text class="anim cap caption" style="animation-name:cp40;opacity:0" x="240.0" y="692" text-anchor="middle">Stop token: done. The gateway counts the tokens</text>
+<circle class="num" cx="240.0" cy="96.0" r="9"/><text class="numt" x="240.0" y="100.0" text-anchor="middle">1</text>
+<circle class="num" cx="240.0" cy="170.0" r="9"/><text class="numt" x="240.0" y="174.0" text-anchor="middle">2</text>
+<circle class="num" cx="240.0" cy="244.0" r="9"/><text class="numt" x="240.0" y="248.0" text-anchor="middle">3</text>
+<circle class="num" cx="240.0" cy="331.0" r="9"/><text class="numt" x="240.0" y="335.0" text-anchor="middle">4</text>
+<circle class="num" cx="130.0" cy="439.0" r="9"/><text class="numt" x="130.0" y="443.0" text-anchor="middle">5</text>
+<circle class="num" cx="130.0" cy="541.0" r="9"/><text class="numt" x="130.0" y="545.0" text-anchor="middle">6</text>
+<text class="rm s" x="240.0" y="682" text-anchor="middle">1–6: out through the gateway; the router skips the busy copy;</text>
+<text class="rm s" x="240.0" y="700" text-anchor="middle">the GPUs prefill. 7: tokens stream back up, one per decode step.</text>
+</svg>
