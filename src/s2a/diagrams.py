@@ -306,10 +306,12 @@ def expert_parallel() -> Diagram:
     d.caption(t2 + 1.6, e2 + 1.6, "The rest wait: the layer ends when GPU 0 does", y=400)
     t3 = e2 + 1.9
     # EPLB: copy expert 0 to GPU 3 and expert 8 to GPU 1, then run the same tokens again
-    d.packet("g0", "g3", t=t3, dur=1.0, label="copy E0", color="warn", via_boxes=("g1", "g2"))
-    d.packet("g0", "g1", t=t3 + 0.2, dur=0.6, label="E8", color="warn")
+    for g, x in enumerate(xs):                   # anchors in the empty chip row, so copies don't cover the labels
+        d.box(f"row{g}", x + 10, 200, 80, 22, "", "", kind="hidden")
+    d.packet("row0", "row3", t=t3, dur=1.0, label="copy E0", color="warn", via_boxes=("row1", "row2"))
+    d.packet("row0", "row1", t=t3 + 0.15, dur=0.5, label="copy E8", color="warn")
     for g, tag in ((3, "+E0"), (1, "+E8")):
-        d.reveal(f'<text class="s" x="{xs[g] + 50}" y="{134 + 57}" text-anchor="middle" style="fill:var(--pk-warn);font-weight:700">'
+        d.reveal(f'<text class="s" x="{xs[g] + 50}" y="{134 + 57}" text-anchor="middle" style="font-weight:700">'
                  f'{tag} copy</text>', t3 + 1.0, d.loop - t3 - 1.2)
     e3 = run(t3 + 1.3, eplb)
     d.caption(t3 - 0.2, t3 + 1.6, "EPLB copies busy experts 0 and 8 to GPUs 3 and 1", y=400)
@@ -397,8 +399,9 @@ def moe_layer() -> Diagram:
     layer(7.2, 2, picks[1], logits[1])
     d.caption(7.2, 10.5, "Next layer: the same token is routed afresh", y=490)
     d.caption(10.5, 14.1, f"This time E{a2 + 1} and E{b2 + 1}. Every expert is still stored", y=490)
-    d.still(f"Layer 1: it keeps E{a1 + 1} ({w1}) and E{b1 + 1} ({w2}); the rest stay idle.")
-    d.still(f"Each layer routes afresh: in layer 2 it picks E{a2 + 1} and E{b2 + 1}.")
+    d.still("1. Attention, then the router: softmax over its top 2 scores.")
+    d.still(f"2. E{a1 + 1} ({w1}), E{b1 + 1} ({w2}) and the shared expert run; the rest idle.")
+    d.still(f"3. Each layer routes afresh: layer 2 picks E{a2 + 1} and E{b2 + 1}.")
     return d
 
 
@@ -466,14 +469,14 @@ def disaggregation() -> Diagram:
     d.caption(3.7, 5.0, "Its KV cache and first token go GPU to GPU", y=500)
     d.caption(5.0, 7.0, "The decode pool streams the rest of the reply", y=500)
     # 2 and 3. short, or mostly cached: straight to decode, which prefills it itself
-    for (lab, _, _, col), t0, eng in ((reqs[1], 7.2, "d1"), (reqs[2], 10.0, "d2")):
-        name(lab, col, t0 - 0.2)
+    for (lab, _, _, col), t0, eng, busy in ((reqs[1], 7.2, "d1", 1.2), (reqs[2], 10.0, "d2", 1.8)):
+        name(lab, col, t0 if eng == "d2" else t0 - 0.2)
         d.packet("in", "rt", t=t0, dur=0.45, color=col)
         d.glow("rt", t0 + 0.45, 0.7)
         d.packet("rt", "dec", t=t0 + 1.15, dur=0.45, color=col)
-        d.glow(eng, t0 + 1.6, 1.8)
+        d.glow(eng, t0 + 1.6, busy)
         stream(t0 + 1.9, 3)
-    d.badge("d1", 8.9, 1.2, "prefills here", color="warn", dx=20, dy=64)
+    d.badge("d1", 8.85, 1.0, "prefills here", color="warn", dx=20, dy=64)
     d.badge("d2", 11.7, 1.2, "prefix cached", color="net", dx=0, dy=64)
     d.caption(7.0, 10.0, "A short prompt goes straight to decode: no copy", y=500)
     d.caption(10.0, 12.9, "So does one whose prefix is already cached", y=500)
@@ -493,8 +496,9 @@ def disaggregation() -> Diagram:
     d.ticker(240, 534, [(0, 15.0, f"layout: {before}"), (15.0, end, f"layout: {after}")], cls="s", anchor="middle")
     d.caption(12.9, 14.0, "Prompts got shorter: the planner sees it", y=500)
     d.caption(14.0, d.loop - 0.2, f"It moves an engine to decode: {before} → {after}", y=500)
-    d.still("Long, uncached prompts: prefill pool, then KV copied to decode.")
-    d.still(f"Short or cached ones go straight to decode. {before} → {after}.")
+    d.still("1. Long, uncached: prefill pool, then KV copied to decode.")
+    d.still("2. Short or cached: straight to decode, which prefills it.")
+    d.still(f"3. The planner resizes the pools: {before} → {after}.")
     return d
 
 TARGETS = {

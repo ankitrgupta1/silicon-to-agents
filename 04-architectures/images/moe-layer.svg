@@ -170,6 +170,7 @@
 <g class="anim packet" style="animation-name:pk52"><circle r="7" fill="var(--pk-req)"/></g>
 <text class="anim cap caption" style="animation-name:cp53;opacity:0" x="240.0" y="490" text-anchor="middle">Next layer: the same token is routed afresh</text>
 <text class="anim cap caption" style="animation-name:cp54;opacity:0" x="240.0" y="490" text-anchor="middle">This time E1 and E3. Every expert is still stored</text>
-<text class="rm s" x="240.0" y="496" text-anchor="middle">Layer 1: it keeps E2 (0.6) and E4 (0.4); the rest stay idle.</text>
-<text class="rm s" x="240.0" y="514" text-anchor="middle">Each layer routes afresh: in layer 2 it picks E1 and E3.</text>
+<text class="rm s" x="240.0" y="478" text-anchor="middle">1. Attention, then the router: softmax over its top 2 scores.</text>
+<text class="rm s" x="240.0" y="496" text-anchor="middle">2. E2 (0.6), E4 (0.4) and the shared expert run; the rest idle.</text>
+<text class="rm s" x="240.0" y="514" text-anchor="middle">3. Each layer routes afresh: layer 2 picks E1 and E3.</text>
 </svg>
