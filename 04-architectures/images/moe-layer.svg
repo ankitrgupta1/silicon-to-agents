@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 528" width="480" height="528" role="img" aria-labelledby="t d">
+<title id="t">Inside one MoE layer: the router picks 2 experts per token</title>
+<desc id="d">A token&#x27;s hidden state goes through attention, which every token shares. The router gives each of the experts a score and keeps the top two: in layer 1, expert 2 with weight 0.6 and expert 4 with weight 0.4. Only those two run, plus a shared expert that some models always use; the other experts do no work for this token but are still stored. Their outputs are added with the weights. In layer 2 the same token is routed afresh and picks experts 1 and 3.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 14.4s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes tk1 { 0%, 2.083% { opacity: 0 } 2.084%, 50.000% { opacity: 1 } 50.001%, 100% { opacity: 0 } }
+  @keyframes pk2 { 0%, 2.083% { transform: translate(188.0px,52.0px); opacity: 0 } 2.222% { opacity: 1 } 5.208% { transform: translate(188.0px,78.0px); opacity: 1 } 6.458%, 100% { transform: translate(188.0px,78.0px); opacity: 0 } }
+  @keyframes gl3 { 0%, 5.208% { opacity: 0 } 6.250%, 10.417% { opacity: 1 } 11.458%, 100% { opacity: 0 } }
+  @keyframes pk4 { 0%, 11.458% { transform: translate(188.0px,122.0px); opacity: 0 } 11.597% { opacity: 1 } 14.236% { transform: translate(188.0px,150.0px); opacity: 1 } 15.486%, 100% { transform: translate(188.0px,150.0px); opacity: 0 } }
+  @keyframes gl5 { 0%, 14.236% { opacity: 0 } 15.278%, 20.833% { opacity: 1 } 21.875%, 100% { opacity: 0 } }
+  @keyframes rv6 { 0%, 15.278% { opacity: 0 } 16.319% { opacity: 1 } 24.306% { opacity: 1 } 25.347%, 100% { opacity: 0 } }
+  @keyframes rv7 { 0%, 15.278% { opacity: 0 } 16.319% { opacity: 1 } 24.306% { opacity: 1 } 25.347%, 100% { opacity: 0 } }
+  @keyframes rv8 { 0%, 15.278% { opacity: 0 } 16.319% { opacity: 1 } 24.306% { opacity: 1 } 25.347%, 100% { opacity: 0 } }
+  @keyframes rv9 { 0%, 15.278% { opacity: 0 } 16.319% { opacity: 1 } 24.306% { opacity: 1 } 25.347%, 100% { opacity: 0 } }
+  @keyframes rv10 { 0%, 15.278% { opacity: 0 } 16.319% { opacity: 1 } 24.306% { opacity: 1 } 25.347%, 100% { opacity: 0 } }
+  @keyframes rv11 { 0%, 15.278% { opacity: 0 } 16.319% { opacity: 1 } 24.306% { opacity: 1 } 25.347%, 100% { opacity: 0 } }
+  @keyframes pk12 { 0%, 21.875% { transform: translate(188.0px,200.0px); opacity: 0 } 22.014% { opacity: 1 } 22.409% { transform: translate(188.0px,220.0px); opacity: 1 } 24.813% { transform: translate(98.0px,220.0px); opacity: 1 } 25.347% { transform: translate(98.0px,240.0px); opacity: 1 } 26.597%, 100% { transform: translate(98.0px,240.0px); opacity: 0 } }
+  @keyframes gl13 { 0%, 25.347% { opacity: 0 } 26.389%, 33.333% { opacity: 1 } 34.375%, 100% { opacity: 0 } }
+  @keyframes rv14 { 0%, 25.347% { opacity: 0 } 26.389% { opacity: 1 } 42.361% { opacity: 1 } 43.403%, 100% { opacity: 0 } }
+  @keyframes pk15 { 0%, 34.375% { transform: translate(98.0px,304.0px); opacity: 0 } 34.514% { opacity: 1 } 34.927% { transform: translate(98.0px,325.0px); opacity: 1 } 37.295% { transform: translate(188.0px,325.0px); opacity: 1 } 37.847% { transform: translate(188.0px,346.0px); opacity: 1 } 39.097%, 100% { transform: translate(188.0px,346.0px); opacity: 0 } }
+  @keyframes pk16 { 0%, 21.875% { transform: translate(188.0px,200.0px); opacity: 0 } 22.014% { opacity: 1 } 22.867% { transform: translate(188.0px,220.0px); opacity: 1 } 24.355% { transform: translate(218.0px,220.0px); opacity: 1 } 25.347% { transform: translate(218.0px,240.0px); opacity: 1 } 26.597%, 100% { transform: translate(218.0px,240.0px); opacity: 0 } }
+  @keyframes gl17 { 0%, 25.347% { opacity: 0 } 26.389%, 33.333% { opacity: 1 } 34.375%, 100% { opacity: 0 } }
+  @keyframes rv18 { 0%, 25.347% { opacity: 0 } 26.389% { opacity: 1 } 42.361% { opacity: 1 } 43.403%, 100% { opacity: 0 } }
+  @keyframes pk19 { 0%, 34.375% { transform: translate(218.0px,304.0px); opacity: 0 } 34.514% { opacity: 1 } 35.388% { transform: translate(218.0px,325.0px); opacity: 1 } 36.834% { transform: translate(188.0px,325.0px); opacity: 1 } 37.847% { transform: translate(188.0px,346.0px); opacity: 1 } 39.097%, 100% { transform: translate(188.0px,346.0px); opacity: 0 } }
+  @keyframes pk20 { 0%, 11.458% { transform: translate(318.0px,100.0px); opacity: 0 } 11.597% { opacity: 1 } 14.151% { transform: translate(424.0px,100.0px); opacity: 1 } 17.708% { transform: translate(424.0px,240.0px); opacity: 1 } 18.958%, 100% { transform: translate(424.0px,240.0px); opacity: 0 } }
+  @keyframes gl21 { 0%, 25.347% { opacity: 0 } 26.389%, 33.333% { opacity: 1 } 34.375%, 100% { opacity: 0 } }
+  @keyframes pk22 { 0%, 34.375% { transform: translate(424.0px,304.0px); opacity: 0 } 34.514% { opacity: 1 } 35.433% { transform: translate(424.0px,368.0px); opacity: 1 } 37.847% { transform: translate(278.0px,368.0px); opacity: 1 } 39.097%, 100% { transform: translate(278.0px,368.0px); opacity: 0 } }
+  @keyframes gl23 { 0%, 37.847% { opacity: 0 } 38.889%, 42.361% { opacity: 1 } 43.403%, 100% { opacity: 0 } }
+  @keyframes pk24 { 0%, 43.403% { transform: translate(188.0px,390.0px); opacity: 0 } 43.542% { opacity: 1 } 46.181% { transform: translate(188.0px,416.0px); opacity: 1 } 47.431%, 100% { transform: translate(188.0px,416.0px); opacity: 0 } }
+  @keyframes cp25 { 0%, 1.389% { opacity: 0 } 2.222%, 11.319% { opacity: 1 } 12.153%, 100% { opacity: 0 } }
+  @keyframes cp26 { 0%, 12.153% { opacity: 0 } 12.986%, 22.431% { opacity: 1 } 23.264%, 100% { opacity: 0 } }
+  @keyframes cp27 { 0%, 23.264% { opacity: 0 } 24.097%, 40.139% { opacity: 1 } 40.972%, 100% { opacity: 0 } }
+  @keyframes cp28 { 0%, 40.972% { opacity: 0 } 41.806%, 49.167% { opacity: 1 } 50.000%, 100% { opacity: 0 } }
+  @keyframes tk29 { 0%, 50.000% { opacity: 0 } 50.001%, 97.917% { opacity: 1 } 97.918%, 100% { opacity: 0 } }
+  @keyframes pk30 { 0%, 50.000% { transform: translate(188.0px,52.0px); opacity: 0 } 50.139% { opacity: 1 } 53.125% { transform: translate(188.0px,78.0px); opacity: 1 } 54.375%, 100% { transform: translate(188.0px,78.0px); opacity: 0 } }
+  @keyframes gl31 { 0%, 53.125% { opacity: 0 } 54.167%, 58.333% { opacity: 1 } 59.375%, 100% { opacity: 0 } }
+  @keyframes pk32 { 0%, 59.375% { transform: translate(188.0px,122.0px); opacity: 0 } 59.514% { opacity: 1 } 62.153% { transform: translate(188.0px,150.0px); opacity: 1 } 63.403%, 100% { transform: translate(188.0px,150.0px); opacity: 0 } }
+  @keyframes gl33 { 0%, 62.153% { opacity: 0 } 63.194%, 68.750% { opacity: 1 } 69.792%, 100% { opacity: 0 } }
+  @keyframes rv34 { 0%, 63.194% { opacity: 0 } 64.236% { opacity: 1 } 72.222% { opacity: 1 } 73.264%, 100% { opacity: 0 } }
+  @keyframes rv35 { 0%, 63.194% { opacity: 0 } 64.236% { opacity: 1 } 72.222% { opacity: 1 } 73.264%, 100% { opacity: 0 } }
+  @keyframes rv36 { 0%, 63.194% { opacity: 0 } 64.236% { opacity: 1 } 72.222% { opacity: 1 } 73.264%, 100% { opacity: 0 } }
+  @keyframes rv37 { 0%, 63.194% { opacity: 0 } 64.236% { opacity: 1 } 72.222% { opacity: 1 } 73.264%, 100% { opacity: 0 } }
+  @keyframes rv38 { 0%, 63.194% { opacity: 0 } 64.236% { opacity: 1 } 72.222% { opacity: 1 } 73.264%, 100% { opacity: 0 } }
+  @keyframes rv39 { 0%, 63.194% { opacity: 0 } 64.236% { opacity: 1 } 72.222% { opacity: 1 } 73.264%, 100% { opacity: 0 } }
+  @keyframes pk40 { 0%, 69.792% { transform: translate(188.0px,200.0px); opacity: 0 } 69.931% { opacity: 1 } 70.157% { transform: translate(188.0px,220.0px); opacity: 1 } 72.898% { transform: translate(38.0px,220.0px); opacity: 1 } 73.264% { transform: translate(38.0px,240.0px); opacity: 1 } 74.514%, 100% { transform: translate(38.0px,240.0px); opacity: 0 } }
+  @keyframes gl41 { 0%, 73.264% { opacity: 0 } 74.306%, 81.250% { opacity: 1 } 82.292%, 100% { opacity: 0 } }
+  @keyframes rv42 { 0%, 73.264% { opacity: 0 } 74.306% { opacity: 1 } 90.278% { opacity: 1 } 91.319%, 100% { opacity: 0 } }
+  @keyframes pk43 { 0%, 82.292% { transform: translate(38.0px,304.0px); opacity: 0 } 82.431% { opacity: 1 } 82.671% { transform: translate(38.0px,325.0px); opacity: 1 } 85.384% { transform: translate(188.0px,325.0px); opacity: 1 } 85.764% { transform: translate(188.0px,346.0px); opacity: 1 } 87.014%, 100% { transform: translate(188.0px,346.0px); opacity: 0 } }
+  @keyframes pk44 { 0%, 69.792% { transform: translate(188.0px,200.0px); opacity: 0 } 69.931% { opacity: 1 } 70.784% { transform: translate(188.0px,220.0px); opacity: 1 } 72.272% { transform: translate(158.0px,220.0px); opacity: 1 } 73.264% { transform: translate(158.0px,240.0px); opacity: 1 } 74.514%, 100% { transform: translate(158.0px,240.0px); opacity: 0 } }
+  @keyframes gl45 { 0%, 73.264% { opacity: 0 } 74.306%, 81.250% { opacity: 1 } 82.292%, 100% { opacity: 0 } }
+  @keyframes rv46 { 0%, 73.264% { opacity: 0 } 74.306% { opacity: 1 } 90.278% { opacity: 1 } 91.319%, 100% { opacity: 0 } }
+  @keyframes pk47 { 0%, 82.292% { transform: translate(158.0px,304.0px); opacity: 0 } 82.431% { opacity: 1 } 83.304% { transform: translate(158.0px,325.0px); opacity: 1 } 84.751% { transform: translate(188.0px,325.0px); opacity: 1 } 85.764% { transform: translate(188.0px,346.0px); opacity: 1 } 87.014%, 100% { transform: translate(188.0px,346.0px); opacity: 0 } }
+  @keyframes pk48 { 0%, 59.375% { transform: translate(318.0px,100.0px); opacity: 0 } 59.514% { opacity: 1 } 62.068% { transform: translate(424.0px,100.0px); opacity: 1 } 65.625% { transform: translate(424.0px,240.0px); opacity: 1 } 66.875%, 100% { transform: translate(424.0px,240.0px); opacity: 0 } }
+  @keyframes gl49 { 0%, 73.264% { opacity: 0 } 74.306%, 81.250% { opacity: 1 } 82.292%, 100% { opacity: 0 } }
+  @keyframes pk50 { 0%, 82.292% { transform: translate(424.0px,304.0px); opacity: 0 } 82.431% { opacity: 1 } 83.350% { transform: translate(424.0px,368.0px); opacity: 1 } 85.764% { transform: translate(278.0px,368.0px); opacity: 1 } 87.014%, 100% { transform: translate(278.0px,368.0px); opacity: 0 } }
+  @keyframes gl51 { 0%, 85.764% { opacity: 0 } 86.806%, 90.278% { opacity: 1 } 91.319%, 100% { opacity: 0 } }
+  @keyframes pk52 { 0%, 91.319% { transform: translate(188.0px,390.0px); opacity: 0 } 91.458% { opacity: 1 } 94.097% { transform: translate(188.0px,416.0px); opacity: 1 } 95.347%, 100% { transform: translate(188.0px,416.0px); opacity: 0 } }
+  @keyframes cp53 { 0%, 50.000% { opacity: 0 } 50.833%, 72.083% { opacity: 1 } 72.917%, 100% { opacity: 0 } }
+  @keyframes cp54 { 0%, 72.917% { opacity: 0 } 73.750%, 97.083% { opacity: 1 } 97.917%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="528" fill="var(--bg)"/>
+<path class="edge" d="M188.0 52.0 L188.0 78.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 122.0 L188.0 150.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 200.0 L188.0 220.0 L38.0 220.0 L38.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M38.0 304.0 L38.0 325.0 L188.0 325.0 L188.0 346.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 200.0 L188.0 220.0 L98.0 220.0 L98.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M98.0 304.0 L98.0 325.0 L188.0 325.0 L188.0 346.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 200.0 L188.0 220.0 L158.0 220.0 L158.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M158.0 304.0 L158.0 325.0 L188.0 325.0 L188.0 346.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 200.0 L188.0 220.0 L218.0 220.0 L218.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M218.0 304.0 L218.0 325.0 L188.0 325.0 L188.0 346.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 200.0 L188.0 220.0 L278.0 220.0 L278.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M278.0 304.0 L278.0 325.0 L188.0 325.0 L188.0 346.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 200.0 L188.0 220.0 L338.0 220.0 L338.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M338.0 304.0 L338.0 325.0 L188.0 325.0 L188.0 346.0" marker-end="url(#arr)"/>
+<path class="edge" d="M318.0 100.0 L424.0 100.0 L424.0 240.0" marker-end="url(#arr)"/>
+<path class="edge" d="M424.0 304.0 L424.0 368.0 L278.0 368.0" marker-end="url(#arr)"/>
+<path class="edge" d="M188.0 390.0 L188.0 416.0" marker-end="url(#arr)"/>
+<rect x="88" y="12" width="200" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="188.0" y="37.0" text-anchor="middle">Token “sky”</text>
+<rect x="58" y="78" width="260" height="44" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="188.0" y="96.0" text-anchor="middle">Attention</text>
+<text class="s m" x="188.0" y="114.0" text-anchor="middle">shared by every token</text>
+<rect x="58" y="150" width="260" height="50" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="188.0" y="171.0" text-anchor="middle">Router</text>
+<text class="s m" x="188.0" y="189.0" text-anchor="middle">a score for every expert</text>
+<rect x="12" y="240" width="52" height="64" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="38.0" y="261.0" text-anchor="middle" style="fill:var(--muted)">E1</text>
+<rect x="72" y="240" width="52" height="64" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="98.0" y="261.0" text-anchor="middle" style="fill:var(--muted)">E2</text>
+<rect x="132" y="240" width="52" height="64" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="158.0" y="261.0" text-anchor="middle" style="fill:var(--muted)">E3</text>
+<rect x="192" y="240" width="52" height="64" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="218.0" y="261.0" text-anchor="middle" style="fill:var(--muted)">E4</text>
+<rect x="252" y="240" width="52" height="64" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="278.0" y="261.0" text-anchor="middle" style="fill:var(--muted)">E5</text>
+<rect x="312" y="240" width="52" height="64" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="338.0" y="261.0" text-anchor="middle" style="fill:var(--muted)">E6</text>
+<rect x="380" y="240" width="88" height="64" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/>
+<text class="t" x="424.0" y="261.0" text-anchor="middle">Shared</text>
+<text class="s m" x="424.0" y="279.0" text-anchor="middle">always on</text>
+<rect x="98" y="346" width="180" height="44" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="188.0" y="373.0" text-anchor="middle">Σ weighted + shared</text>
+<rect x="88" y="416" width="200" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="188.0" y="441.0" text-anchor="middle">Next layer</text>
+<text class="anim packet s" style="animation-name:tk1;opacity:0" x="296" y="37" text-anchor="start">layer 1</text>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl3;stroke:var(--st-compute)" x="55" y="75" width="266" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk4"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl5;stroke:var(--st-net)" x="55" y="147" width="266" height="56" rx="14"/>
+<g class="anim packet" style="animation-name:rv6"><text class="s" x="38" y="288" text-anchor="middle">0.2</text></g>
+<g class="anim packet" style="animation-name:rv7"><text class="s" x="98" y="288" text-anchor="middle">1.5</text></g>
+<g class="anim packet" style="animation-name:rv8"><text class="s" x="158" y="288" text-anchor="middle">0.1</text></g>
+<g class="anim packet" style="animation-name:rv9"><text class="s" x="218" y="288" text-anchor="middle">1.1</text></g>
+<g class="anim packet" style="animation-name:rv10"><text class="s" x="278" y="288" text-anchor="middle">-0.3</text></g>
+<g class="anim packet" style="animation-name:rv11"><text class="s" x="338" y="288" text-anchor="middle">0.4</text></g>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl13;stroke:var(--st-compute)" x="69" y="237" width="58" height="70" rx="14"/>
+<g class="anim packet" style="animation-name:rv14"><rect x="78" y="272" width="40" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="98" y="287.5" text-anchor="middle">0.6</text></g>
+<g class="anim packet" style="animation-name:pk15"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk16"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl17;stroke:var(--st-compute)" x="189" y="237" width="58" height="70" rx="14"/>
+<g class="anim packet" style="animation-name:rv18"><rect x="198" y="272" width="40" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="218" y="287.5" text-anchor="middle">0.4</text></g>
+<g class="anim packet" style="animation-name:pk19"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk20"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl21;stroke:var(--st-cache)" x="377" y="237" width="94" height="70" rx="14"/>
+<g class="anim packet" style="animation-name:pk22"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl23;stroke:var(--st-neutral)" x="95" y="343" width="186" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk24"><circle r="7" fill="var(--pk-req)"/></g>
+<text class="anim cap caption" style="animation-name:cp25;opacity:0" x="240.0" y="490" text-anchor="middle">Every token goes through the same attention</text>
+<text class="anim cap caption" style="animation-name:cp26;opacity:0" x="240.0" y="490" text-anchor="middle">Router: a score per expert; softmax over the top 2</text>
+<text class="anim cap caption" style="animation-name:cp27;opacity:0" x="240.0" y="490" text-anchor="middle">Only E2 (0.6), E4 (0.4) and the shared expert run</text>
+<text class="anim cap caption" style="animation-name:cp28;opacity:0" x="240.0" y="490" text-anchor="middle">The other four stay idle; the outputs are added</text>
+<text class="anim packet s" style="animation-name:tk29;opacity:0" x="296" y="37" text-anchor="start">layer 2</text>
+<g class="anim packet" style="animation-name:pk30"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl31;stroke:var(--st-compute)" x="55" y="75" width="266" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk32"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl33;stroke:var(--st-net)" x="55" y="147" width="266" height="56" rx="14"/>
+<g class="anim packet" style="animation-name:rv34"><text class="s" x="38" y="288" text-anchor="middle">1.6</text></g>
+<g class="anim packet" style="animation-name:rv35"><text class="s" x="98" y="288" text-anchor="middle">0</text></g>
+<g class="anim packet" style="animation-name:rv36"><text class="s" x="158" y="288" text-anchor="middle">0.9</text></g>
+<g class="anim packet" style="animation-name:rv37"><text class="s" x="218" y="288" text-anchor="middle">0.2</text></g>
+<g class="anim packet" style="animation-name:rv38"><text class="s" x="278" y="288" text-anchor="middle">0.3</text></g>
+<g class="anim packet" style="animation-name:rv39"><text class="s" x="338" y="288" text-anchor="middle">-0.1</text></g>
+<g class="anim packet" style="animation-name:pk40"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl41;stroke:var(--st-compute)" x="9" y="237" width="58" height="70" rx="14"/>
+<g class="anim packet" style="animation-name:rv42"><rect x="18" y="272" width="40" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="38" y="287.5" text-anchor="middle">0.67</text></g>
+<g class="anim packet" style="animation-name:pk43"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk44"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl45;stroke:var(--st-compute)" x="129" y="237" width="58" height="70" rx="14"/>
+<g class="anim packet" style="animation-name:rv46"><rect x="138" y="272" width="40" height="22" rx="7" fill="var(--pk-req)"/><text class="pk" x="158" y="287.5" text-anchor="middle">0.33</text></g>
+<g class="anim packet" style="animation-name:pk47"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk48"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl49;stroke:var(--st-cache)" x="377" y="237" width="94" height="70" rx="14"/>
+<g class="anim packet" style="animation-name:pk50"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl51;stroke:var(--st-neutral)" x="95" y="343" width="186" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk52"><circle r="7" fill="var(--pk-req)"/></g>
+<text class="anim cap caption" style="animation-name:cp53;opacity:0" x="240.0" y="490" text-anchor="middle">Next layer: the same token is routed afresh</text>
+<text class="anim cap caption" style="animation-name:cp54;opacity:0" x="240.0" y="490" text-anchor="middle">This time E1 and E3. Every expert is still stored</text>
+<text class="rm s" x="240.0" y="478" text-anchor="middle">1. Attention, then the router: softmax over its top 2 scores.</text>
+<text class="rm s" x="240.0" y="496" text-anchor="middle">2. E2 (0.6), E4 (0.4) and the shared expert run; the rest idle.</text>
+<text class="rm s" x="240.0" y="514" text-anchor="middle">3. Each layer routes afresh: layer 2 picks E1 and E3.</text>
+</svg>

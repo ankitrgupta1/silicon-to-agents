@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: advanced
 prereqs: [inference.fundamentals, inference.kv-cache, distributed.parallelism]
 status: evolving
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-25
 review_every_days: 120
 ---
 
@@ -32,25 +32,9 @@ Prefill is the big prep: reading a whole new prompt. Decode is the plating: one 
 
 What crosses the link is the KV cache plus the first token. Without the cache, the decode engine would have to redo the whole prefill.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  R["New request"]:::neutral --> RT{"Router<br/>long uncached prompt?"}:::net
-  RT -- "yes" --> P["<b>Prefill pool</b><br/>compute-bound<br/>builds KV cache + first token"]:::compute
-  RT -- "no: short or mostly cached" --> D
-  P == "KV cache + first token<br/>GPU-to-GPU via NIXL" ==> D["<b>Decode pool</b><br/>memory-bound<br/>large batches"]:::memory
-  D --> O["Streamed reply"]:::neutral
-  PL["Planner<br/>adjusts the mix, e.g. 5P3D → 4P4D"]:::cache -.-> P
-  PL -.-> D
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-```
+![Animated: a long prompt with nothing cached goes from the router to the prefill pool, which builds its KV cache and first token and sends both GPU to GPU (NIXL) to the decode pool, which streams the reply. A short prompt, and then one whose prefix is already cached, go straight to the decode pool, which prefills them itself. Finally the planner moves one engine from the prefill pool to the decode pool: 5P3D becomes 4P4D](images/disaggregation.svg)
 
-*Disaggregated serving with conditional routing. New prompts never interrupt the decode pool; the price is moving the KV cache.*
+*Disaggregated serving with conditional routing. Long prompts no longer stall decode; short or mostly cached ones are cheap enough to prefill on a decode GPU, which skips the copy.*
 
 ### Tuning each side separately
 
@@ -142,6 +126,7 @@ For a Llama-3-8B-shaped model in BF16, an 8k-token prompt makes 1 GiB of cache. 
 
 ## What changed
 
+- 2026-12-25: the three-steps diagram is now animated: who prefills where, the KV hand-off, and the planner resizing the pools (routing from `s2a.disagg.route`).
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with chunked prefill added as the lighter alternative.
 - 2026-12: Added diagrams.
 - 2026-12: Added an architecture diagram and restyled the diagrams.
