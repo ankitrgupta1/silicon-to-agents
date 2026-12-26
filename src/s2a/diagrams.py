@@ -653,7 +653,6 @@ def batching() -> Diagram:
         step(t2 + s * T4, [0, 1, 2, 3], g4)
     t3 = t2 + 3 * T4
     idle(1, t3 + 0.2, d.loop, "User 2", "finished")
-    d.badge("u1", t3 - 0.1, 1.6, "done", color="tok", dx=-4, dy=24)
     d.packet("u4", "st", t=t3 + 0.3, dur=0.5, color="req")
     d.show('<rect x="14" y="290" width="116" height="44" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>'
            '<text class="t" x="72" y="309" text-anchor="middle">User 5</text>'
