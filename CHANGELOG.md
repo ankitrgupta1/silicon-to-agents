@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Animated diagrams, batch 3: [prefill then decode and batching](06-inference/fundamentals.md) (one weight read for the whole prompt vs one per token; one read shared by a batch, users joining and leaving) and [speculative decoding](06-inference/speculative-decoding.md) (two rounds: a mismatch, then all kept plus a bonus), with numbers from `s2a.roofline` and `s2a.speculative`.
 - Three more animated diagrams: [expert parallelism](02-distributed/parallelism.md) (a hot GPU makes the others wait; EPLB evens it), [one MoE layer](04-architectures/moe.md) (top-2 routing, routed afresh each layer) and [disaggregated serving](06-inference/disaggregation.md) (who prefills where, the KV hand-off, the planner resizing pools), with numbers from `s2a.parallel`, `s2a.moe` and `s2a.disagg`.
 - Animated architecture diagrams: `s2a.flowsvg` draws diagrams where packets travel along the arrows (one SVG each, plays on GitHub and the site, light and dark, a still diagram with numbered steps when motion is off), with specs in `s2a.diagrams`. First three: the [request path](06-inference/request-lifecycle.md) and [tensor and pipeline parallelism](02-distributed/parallelism.md).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
