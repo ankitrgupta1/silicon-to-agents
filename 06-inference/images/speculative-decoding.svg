@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" width="480" height="420" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 430" width="480" height="430" role="img" aria-labelledby="t d">
 <title id="t">Speculative decoding: guess cheaply, check in one pass</title>
-<desc id="d">Text so far: The cat sat on. A small guesser proposes four next tokens: the mat and purred. The big model checks all four in one pass, one read of its weights, and gives its own pick at every position: the mat while it slept. Comparing left to right, the and mat match, and does not, so the engine keeps the mat, adds the big model&#x27;s while, and drops the rest: three tokens from one pass. In the second round all four guesses match, so the pass also yields a fifth, bonus token. Plain decoding gives one token per pass.</desc>
+<desc id="d">Text so far: The cat sat on. A small guesser proposes four next tokens: the mat and purred. The big model checks all four in one pass, one read of its weights, and gives its own pick at every position: the, mat, then while where the guess said and. The engine keeps the mat, adds the big model&#x27;s while, and drops and and purred; the big model&#x27;s later picks are ignored, since they assumed and. Three tokens from one pass. In the second round all four guesses match, so the pass also yields a fifth, bonus token from the big model. Plain decoding gives one token per pass.</desc>
 <style>
   :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
   @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
@@ -12,75 +12,74 @@
   .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
   .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
   .glow { fill: none; stroke-width: 3.5; opacity: 0; }
-  .anim { animation-duration: 15.6s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .anim { animation-duration: 17.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
   .rm { display: none; }
   @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
-  @keyframes gl1 { 0%, 1.923% { opacity: 0 } 2.885%, 6.731% { opacity: 1 } 7.692%, 100% { opacity: 0 } }
-  @keyframes rv2 { 0%, 3.846% { opacity: 0 } 4.808% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv3 { 0%, 4.808% { opacity: 0 } 5.769% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv4 { 0%, 5.769% { opacity: 0 } 6.731% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv5 { 0%, 6.731% { opacity: 0 } 7.692% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes pk6 { 0%, 8.333% { transform: translate(204.0px,70.0px); opacity: 0 } 8.462% { opacity: 1 } 12.179% { transform: translate(276.0px,70.0px); opacity: 1 } 13.333%, 100% { transform: translate(276.0px,70.0px); opacity: 0 } }
-  @keyframes gl7 { 0%, 12.179% { opacity: 0 } 13.141%, 17.628% { opacity: 1 } 18.590%, 100% { opacity: 0 } }
-  @keyframes bd8 { 0%, 12.821% { opacity: 0 } 14.103%, 20.513% { opacity: 1 } 21.795%, 100% { opacity: 0 } }
-  @keyframes rv9 { 0%, 18.590% { opacity: 0 } 19.551% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv10 { 0%, 18.590% { opacity: 0 } 19.551% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv11 { 0%, 18.590% { opacity: 0 } 19.551% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv12 { 0%, 18.590% { opacity: 0 } 19.551% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv13 { 0%, 18.590% { opacity: 0 } 19.551% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes gl14 { 0%, 22.436% { opacity: 0 } 23.397%, 34.295% { opacity: 1 } 35.256%, 100% { opacity: 0 } }
-  @keyframes rv15 { 0%, 23.077% { opacity: 0 } 24.038% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv16 { 0%, 25.962% { opacity: 0 } 26.923% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv17 { 0%, 28.846% { opacity: 0 } 29.808% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes rv18 { 0%, 31.731% { opacity: 0 } 32.692% { opacity: 1 } 45.192% { opacity: 1 } 46.154%, 100% { opacity: 0 } }
-  @keyframes gl19 { 0%, 49.359% { opacity: 0 } 50.321%, 54.167% { opacity: 1 } 55.128%, 100% { opacity: 0 } }
-  @keyframes rv20 { 0%, 51.282% { opacity: 0 } 52.244% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv21 { 0%, 52.244% { opacity: 0 } 53.205% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv22 { 0%, 53.205% { opacity: 0 } 54.167% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv23 { 0%, 54.167% { opacity: 0 } 55.128% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes pk24 { 0%, 55.769% { transform: translate(204.0px,70.0px); opacity: 0 } 55.897% { opacity: 1 } 59.615% { transform: translate(276.0px,70.0px); opacity: 1 } 60.769%, 100% { transform: translate(276.0px,70.0px); opacity: 0 } }
-  @keyframes gl25 { 0%, 59.615% { opacity: 0 } 60.577%, 65.064% { opacity: 1 } 66.026%, 100% { opacity: 0 } }
-  @keyframes bd26 { 0%, 60.256% { opacity: 0 } 61.538%, 67.949% { opacity: 1 } 69.231%, 100% { opacity: 0 } }
-  @keyframes rv27 { 0%, 66.026% { opacity: 0 } 66.987% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv28 { 0%, 66.026% { opacity: 0 } 66.987% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv29 { 0%, 66.026% { opacity: 0 } 66.987% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv30 { 0%, 66.026% { opacity: 0 } 66.987% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv31 { 0%, 66.026% { opacity: 0 } 66.987% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes gl32 { 0%, 69.872% { opacity: 0 } 70.833%, 81.731% { opacity: 1 } 82.692%, 100% { opacity: 0 } }
-  @keyframes rv33 { 0%, 70.513% { opacity: 0 } 71.474% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv34 { 0%, 73.397% { opacity: 0 } 74.359% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv35 { 0%, 76.282% { opacity: 0 } 77.244% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv36 { 0%, 79.167% { opacity: 0 } 80.128% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes rv37 { 0%, 82.051% { opacity: 0 } 83.013% { opacity: 1 } 92.628% { opacity: 1 } 93.590%, 100% { opacity: 0 } }
-  @keyframes wd38 { 0%, 0.000% { fill-opacity: 0 } 0.769%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd39 { 0%, 0.000% { fill-opacity: 0 } 0.769%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd40 { 0%, 0.000% { fill-opacity: 0 } 0.769%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd41 { 0%, 0.000% { fill-opacity: 0 } 0.769%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd42 { 0%, 36.538% { fill-opacity: 0 } 37.308%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd43 { 0%, 36.538% { fill-opacity: 0 } 37.308%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd44 { 0%, 36.538% { fill-opacity: 0 } 37.308%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd45 { 0%, 83.974% { fill-opacity: 0 } 84.744%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd46 { 0%, 83.974% { fill-opacity: 0 } 84.744%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd47 { 0%, 83.974% { fill-opacity: 0 } 84.744%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes wd48 { 0%, 83.974% { fill-opacity: 0 } 84.744%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
-  @keyframes tk49 { 0%, 23.077% { opacity: 0 } 23.078%, 49.359% { opacity: 1 } 49.360%, 100% { opacity: 0 } }
-  @keyframes tk50 { 0%, 70.513% { opacity: 0 } 70.514%, 100% { opacity: 1 } }
-  @keyframes cp51 { 0%, 0.000% { opacity: 0 } 0.769%, 7.564% { opacity: 1 } 8.333%, 100% { opacity: 0 } }
-  @keyframes cp52 { 0%, 8.333% { opacity: 0 } 9.103%, 17.821% { opacity: 1 } 18.590%, 100% { opacity: 0 } }
-  @keyframes cp53 { 0%, 18.590% { opacity: 0 } 19.359%, 25.513% { opacity: 1 } 26.282%, 100% { opacity: 0 } }
-  @keyframes cp54 { 0%, 26.282% { opacity: 0 } 27.051%, 46.667% { opacity: 1 } 47.436%, 100% { opacity: 0 } }
-  @keyframes cp55 { 0%, 47.436% { opacity: 0 } 48.205%, 65.256% { opacity: 1 } 66.026%, 100% { opacity: 0 } }
-  @keyframes cp56 { 0%, 66.026% { opacity: 0 } 66.795%, 97.308% { opacity: 1 } 98.077%, 100% { opacity: 0 } }
+  @keyframes gl1 { 0%, 1.765% { opacity: 0 } 2.647%, 7.500% { opacity: 1 } 8.382%, 100% { opacity: 0 } }
+  @keyframes rv2 { 0%, 3.529% { opacity: 0 } 4.412% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv3 { 0%, 4.412% { opacity: 0 } 5.294% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv4 { 0%, 5.294% { opacity: 0 } 6.176% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv5 { 0%, 6.176% { opacity: 0 } 7.059% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes pk6 { 0%, 9.118% { transform: translate(204.0px,70.0px); opacity: 0 } 9.235% { opacity: 1 } 12.647% { transform: translate(276.0px,70.0px); opacity: 1 } 13.706%, 100% { transform: translate(276.0px,70.0px); opacity: 0 } }
+  @keyframes gl7 { 0%, 13.529% { opacity: 0 } 14.412%, 20.000% { opacity: 1 } 20.882%, 100% { opacity: 0 } }
+  @keyframes bd8 { 0%, 14.265% { opacity: 0 } 15.441%, 23.382% { opacity: 1 } 24.559%, 100% { opacity: 0 } }
+  @keyframes rv9 { 0%, 20.882% { opacity: 0 } 21.765% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv10 { 0%, 20.882% { opacity: 0 } 21.765% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv11 { 0%, 20.882% { opacity: 0 } 21.765% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv12 { 0%, 20.882% { opacity: 0 } 21.765% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv13 { 0%, 20.882% { opacity: 0 } 21.765% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes gl14 { 0%, 25.294% { opacity: 0 } 26.176%, 39.118% { opacity: 1 } 40.000%, 100% { opacity: 0 } }
+  @keyframes rv15 { 0%, 26.029% { opacity: 0 } 26.912% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv16 { 0%, 29.338% { opacity: 0 } 30.221% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv17 { 0%, 32.647% { opacity: 0 } 33.529% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes rv18 { 0%, 32.647% { opacity: 0 } 33.529% { opacity: 1 } 52.941% { opacity: 1 } 53.824%, 100% { opacity: 0 } }
+  @keyframes gl19 { 0%, 57.353% { opacity: 0 } 58.235%, 61.765% { opacity: 1 } 62.647%, 100% { opacity: 0 } }
+  @keyframes rv20 { 0%, 59.118% { opacity: 0 } 60.000% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv21 { 0%, 60.000% { opacity: 0 } 60.882% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv22 { 0%, 60.882% { opacity: 0 } 61.765% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv23 { 0%, 61.765% { opacity: 0 } 62.647% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes pk24 { 0%, 63.235% { transform: translate(204.0px,70.0px); opacity: 0 } 63.353% { opacity: 1 } 66.765% { transform: translate(276.0px,70.0px); opacity: 1 } 67.824%, 100% { transform: translate(276.0px,70.0px); opacity: 0 } }
+  @keyframes gl25 { 0%, 66.765% { opacity: 0 } 67.647%, 71.765% { opacity: 1 } 72.647%, 100% { opacity: 0 } }
+  @keyframes bd26 { 0%, 67.353% { opacity: 0 } 68.529%, 74.412% { opacity: 1 } 75.588%, 100% { opacity: 0 } }
+  @keyframes rv27 { 0%, 72.647% { opacity: 0 } 73.529% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv28 { 0%, 72.647% { opacity: 0 } 73.529% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv29 { 0%, 72.647% { opacity: 0 } 73.529% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv30 { 0%, 72.647% { opacity: 0 } 73.529% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv31 { 0%, 72.647% { opacity: 0 } 73.529% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes gl32 { 0%, 76.176% { opacity: 0 } 77.059%, 87.059% { opacity: 1 } 87.941%, 100% { opacity: 0 } }
+  @keyframes rv33 { 0%, 76.765% { opacity: 0 } 77.647% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv34 { 0%, 79.412% { opacity: 0 } 80.294% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv35 { 0%, 82.059% { opacity: 0 } 82.941% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv36 { 0%, 84.706% { opacity: 0 } 85.588% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes rv37 { 0%, 87.353% { opacity: 0 } 88.235% { opacity: 1 } 97.647% { opacity: 1 } 98.529%, 100% { opacity: 0 } }
+  @keyframes wd38 { 0%, 0.000% { fill-opacity: 0 } 0.706%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd39 { 0%, 0.000% { fill-opacity: 0 } 0.706%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd40 { 0%, 0.000% { fill-opacity: 0 } 0.706%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd41 { 0%, 0.000% { fill-opacity: 0 } 0.706%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd42 { 0%, 41.471% { fill-opacity: 0 } 42.176%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd43 { 0%, 41.471% { fill-opacity: 0 } 42.176%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd44 { 0%, 41.471% { fill-opacity: 0 } 42.176%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd45 { 0%, 89.118% { fill-opacity: 0 } 89.824%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd46 { 0%, 89.118% { fill-opacity: 0 } 89.824%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd47 { 0%, 89.118% { fill-opacity: 0 } 89.824%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes wd48 { 0%, 89.118% { fill-opacity: 0 } 89.824%, 97% { fill-opacity: 1 } 100% { fill-opacity: 0 } }
+  @keyframes tk49 { 0%, 35.956% { opacity: 0 } 35.957%, 56.176% { opacity: 1 } 56.177%, 100% { opacity: 0 } }
+  @keyframes tk50 { 0%, 90.000% { opacity: 0 } 90.001%, 100% { opacity: 1 } }
+  @keyframes cp51 { 0%, 0.000% { opacity: 0 } 0.706%, 12.824% { opacity: 1 } 13.529%, 100% { opacity: 0 } }
+  @keyframes cp52 { 0%, 13.529% { opacity: 0 } 14.235%, 31.206% { opacity: 1 } 31.912%, 100% { opacity: 0 } }
+  @keyframes cp53 { 0%, 31.912% { opacity: 0 } 32.618%, 56.647% { opacity: 1 } 57.353%, 100% { opacity: 0 } }
+  @keyframes cp54 { 0%, 57.353% { opacity: 0 } 58.059%, 76.059% { opacity: 1 } 76.765%, 100% { opacity: 0 } }
+  @keyframes cp55 { 0%, 76.765% { opacity: 0 } 77.471%, 97.529% { opacity: 1 } 98.235%, 100% { opacity: 0 } }
 </style>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
-<rect width="480" height="420" fill="var(--bg)"/>
+<rect width="480" height="430" fill="var(--bg)"/>
 <path class="edge" d="M204.0 70.0 L276.0 70.0" marker-end="url(#arr)"/>
 <rect x="14" y="44" width="190" height="52" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
 <text class="t" x="109.0" y="66.0" text-anchor="middle">Guesser</text>
-<text class="s m" x="109.0" y="84.0" text-anchor="middle">small draft model or heads</text>
+<text class="s m" x="109.0" y="84.0" text-anchor="middle">draft model or heads</text>
 <rect x="276" y="44" width="190" height="52" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
 <text class="t" x="371.0" y="66.0" text-anchor="middle">Big model</text>
-<text class="s m" x="371.0" y="84.0" text-anchor="middle">checks all guesses at once</text>
+<text class="s m" x="371.0" y="84.0" text-anchor="middle">checks all at once</text>
 <rect x="14" y="254" width="452" height="48" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
 <text class="t" x="240.0" y="274.0" text-anchor="middle">Engine</text>
 <text class="s m" x="240.0" y="292.0" text-anchor="middle">compare left to right; stop at the first mismatch</text>
@@ -103,6 +102,7 @@
 <rect x="396" y="120" width="67" height="28" rx="8" fill="none" stroke="var(--st-idle)" stroke-dasharray="3 3"/>
 <rect x="396" y="164" width="67" height="28" rx="8" fill="none" stroke="var(--st-idle)" stroke-dasharray="3 3"/>
 <rect x="396" y="208" width="67" height="28" rx="8" fill="none" stroke="var(--st-idle)" stroke-dasharray="3 3"/>
+<g class="rm"><rect x="104" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="137.5" y="138.5" text-anchor="middle">the</text><rect x="177" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="210.5" y="138.5" text-anchor="middle">mat</text><rect x="250" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="283.5" y="138.5" text-anchor="middle">and</text><rect x="323" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="356.5" y="138.5" text-anchor="middle">purred</text><rect x="104" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="137.5" y="182.5" text-anchor="middle">the</text><rect x="177" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="210.5" y="182.5" text-anchor="middle">mat</text><rect x="250" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="283.5" y="182.5" text-anchor="middle">while</text><rect x="323" y="164" width="67" height="28" rx="8" fill="var(--fl-idle)"/><text class="s m" x="356.5" y="182.5" text-anchor="middle">it</text><rect x="396" y="164" width="67" height="28" rx="8" fill="var(--fl-idle)"/><text class="s m" x="429.5" y="182.5" text-anchor="middle">slept</text><rect x="104" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="137.5" y="226.5" text-anchor="middle">the</text><rect x="177" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="210.5" y="226.5" text-anchor="middle">mat</text><rect x="250" y="208" width="67" height="28" rx="8" fill="var(--pk-warn)"/><text class="pk" x="283.5" y="226.5" text-anchor="middle">while</text><rect x="250" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><rect x="248" y="118" width="71" height="32" rx="9" fill="none" stroke="var(--pk-bad)" stroke-width="2.5"/><text class="pk" x="283.5" y="138.5" text-anchor="middle">and</text><rect x="250" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><rect x="248" y="162" width="71" height="32" rx="9" fill="none" stroke="var(--pk-bad)" stroke-width="2.5"/><text class="pk" x="283.5" y="182.5" text-anchor="middle">while</text><line x1="256" y1="134" x2="311" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/><line x1="329" y1="134" x2="384" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/></g>
 <rect class="anim glow" style="animation-name:gl1;stroke:var(--st-net)" x="11" y="41" width="196" height="58" rx="14"/>
 <g class="anim packet" style="animation-name:rv2"><rect x="104" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="137.5" y="138.5" text-anchor="middle">the</text></g>
 <g class="anim packet" style="animation-name:rv3"><rect x="177" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="210.5" y="138.5" text-anchor="middle">mat</text></g>
@@ -114,13 +114,13 @@
 <g class="anim packet" style="animation-name:rv9"><rect x="104" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="137.5" y="182.5" text-anchor="middle">the</text></g>
 <g class="anim packet" style="animation-name:rv10"><rect x="177" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="210.5" y="182.5" text-anchor="middle">mat</text></g>
 <g class="anim packet" style="animation-name:rv11"><rect x="250" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="283.5" y="182.5" text-anchor="middle">while</text></g>
-<g class="anim packet" style="animation-name:rv12"><rect x="323" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="356.5" y="182.5" text-anchor="middle">it</text></g>
-<g class="anim packet" style="animation-name:rv13"><rect x="396" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><text class="pk" x="429.5" y="182.5" text-anchor="middle">slept</text></g>
+<g class="anim packet" style="animation-name:rv12"><rect x="323" y="164" width="67" height="28" rx="8" fill="var(--fl-idle)"/><text class="s m" x="356.5" y="182.5" text-anchor="middle">it</text></g>
+<g class="anim packet" style="animation-name:rv13"><rect x="396" y="164" width="67" height="28" rx="8" fill="var(--fl-idle)"/><text class="s m" x="429.5" y="182.5" text-anchor="middle">slept</text></g>
 <rect class="anim glow" style="animation-name:gl14;stroke:var(--st-neutral)" x="11" y="251" width="458" height="54" rx="14"/>
 <g class="anim packet" style="animation-name:rv15"><rect x="104" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="137.5" y="226.5" text-anchor="middle">the</text></g>
 <g class="anim packet" style="animation-name:rv16"><rect x="177" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="210.5" y="226.5" text-anchor="middle">mat</text></g>
 <g class="anim packet" style="animation-name:rv17"><rect x="250" y="208" width="67" height="28" rx="8" fill="var(--pk-warn)"/><text class="pk" x="283.5" y="226.5" text-anchor="middle">while</text></g>
-<g class="anim packet" style="animation-name:rv18"><line x1="329" y1="134" x2="384" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/></g>
+<g class="anim packet" style="animation-name:rv18"><rect x="250" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><rect x="248" y="118" width="71" height="32" rx="9" fill="none" stroke="var(--pk-bad)" stroke-width="2.5"/><text class="pk" x="283.5" y="138.5" text-anchor="middle">and</text><rect x="250" y="164" width="67" height="28" rx="8" fill="var(--pk-req)"/><rect x="248" y="162" width="71" height="32" rx="9" fill="none" stroke="var(--pk-bad)" stroke-width="2.5"/><text class="pk" x="283.5" y="182.5" text-anchor="middle">while</text><line x1="256" y1="134" x2="311" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/><line x1="329" y1="134" x2="384" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/></g>
 <rect class="anim glow" style="animation-name:gl19;stroke:var(--st-net)" x="11" y="41" width="196" height="58" rx="14"/>
 <g class="anim packet" style="animation-name:rv20"><rect x="104" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="137.5" y="138.5" text-anchor="middle">it</text></g>
 <g class="anim packet" style="animation-name:rv21"><rect x="177" y="120" width="67" height="28" rx="8" fill="var(--pk-net)"/><text class="pk" x="210.5" y="138.5" text-anchor="middle">was</text></g>
@@ -139,16 +139,15 @@
 <g class="anim packet" style="animation-name:rv34"><rect x="177" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="210.5" y="226.5" text-anchor="middle">was</text></g>
 <g class="anim packet" style="animation-name:rv35"><rect x="250" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="283.5" y="226.5" text-anchor="middle">fast</text></g>
 <g class="anim packet" style="animation-name:rv36"><rect x="323" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="356.5" y="226.5" text-anchor="middle">asleep</text></g>
-<g class="anim packet" style="animation-name:rv37"><rect x="396" y="208" width="67" height="28" rx="8" fill="var(--pk-tok)"/><text class="pk" x="429.5" y="226.5" text-anchor="middle">.</text></g>
+<g class="anim packet" style="animation-name:rv37"><rect x="396" y="208" width="67" height="28" rx="8" fill="var(--pk-warn)"/><text class="pk" x="429.5" y="226.5" text-anchor="middle">.</text></g>
 <text class="t" x="14" y="24"><tspan class="anim" style="animation-name:wd38">The </tspan><tspan class="anim" style="animation-name:wd39">cat </tspan><tspan class="anim" style="animation-name:wd40">sat </tspan><tspan class="anim" style="animation-name:wd41">on </tspan><tspan class="anim" style="animation-name:wd42">the </tspan><tspan class="anim" style="animation-name:wd43">mat </tspan><tspan class="anim" style="animation-name:wd44">while </tspan><tspan class="anim" style="animation-name:wd45">it </tspan><tspan class="anim" style="animation-name:wd46">was </tspan><tspan class="anim" style="animation-name:wd47">fast </tspan><tspan class="anim" style="animation-name:wd48">asleep. </tspan></text>
 <text class="anim packet s" style="animation-name:tk49;opacity:0" x="24" y="336" text-anchor="start">3 tokens from 1 big-model pass (plain decoding: 1)</text>
 <text class="anim packet s" style="animation-name:tk50;opacity:0" x="24" y="336" text-anchor="start">5 tokens from 1 pass: all 4 kept, plus a bonus</text>
 <text class="anim cap caption" style="animation-name:cp51;opacity:0" x="240.0" y="372" text-anchor="middle">A cheap guesser proposes the next 4 tokens</text>
 <text class="anim cap caption" style="animation-name:cp52;opacity:0" x="240.0" y="372" text-anchor="middle">The big model checks all 4 in one pass</text>
-<text class="anim cap caption" style="animation-name:cp53;opacity:0" x="240.0" y="372" text-anchor="middle">…giving its own pick at every position</text>
-<text class="anim cap caption" style="animation-name:cp54;opacity:0" x="240.0" y="372" text-anchor="middle">Keep matches until the first miss; use its pick there</text>
-<text class="anim cap caption" style="animation-name:cp55;opacity:0" x="240.0" y="372" text-anchor="middle">Next round: the guesses start after “while”</text>
-<text class="anim cap caption" style="animation-name:cp56;opacity:0" x="240.0" y="372" text-anchor="middle">All 4 match: keep them, plus the bonus 5th token</text>
-<text class="rm s" x="240.0" y="388" text-anchor="middle">Guesses are checked in one big-model pass and kept up to the first</text>
-<text class="rm s" x="240.0" y="406" text-anchor="middle">mismatch: 3 tokens, then 5 (all 4 + a bonus), instead of 1 a pass.</text>
+<text class="anim cap caption" style="animation-name:cp53;opacity:0" x="240.0" y="372" text-anchor="middle">Keep matches up to the first miss; use its pick there</text>
+<text class="anim cap caption" style="animation-name:cp54;opacity:0" x="240.0" y="372" text-anchor="middle">Next round: the guesses start after “while”</text>
+<text class="anim cap caption" style="animation-name:cp55;opacity:0" x="240.0" y="372" text-anchor="middle">All 4 match: keep them, plus a bonus 5th token</text>
+<text class="rm s" x="240.0" y="398" text-anchor="middle">Round 1: “the mat” match, “and” doesn&#x27;t: the big model&#x27;s</text>
+<text class="rm s" x="240.0" y="416" text-anchor="middle">“while” is used. 3 tokens from one pass; all 4 matching gives 5.</text>
 </svg>

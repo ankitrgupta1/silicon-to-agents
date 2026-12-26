@@ -88,6 +88,21 @@ class Diagram:
         """top=True puts the title at the top of the box, leaving room below for revealed content."""
         self.boxes[k] = dict(x=x, y=y, w=w, h=h, title=title, sub=sub, sub2=sub2, kind=kind, top=top)
 
+    def still_draw(self, fragment):
+        """Drawn only when motion is off: the end state of the example, so the still isn't empty."""
+        self.texts.append(f'<g class="rm">{fragment}</g>')
+
+    def show(self, fragment, t0, t1):
+        """Shown from t0 to t1 with no fade, so it can be the state at the loop seam without flashing."""
+        name = self._name("hd")
+        a, b = self._p(t0), self._p(t1)
+        on = f"{a:.3f}%" if t0 > 0 else "0%"
+        off = f" {b + .001:.3f}%, 100% {{ opacity: 0 }}" if b < 99.9 else ""
+        last = f"{b:.3f}%" if b < 99.9 else "100%"
+        self.kf.append(f"@keyframes {name} {{ {'0%, ' + format(a, '.3f') + '% { opacity: 0 } ' if t0 > 0 else ''}"
+                       f"{on}, {last} {{ opacity: 1 }}{off} }}")
+        self.anims.append(f'<g class="anim packet" style="animation-name:{name}">{fragment}</g>')
+
     def raw(self, fragment):
         """Static SVG drawn with the boxes (an extra arrow or marker the layout can't express)."""
         self.texts.append(fragment)
@@ -133,9 +148,10 @@ class Diagram:
 
     # ------------------------------------------------------------------ timeline
     def _path(self, a, b):
-        for e in self.edges:
+        for e in self.edges:                 # an arrow drawn in this direction wins over one drawn the other way
             if (e["a"], e["b"]) == (a, b):
                 return e["pts"]
+        for e in self.edges:
             if (e["a"], e["b"]) == (b, a):
                 return list(reversed(e["pts"]))
         return self.route(a, b)

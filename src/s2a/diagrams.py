@@ -506,7 +506,7 @@ def disaggregation() -> Diagram:
 
 def prefill_decode() -> Diagram:
     """Prefill pushes the whole prompt through in one pass; decode makes one token per pass,
-    each pass reading all the weights and the KV cache and adding one entry."""
+    each pass reading all the weights and the KV cache and adding one entry per layer."""
     from s2a.roofline import linear_layer_intensity
 
     prompt = ["Why", "is", "the", "sky", "blue", "?"]
@@ -515,19 +515,21 @@ def prefill_decode() -> Diagram:
     assert round(linear_layer_intensity(1, 4096, 4096)) == 1
     assert linear_layer_intensity(4096, 4096, 4096) > 295          # an H100's ~295 FLOPs per byte
 
-    d = Diagram(480, 484, loop=13.0,
+    d = Diagram(480, 496, loop=13.6,
                 title="Prefill, then decode",
                 desc=("A six-token prompt goes through the model in one pass (prefill): every layer sees all six "
-                      "tokens at once, the weights are read once for all of them, and the KV cache fills with six "
-                      "entries. The first reply token comes out at the end of prefill, the time to first token. Then "
-                      "decode makes one token per pass: the new token goes back in, the pass reads all the weights "
-                      "and the whole KV cache, adds one entry, and produces the next token. One weight read for six "
-                      "tokens keeps the GPU's maths busy; one weight read per token leaves it waiting on memory."))
+                      "tokens at once, the weights are read once for all of them, and each layer's row of the KV "
+                      "cache fills with six entries, layer after layer. The first reply token comes out at the end "
+                      "of prefill, the time to first token. Then decode makes one token per pass: the new token goes "
+                      "back in, the pass reads all the weights and the whole KV cache, adds one entry to each layer's "
+                      "row, and produces the next token. One weight read for a whole prompt keeps the GPU's maths "
+                      "busy; one weight read per token leaves it waiting on memory."))
     d.box("in", 140, 12, 200, 40, "Prompt", "", kind="neutral")
     d.box("tk", 140, 76, 200, 44, "Tokenizer", "text → 6 tokens", kind="neutral")
     d.box("w", 14, 150, 104, 84, "Weights", "all layers", kind="memory", top=True)
     d.box("m", 140, 150, 200, 84, "Model", "every layer, one pass", kind="compute", top=True)
     d.box("kv", 362, 150, 104, 84, "KV cache", "", kind="cache", top=True)
+    d.text(414, 250, "a row per layer", "s m", anchor="middle")
     d.box("out", 140, 274, 200, 40, "Reply", "", kind="neutral")
     d.edge("in", "tk")
     d.edge("tk", "m")
@@ -536,50 +538,58 @@ def prefill_decode() -> Diagram:
     d.edge("m", "out")
     d.edge("out", "m", sa="left", sb=("left", 0.85), via=[(128, 294), (128, 221)], dashed=True)
 
-    def cell(i, t):                              # one KV entry: 6 per row, built as tokens pass
-        x, y = 368 + (i % 6) * 16, 190 + (i // 6) * 18
-        d.reveal(f'<rect x="{x}" y="{y}" width="12" height="13" rx="3" fill="var(--pk-tok)"/>', t, d.loop - t - 0.25)
+    def cell(layer, i):
+        x, y = 368 + i * 9, 180 + layer * 15
+        return f'<rect x="{x}" y="{y}" width="7" height="11" rx="2" fill="var(--pk-tok)"/>'
 
-    # prefill
+    def cells(layer, idx, t):
+        d.reveal("".join(cell(layer, i) for i in idx), t, d.loop - t - 0.25)
+
+    # prefill: all 6 tokens in one pass, the cache filling one layer (row) at a time
     d.packet("in", "tk", t=0.3, dur=0.45, color="req")
     d.glow("tk", 0.75, 0.7)
-    for i in range(len(prompt)):
-        d.packet("tk", "m", t=1.45 + 0.07 * i, dur=0.45, color="req")
-    d.packet("w", "m", t=1.45, dur=0.5, label="weights", color="warn")
-    d.glow("m", 1.95, 1.3)
-    for i in range(len(prompt)):
-        cell(i, 2.05 + 0.15 * i)
-    t = 3.3
+    d.packet("tk", "m", t=1.45, dur=0.45, label="6 tokens", color="req")
+    d.packet("w", "m", t=1.45, dur=0.5, color="warn")
+    d.glow("m", 1.95, 1.4)
+    d.reveal("".join(f'<rect x="{153 + i * 30}" y="{150 + 48}" width="26" height="14" rx="4" fill="var(--pk-req)"/>'
+                     for i in range(6)), 1.95, 1.4)
+    for layer in range(3):
+        cells(layer, range(6), 2.15 + 0.35 * layer)
+    t = 3.35
     d.packet("m", "out", t=t, dur=0.45, label="token 1", color="req")
-    d.badge("out", t + 0.45, 1.8, "time to 1st token", color="req", dx=136, dy=26)
+    d.badge("out", t + 0.45, 2.0, "time to 1st token", color="req", dx=136, dy=26)
     words = [(reply[0], t + 0.45)]
     # decode: one token per pass
-    step = 1.55
+    step, start = 1.5, 5.3
     for s in range(1, len(reply)):
-        t0 = 4.2 + (s - 1) * step
-        d.packet("out", "m", t=t0, dur=0.45, color="req")
+        t0 = start + (s - 1) * step
+        d.packet("out", "m", t=t0, dur=0.5, color="req")
         d.packet("w", "m", t=t0 + 0.05, dur=0.45, color="warn")
         d.packet("kv", "m", t=t0 + 0.05, dur=0.45, color="tok")
         d.glow("m", t0 + 0.5, 0.5)
         d.packet("m", "kv", t=t0 + 1.0, dur=0.3, color="tok")
-        cell(len(prompt) + s - 1, t0 + 1.3)
+        cells(0, [6 + s - 1], t0 + 1.3)
+        cells(1, [6 + s - 1], t0 + 1.3)
+        cells(2, [6 + s - 1], t0 + 1.3)
         d.packet("m", "out", t=t0 + 1.0, dur=0.4, color="req")
         words.append((reply[s], t0 + 1.4))
-    d.words(140, 346, [(w, 0.0) for w in ["Reply:"]] + words, cls="t")
-    end = 4.2 + (len(reply) - 1) * step
-    d.ticker(240, 226, [(1.45, 3.3, f"prefill: {len(prompt)} tokens"), (4.2, end, "decode: 1 token")],
+    d.words(140, 346, [("Reply:", 0.0)] + words, cls="t")
+    end = start + (len(reply) - 1) * step
+    d.ticker(240, 226, [(1.95, 3.35, "prefill: 6 tokens at once"), (start, end, "decode: 1 token")],
              cls="s", anchor="middle")
-    d.ticker(24, 384, [(1.45, 4.2, f"1 weight read for all {len(prompt)} tokens (real prompts: thousands)"),
-                       (4.2, end + 0.4, "1 weight read per token: decode waits on memory")], cls="s")
+    d.ticker(24, 384, [(1.45, start, "1 weight read for all 6 tokens (real prompts: thousands)"),
+                       (start, end + 0.4, "1 weight read per token: decode waits on memory")], cls="s")
     d.caption(0.0, 1.45, "The prompt is split into tokens", y=420)
-    d.caption(1.45, 3.3, "Prefill: all 6 tokens go through every layer at once", y=420)
-    d.caption(3.3, 4.2, "The KV cache is full; the first token comes out", y=420)
-    d.caption(4.2, 7.3, "Decode: the new token goes back in…", y=420)
-    d.caption(7.3, end + 0.4, "…each pass reads all weights and the cache, adds 1", y=420)
+    d.caption(1.45, 3.35, "Prefill: all 6 tokens go through every layer at once", y=420)
+    d.caption(3.35, start, "The KV cache is filled; the first token comes out", y=420)
+    d.caption(start, start + 3.0, "Decode: the new token goes back in…", y=420)
+    d.caption(start + 3.0, end + 0.4, "…each pass reads all weights and the cache, adds 1", y=420)
     assert end + 0.4 <= d.loop - 0.2
-    d.still("1. Prefill: the whole prompt in one pass builds the KV cache.")
+    # the still shows the cache after prefill plus five decode steps
+    d.still_draw("".join(cell(L, i) for L in range(3) for i in range(11)))
+    d.still("1. Prefill: the whole prompt in one pass fills the KV cache.")
     d.still("2. Decode: one token per pass, each reading all the weights")
-    d.still("   and the whole KV cache, then adding one entry.")
+    d.still("   and the whole KV cache, then adding one entry per layer.")
     return d
 
 
@@ -596,61 +606,70 @@ def batching() -> Diagram:
     one_tps, four_tps = max_tokens_per_second(W, KV, 1, GPU), max_tokens_per_second(W, 4 * KV, 4, GPU)
     assert round(one_ms, 1) == 4.9 and round(four_ms, 1) == 5.4
 
-    d = Diagram(480, 468, loop=14.4,
+    d = Diagram(480, 452, loop=15.2,
                 title="Batching: one weight read serves every user",
                 desc=(f"Each decode step reads all of the model's weights once (16 GB for an 8B model in BF16) and "
-                      f"each user's own KV cache. With one user, a step takes about {one_ms:.1f} ms on an H100 and "
-                      f"makes one token: about {one_tps:.0f} tokens a second. With four users the weights are still "
-                      f"read once, the step takes about {four_ms:.1f} ms, and it makes four tokens: about "
-                      f"{four_tps:.0f} a second in total. With continuous batching a user who finishes leaves and a "
-                      f"waiting user joins at the next step. These are memory-floor estimates; real steps are slower."))
-    ys = [104, 156, 208, 260]
+                      f"each user's own KV cache, which stays in GPU memory; only tokens move. With one user, a step "
+                      f"takes about {one_ms:.1f} ms on an H100 and makes one token: about {one_tps:.0f} tokens a "
+                      f"second. With four users the weights are still read once, the step takes about "
+                      f"{four_ms:.1f} ms, and it makes four tokens: about {four_tps:.0f} a second in total. With "
+                      f"continuous batching a user who finishes leaves and a waiting user joins at the next step. "
+                      f"These are memory-floor estimates; real steps are slower."))
+    ys = [70, 122, 174, 226]
     for i, y in enumerate(ys):
-        d.box(f"u{i}", 14, y, 116, 44, f"User {i + 1}", "own KV cache", kind="neutral")
-    d.box("u4", 14, 320, 116, 44, "User 5", "waiting", kind="idle")
-    d.box("st", 182, 166, 140, 84, "Decode step", "", kind="compute", top=True)
-    d.box("w", 362, 166, 104, 84, "Weights", "16 GB", kind="memory", top=True)
-    d.text(240, 70, "one decode step on one GPU", "s m", anchor="middle")
+        d.box(f"u{i}", 14, y, 116, 44, f"User {i + 1}", "next token", kind="neutral")
+    d.box("u4", 14, 290, 116, 44, "User 5", "waiting", kind="idle")
+    d.box("st", 182, 132, 140, 84, "Decode step", "", kind="compute", top=True)
+    d.box("w", 362, 132, 104, 84, "Weights", "16 GB", kind="memory", top=True)
+    d.text(240, 36, "One GPU: weights and every user's KV cache", "s m", anchor="middle")
+    d.text(240, 54, "stay in its memory; only tokens move", "s m", anchor="middle")
     d.edge("w", "st", sa="left", sb="right")
     for i in range(4):
         d.edge(f"u{i}", "st", sa="right", sb=("left", 0.2 + 0.2 * i), both=True)
     d.edge("u4", "st", sa="right", sb=("bottom", 0.3), dashed=True)
 
-    def step(t0, users, label_first=False):
-        d.packet("w", "st", t=t0, dur=0.45, label="weights" if label_first else "", color="warn")
+    def idle(i, t0, t1, label, sub):
+        y = ys[i] if i < 4 else 290
+        d.show(f'<rect x="14" y="{y}" width="116" height="44" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" '
+               f'stroke-dasharray="4 3"/><text class="t m" x="72" y="{y + 19}" text-anchor="middle">{label}</text>'
+               f'<text class="s m" x="72" y="{y + 36}" text-anchor="middle">{sub}</text>', t0, t1)
+
+    def step(t0, users, glow):
+        d.packet("w", "st", t=t0, dur=0.45, color="warn")
         for u in users:
             d.packet(f"u{u}", "st", t=t0, dur=0.45, color="req")
-        d.glow("st", t0 + 0.45, 0.5)
+        d.glow("st", t0 + 0.45, glow)
         for u in users:
-            d.packet("st", f"u{u}", t=t0 + 0.95, dur=0.4, color="tok")
+            d.packet("st", f"u{u}", t=t0 + 0.45 + glow, dur=0.4, color="tok")
 
-    T = 1.5
+    T1, g1 = 1.5, 0.5                            # on screen, a batch-of-4 step is ~10% longer (5.4 vs 4.9 ms)
+    T4, g4 = 1.5 * four_ms / one_ms, 0.5 * four_ms / one_ms
     for s in range(3):
-        step(0.3 + s * T, [0], label_first=(s == 0))
-    t2 = 0.3 + 3 * T + 0.3
-    for i in (1, 2, 3):                          # not in the batch yet
-        d.reveal(f'<rect x="14" y="{ys[i]}" width="116" height="44" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" '
-                 f'stroke-dasharray="4 3" opacity=".85"/>', 0.0, t2 - 0.3)
+        step(0.3 + s * T1, [0], g1)
+    t2 = 0.3 + 3 * T1 + 0.3
+    for i in (1, 2, 3):                          # not in the batch yet: idle from the very first frame
+        idle(i, 0.0, t2 - 0.3, f"User {i + 1}", "not in batch")
     for s in range(3):
-        step(t2 + s * T, [0, 1, 2, 3], label_first=(s == 0))
-    t3 = t2 + 3 * T
-    d.badge("u1", t3 - 0.1, 1.5, "done", color="tok", dx=-6, dy=-6)
-    d.reveal('<rect x="14" y="156" width="116" height="44" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" '
-             'stroke-dasharray="4 3" opacity=".85"/>', t3 + 0.2, d.loop - t3 - 0.4)
-    d.packet("u4", "st", t=t3 + 0.3, dur=0.5, label="joins", color="req")
+        step(t2 + s * T4, [0, 1, 2, 3], g4)
+    t3 = t2 + 3 * T4
+    d.badge("u1", t3 - 0.1, 1.6, "done", color="tok", dx=-4, dy=24)
+    idle(1, t3 + 0.2, d.loop, "User 2", "finished")
+    d.packet("u4", "st", t=t3 + 0.3, dur=0.5, color="req")
+    d.show('<rect x="14" y="290" width="116" height="44" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>'
+           '<text class="t" x="72" y="309" text-anchor="middle">User 5</text>'
+           '<text class="s m" x="72" y="326" text-anchor="middle">next token</text>', t3 + 0.8, d.loop)
     for s in range(2):
-        step(t3 + 0.9 + s * T, [0, 2, 3, 4])
-    end = t3 + 0.9 + 2 * T
-    d.ticker(252, 238, [(0, t2 - 0.2, "batch of 1"), (t2 - 0.2, t3, "batch of 4"), (t3, d.loop, "batch of 4")],
-             cls="s", anchor="middle")
-    d.ticker(24, 400, [(0, t2 - 0.2, f"1 user: {one_ms:.1f} ms a step, ≈{one_tps:.0f} tokens/s"),
+        step(t3 + 0.9 + s * T4, [0, 2, 3, 4], g4)
+    end = t3 + 0.9 + 2 * T4
+    d.ticker(252, 204, [(0, t2 - 0.2, "batch of 1"), (t2 - 0.2, d.loop, "batch of 4")], cls="s", anchor="middle")
+    d.ticker(24, 372, [(0, t2 - 0.2, f"1 user: {one_ms:.1f} ms a step, ≈{one_tps:.0f} tokens/s"),
                        (t2 - 0.2, d.loop, f"4 users: {four_ms:.1f} ms a step, ≈{four_tps:.0f} tokens/s")], cls="s")
-    d.text(467, 400, "memory floor, H100", "s m", anchor="end")
-    d.caption(0.0, t2 - 0.2, "One user: every step reads all 16 GB for 1 token", y=436)
-    d.caption(t2 - 0.2, t2 + 2.6, "Four users: the same weight read makes 4 tokens", y=436)
-    d.caption(t2 + 2.6, t3, "Each step is a little slower: 4 caches to read", y=436)
-    d.caption(t3, end + 0.3, "User 2 is done; user 5 joins at the next step", y=436)
-    assert end + 0.3 <= d.loop
+    d.text(467, 372, "memory floor, H100", "s m", anchor="end")
+    d.caption(0.0, t2 - 0.2, "One user: every step reads all 16 GB for 1 token", y=410)
+    d.caption(t2 - 0.2, t2 + 2.6, "Four users: the same weight read makes 4 tokens", y=410)
+    d.caption(t2 + 2.6, t3, "Each step is a little slower: 4 caches to read", y=410)
+    d.caption(t3, end + 0.3, "User 2 is done; user 5 joins at the next step", y=410)
+    assert end + 0.3 <= d.loop, end
     d.still(f"1 user: {one_ms:.1f} ms a step, ≈{one_tps:.0f} tokens/s. 4 users share")
     d.still(f"one weight read: {four_ms:.1f} ms a step, ≈{four_tps:.0f} tokens/s (memory floor).")
     d.still("Users join and leave between steps (continuous batching).")
@@ -669,16 +688,17 @@ def speculative() -> Diagram:
     kept = [greedy_verify(g, p) for g, p in rounds]
     assert kept == [["the", "mat", "while"], ["it", "was", "fast", "asleep", "."]]
 
-    d = Diagram(480, 420, loop=15.6,
+    d = Diagram(480, 430, loop=17.0,
                 title="Speculative decoding: guess cheaply, check in one pass",
                 desc=("Text so far: The cat sat on. A small guesser proposes four next tokens: the mat and purred. "
                       "The big model checks all four in one pass, one read of its weights, and gives its own pick at "
-                      "every position: the mat while it slept. Comparing left to right, the and mat match, and does "
-                      "not, so the engine keeps the mat, adds the big model's while, and drops the rest: three tokens "
-                      "from one pass. In the second round all four guesses match, so the pass also yields a fifth, "
-                      "bonus token. Plain decoding gives one token per pass."))
-    d.box("g", 14, 44, 190, 52, "Guesser", "small draft model or heads", kind="net")
-    d.box("b", 276, 44, 190, 52, "Big model", "checks all guesses at once", kind="compute")
+                      "every position: the, mat, then while where the guess said and. The engine keeps the mat, adds "
+                      "the big model's while, and drops and and purred; the big model's later picks are ignored, since "
+                      "they assumed and. Three tokens from one pass. In the second round all four guesses match, so "
+                      "the pass also yields a fifth, bonus token from the big model. Plain decoding gives one token "
+                      "per pass."))
+    d.box("g", 14, 44, 190, 52, "Guesser", "draft model or heads", kind="net")
+    d.box("b", 276, 44, 190, 52, "Big model", "checks all at once", kind="compute")
     d.edge("g", "b", sa="right", sb="left")
     d.box("e", 14, 254, 452, 48, "Engine", "compare left to right; stop at the first mismatch", kind="neutral")
     cols = [104 + i * 73 for i in range(5)]
@@ -690,52 +710,78 @@ def speculative() -> Diagram:
         for y in (120, 164, 208):
             d.raw(f'<rect x="{c}" y="{y}" width="67" height="28" rx="8" fill="none" stroke="var(--st-idle)" stroke-dasharray="3 3"/>')
 
-    def chip(i, y, word, t, dur, fill, cls="pk"):
+    def chip_svg(i, y, word, fill, cls="pk", outline=False):
         c = cols[i]
-        d.reveal(f'<rect x="{c}" y="{y}" width="67" height="28" rx="8" fill="var(--{fill})"/>'
-                 f'<text class="{cls}" x="{c + 33.5}" y="{y + 18.5}" text-anchor="middle">{word}</text>', t, dur)
+        ring = (f'<rect x="{c - 2}" y="{y - 2}" width="71" height="32" rx="9" fill="none" stroke="var(--pk-bad)" '
+                f'stroke-width="2.5"/>' if outline else "")
+        return (f'<rect x="{c}" y="{y}" width="67" height="28" rx="8" fill="var(--{fill})"/>{ring}'
+                f'<text class="{cls}" x="{c + 33.5}" y="{y + 18.5}" text-anchor="middle">{word}</text>')
+
+    def strike(i):
+        return f'<line x1="{cols[i] + 6}" y1="134" x2="{cols[i] + 61}" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/>'
+
+    def round_svgs(guess, preds, keep):
+        """(guess chips, pick chips, kept chips, marks after checking) for one round, as SVG fragments."""
+        miss = len(keep) - 1 if len(keep) <= len(guess) else None
+        g = [chip_svg(i, 120, w, "pk-net") for i, w in enumerate(guess)]
+        p = [chip_svg(i, 164, w, "fl-idle" if miss is not None and i > miss else "pk-req",
+                      cls="s m" if miss is not None and i > miss else "pk") for i, w in enumerate(preds)]
+        k = [chip_svg(i, 208, w, "pk-tok" if i < len(guess) and guess[i] == w else "pk-warn") for i, w in enumerate(keep)]
+        marks = []
+        if miss is not None:
+            marks = [chip_svg(miss, 120, guess[miss], "pk-net", outline=True), chip_svg(miss, 164, preds[miss], "pk-req", outline=True)]
+            marks += [strike(i) for i in range(miss, len(guess))]
+        return g, p, k, marks, miss
 
     plain = ["The", "cat", "sat", "on"]
     line = [(w, 0.0) for w in plain]
-    t0, R = 0.3, 7.4
+    t0 = 0.3
+    timing = [1.25, 1.0]                         # round 1 slower, so every caption gets 2 s or more
+    starts = [t0, t0 + 7.4 * timing[0] + 0.2]
+    ticks = []
     for r, ((guess, preds), keep) in enumerate(zip(rounds, kept)):
-        t = t0 + r * R
-        hold = R - 0.5
-        d.glow("g", t, 0.9)
-        for i, w in enumerate(guess):
-            chip(i, 120, w, t + 0.3 + 0.15 * i, hold - 0.3 - 0.15 * i, "pk-net")
-        d.packet("g", "b", t=t + 1.0, dur=0.6, color="net")
-        d.glow("b", t + 1.6, 1.0)
-        d.badge("b", t + 1.7, 1.4, "1 pass = 1 weight read", color="req", dx=0, dy=-8)
-        for i, w in enumerate(preds):
-            chip(i, 164, w, t + 2.6, hold - 2.6, "pk-req")
-        d.glow("e", t + 3.2, 2.0)
-        for i, w in enumerate(keep):
-            ok = i < len(guess) and guess[i] == w
-            colour = "pk-tok" if (ok or i == len(guess)) else "pk-warn"
-            chip(i, 208, w, t + 3.3 + 0.45 * i, hold - 3.3 - 0.45 * i, colour)
+        f, t = timing[r], starts[r]
+        R = 7.4 * f
+        hold = R - 0.4
+        g, p, k, marks, miss = round_svgs(guess, preds, keep)
+        d.glow("g", t, 0.9 * f)
+        for i, frag in enumerate(g):
+            d.reveal(frag, t + 0.3 + 0.15 * i, hold - 0.3 - 0.15 * i)
+        d.packet("g", "b", t=t + 1.0 * f, dur=0.6, color="net")
+        d.glow("b", t + 1.6 * f, 1.0 * f)
+        d.badge("b", t + 1.7 * f, 1.4 * f, "1 pass = 1 weight read", color="req", dx=0, dy=-8)
+        for i, frag in enumerate(p):
+            d.reveal(frag, t + 2.6 * f, hold - 2.6 * f)
+        d.glow("e", t + 3.2 * f, 2.0 * f)
+        ks = t + 3.3 * f
+        for i, frag in enumerate(k):
+            d.reveal(frag, ks + 0.45 * f * i, hold - (ks - t) - 0.45 * f * i)
+        if marks:
+            m = ks + 0.45 * f * miss
+            d.reveal("".join(marks), m, hold - (m - t))
+        for w in keep:
             if w == ".":                              # no space before the full stop
                 line[-1] = (line[-1][0] + ".", line[-1][1])
             else:
-                line.append((w, t + 5.4))
-        if len(keep) <= len(guess):                 # the guesses after the mismatch are dropped
-            for i in range(len(keep), len(guess)):
-                d.reveal(f'<line x1="{cols[i] + 6}" y1="134" x2="{cols[i] + 61}" y2="134" stroke="var(--pk-bad)" stroke-width="2.5"/>',
-                         t + 3.3 + 0.45 * len(keep), hold - 3.3 - 0.45 * len(keep))
+                line.append((w, t + 5.4 * f))
+        ticks.append((ks + 0.45 * f * len(keep), t + R))
     d.words(14, 24, line, cls="t")
     n1, n2 = len(kept[0]), len(kept[1])
-    d.ticker(24, 336, [(t0 + 3.3, t0 + R, f"{n1} tokens from 1 big-model pass (plain decoding: 1)"),
-                       (t0 + R + 3.3, d.loop, f"{n2} tokens from 1 pass: all 4 kept, plus a bonus")], cls="s")
-    c = [(0.0, 1.3, "A cheap guesser proposes the next 4 tokens"),
-         (1.3, 2.9, "The big model checks all 4 in one pass"),
-         (2.9, 4.1, "…giving its own pick at every position"),
-         (4.1, 7.4, "Keep matches until the first miss; use its pick there"),
-         (7.4, 10.3, "Next round: the guesses start after “while”"),
-         (10.3, 15.3, "All 4 match: keep them, plus the bonus 5th token")]
-    for a, b, s in c:
-        d.caption(a, b, s, y=372)
-    d.still("Guesses are checked in one big-model pass and kept up to the first")
-    d.still(f"mismatch: {n1} tokens, then {n2} (all 4 + a bonus), instead of 1 a pass.")
+    d.ticker(24, 336, [(ticks[0][0], ticks[0][1], f"{n1} tokens from 1 big-model pass (plain decoding: 1)"),
+                       (ticks[1][0], d.loop, f"{n2} tokens from 1 pass: all 4 kept, plus a bonus")], cls="s")
+    s1, s2 = starts
+    for a, b, txt in [(0.0, s1 + 1.6 * timing[0], "A cheap guesser proposes the next 4 tokens"),
+                      (s1 + 1.6 * timing[0], s1 + 4.1 * timing[0], "The big model checks all 4 in one pass"),
+                      (s1 + 4.1 * timing[0], s2, "Keep matches up to the first miss; use its pick there"),
+                      (s2, s2 + 3.3, "Next round: the guesses start after “while”"),
+                      (s2 + 3.3, d.loop - 0.3, "All 4 match: keep them, plus a bonus 5th token")]:
+        assert b - a >= 2.0, (txt, b - a)
+        d.caption(a, b, txt, y=372)
+    # the still shows round 1 after checking
+    g, p, k, marks, _ = round_svgs(*rounds[0], kept[0])
+    d.still_draw("".join(g + p + k + marks))
+    d.still("Round 1: “the mat” match, “and” doesn't: the big model's")
+    d.still(f"“while” is used. {n1} tokens from one pass; all 4 matching gives {n2}.")
     return d
 
 TARGETS = {
