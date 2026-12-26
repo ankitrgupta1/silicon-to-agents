@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 456" width="480" height="456" role="img" aria-labelledby="t d">
+<title id="t">Cache-aware routing: send the request to its cache</title>
+<desc id="d">The next turn of chat A: a 20,000-token history plus 200 new tokens. Each replica&#x27;s bar shows how much of that prompt it already holds in its KV cache: A holds all 20,000 tokens of the history, B only the shared 2,000-token system prompt, C nothing. Round-robin may send the turn to B, which must prefill 18,200 tokens (at least 0.29 s for an 8B model on an H100). A cache-aware router picks the longest matching prefix, A, which prefills only the 200 new tokens (about 5 ms, one read of the weights). When A is swamped with 4 queued, the router recomputes once on the idle replica C (0.33 s), which then holds chat A&#x27;s prefix too.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 16.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes hd1 { 0%, 30.625% { opacity: 1 } 30.626%, 100% { opacity: 0 } }
+  @keyframes pk2 { 0%, 1.875% { transform: translate(240.0px,64.0px); opacity: 0 } 2.000% { opacity: 1 } 4.375% { transform: translate(240.0px,96.0px); opacity: 1 } 5.500%, 100% { transform: translate(240.0px,96.0px); opacity: 0 } }
+  @keyframes gl3 { 0%, 4.375% { opacity: 0 } 5.312%, 7.187% { opacity: 1 } 8.125%, 100% { opacity: 0 } }
+  @keyframes pk4 { 0%, 8.125% { transform: translate(240.0px,148.0px); opacity: 0 } 8.250% { opacity: 1 } 11.250% { transform: translate(240.0px,196.0px); opacity: 1 } 12.375%, 100% { transform: translate(240.0px,196.0px); opacity: 0 } }
+  @keyframes gl5 { 0%, 11.250% { opacity: 0 } 12.188%, 26.562% { opacity: 1 } 27.500%, 100% { opacity: 0 } }
+  @keyframes bd6 { 0%, 11.250% { opacity: 0 } 12.500%, 30.000% { opacity: 1 } 31.250%, 100% { opacity: 0 } }
+  @keyframes hd7 { 0%, 30.625% { opacity: 0 } 30.626%, 60.000% { opacity: 1 } 60.001%, 100% { opacity: 0 } }
+  @keyframes pk8 { 0%, 31.250% { transform: translate(240.0px,64.0px); opacity: 0 } 31.375% { opacity: 1 } 33.750% { transform: translate(240.0px,96.0px); opacity: 1 } 34.875%, 100% { transform: translate(240.0px,96.0px); opacity: 0 } }
+  @keyframes gl9 { 0%, 33.750% { opacity: 0 } 34.688%, 36.562% { opacity: 1 } 37.500%, 100% { opacity: 0 } }
+  @keyframes pk10 { 0%, 37.500% { transform: translate(240.0px,148.0px); opacity: 0 } 37.625% { opacity: 1 } 37.868% { transform: translate(240.0px,172.0px); opacity: 1 } 40.257% { transform: translate(84.0px,172.0px); opacity: 1 } 40.625% { transform: translate(84.0px,196.0px); opacity: 1 } 41.750%, 100% { transform: translate(84.0px,196.0px); opacity: 0 } }
+  @keyframes gl11 { 0%, 40.625% { opacity: 0 } 41.562%, 43.437% { opacity: 1 } 44.375%, 100% { opacity: 0 } }
+  @keyframes bd12 { 0%, 40.625% { opacity: 0 } 41.875%, 46.875% { opacity: 1 } 48.125%, 100% { opacity: 0 } }
+  @keyframes rv13 { 0%, 58.750% { opacity: 0 } 59.688% { opacity: 1 } 97.188% { opacity: 1 } 98.125%, 100% { opacity: 0 } }
+  @keyframes hd14 { 0%, 60.000% { opacity: 0 } 60.001%, 100% { opacity: 1 } }
+  @keyframes pk15 { 0%, 61.250% { transform: translate(240.0px,64.0px); opacity: 0 } 61.375% { opacity: 1 } 63.750% { transform: translate(240.0px,96.0px); opacity: 1 } 64.875%, 100% { transform: translate(240.0px,96.0px); opacity: 0 } }
+  @keyframes gl16 { 0%, 63.750% { opacity: 0 } 64.688%, 66.562% { opacity: 1 } 67.500%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 67.500% { transform: translate(240.0px,148.0px); opacity: 0 } 67.625% { opacity: 1 } 67.868% { transform: translate(240.0px,172.0px); opacity: 1 } 70.257% { transform: translate(396.0px,172.0px); opacity: 1 } 70.625% { transform: translate(396.0px,196.0px); opacity: 1 } 71.750%, 100% { transform: translate(396.0px,196.0px); opacity: 0 } }
+  @keyframes gl18 { 0%, 70.625% { opacity: 0 } 71.562%, 85.938% { opacity: 1 } 86.875%, 100% { opacity: 0 } }
+  @keyframes bd19 { 0%, 70.625% { opacity: 0 } 71.875%, 89.375% { opacity: 1 } 90.625%, 100% { opacity: 0 } }
+  @keyframes hd20 { 0%, 78.750% { opacity: 0 } 78.751%, 100% { opacity: 1 } }
+  @keyframes tk21 { 0%, 11.250% { opacity: 0 } 11.251%, 30.625% { opacity: 1 } 30.626%, 100% { opacity: 0 } }
+  @keyframes tk22 { 0%, 40.625% { opacity: 0 } 40.626%, 60.000% { opacity: 1 } 60.001%, 100% { opacity: 0 } }
+  @keyframes tk23 { 0%, 77.500% { opacity: 0 } 77.501%, 100% { opacity: 1 } }
+  @keyframes cp24 { 0%, 0.000% { opacity: 0 } 0.750%, 15.500% { opacity: 1 } 16.250%, 100% { opacity: 0 } }
+  @keyframes cp25 { 0%, 16.250% { opacity: 0 } 17.000%, 29.875% { opacity: 1 } 30.625%, 100% { opacity: 0 } }
+  @keyframes cp26 { 0%, 30.625% { opacity: 0 } 31.375%, 45.500% { opacity: 1 } 46.250%, 100% { opacity: 0 } }
+  @keyframes cp27 { 0%, 46.250% { opacity: 0 } 47.000%, 59.250% { opacity: 1 } 60.000%, 100% { opacity: 0 } }
+  @keyframes cp28 { 0%, 60.000% { opacity: 0 } 60.750%, 76.750% { opacity: 1 } 77.500%, 100% { opacity: 0 } }
+  @keyframes cp29 { 0%, 77.500% { opacity: 0 } 78.250%, 97.375% { opacity: 1 } 98.125%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="456" fill="var(--bg)"/>
+<path class="edge" d="M240.0 64.0 L240.0 96.0" marker-end="url(#arr)"/>
+<path class="edge" d="M240.0 148.0 L240.0 172.0 L84.0 172.0 L84.0 196.0" marker-end="url(#arr)"/>
+<path class="edge" d="M240.0 148.0 L240.0 196.0" marker-end="url(#arr)"/>
+<path class="edge" d="M240.0 148.0 L240.0 172.0 L396.0 172.0 L396.0 196.0" marker-end="url(#arr)"/>
+<rect x="110" y="12" width="260" height="52" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="34.0" text-anchor="middle">Next turn of chat A</text>
+<text class="s m" x="240.0" y="52.0" text-anchor="middle">20,000 history + 200 new</text>
+<rect x="110" y="96" width="260" height="52" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="240.0" y="117.0" text-anchor="middle">Router</text>
+<rect x="14" y="196" width="140" height="104" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="84.0" y="217.0" text-anchor="middle">Replica A</text>
+<text class="s m" x="84.0" y="235.0" text-anchor="middle">chat A&#x27;s history</text>
+<rect x="170" y="196" width="140" height="104" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="217.0" text-anchor="middle">Replica B</text>
+<text class="s m" x="240.0" y="235.0" text-anchor="middle">shared prompt</text>
+<rect x="326" y="196" width="140" height="104" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="396.0" y="217.0" text-anchor="middle">Replica C</text>
+<text class="s m" x="396.0" y="235.0" text-anchor="middle">nothing yet</text>
+<rect x="26" y="246" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/><rect x="26" y="246" width="114.9" height="14" rx="4" fill="var(--pk-tok)"/><text class="s m" x="84" y="275" text-anchor="middle">20,000 cached</text>
+<rect x="182" y="246" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/><rect x="182" y="246" width="11.5" height="14" rx="4" fill="var(--pk-tok)"/><text class="s m" x="240" y="275" text-anchor="middle">2,000 cached</text>
+<rect x="338" y="246" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/><text class="s m" x="396" y="275" text-anchor="middle">0 cached</text>
+<g class="rm"><rect x="327" y="197" width="138" height="102" rx="11" fill="var(--fl-neutral)"/><text class="t" x="396" y="217" text-anchor="middle">Replica C</text><text class="s m" x="396" y="235" text-anchor="middle">now has chat A</text><rect x="338" y="246" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/><rect x="338" y="246" width="116.0" height="14" rx="4" fill="var(--pk-tok)"/><text class="s m" x="396" y="275" text-anchor="middle">20,200 cached</text><rect x="26" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="48" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="70" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="92" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/></g>
+<g class="rm"><text class="s" x="240" y="140" text-anchor="middle">longest prefix, unless busy</text></g>
+<g class="anim packet" style="animation-name:hd1"><text class="s" x="240" y="140" text-anchor="middle">round-robin</text></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl3;stroke:var(--st-net)" x="107" y="93" width="266" height="58" rx="14"/>
+<g class="anim packet" style="animation-name:pk4"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl5;stroke:var(--st-bad)" x="167" y="193" width="146" height="110" rx="14"/>
+<g class="anim" style="animation-name:bd6;opacity:0"><rect x="156.0" y="297" width="154.0" height="22" rx="11" fill="var(--pk-bad)"/><text x="233.0" y="312.5" text-anchor="middle" class="pk">miss: prefill 18,200</text></g>
+<g class="anim packet" style="animation-name:hd7"><text class="s" x="240" y="140" text-anchor="middle">cache-aware: longest prefix</text></g>
+<g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl9;stroke:var(--st-net)" x="107" y="93" width="266" height="58" rx="14"/>
+<g class="anim packet" style="animation-name:pk10"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl11;stroke:var(--st-cache)" x="11" y="193" width="146" height="110" rx="14"/>
+<g class="anim" style="animation-name:bd12;opacity:0"><rect x="28.8" y="297" width="125.2" height="22" rx="11" fill="var(--pk-tok)"/><text x="91.4" y="312.5" text-anchor="middle" class="pk">hit: prefill 200</text></g>
+<g class="anim packet" style="animation-name:rv13"><rect x="26" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="48" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="70" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="92" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:hd14"><text class="s" x="240" y="140" text-anchor="middle">cache-aware, A busy: recompute</text></g>
+<g class="anim packet" style="animation-name:pk15"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl16;stroke:var(--st-net)" x="107" y="93" width="266" height="58" rx="14"/>
+<g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl18;stroke:var(--st-bad)" x="323" y="193" width="146" height="110" rx="14"/>
+<g class="anim" style="animation-name:bd19;opacity:0"><rect x="319.2" y="297" width="146.8" height="22" rx="11" fill="var(--pk-bad)"/><text x="392.6" y="312.5" text-anchor="middle" class="pk">prefill 20,200 once</text></g>
+<g class="anim packet" style="animation-name:hd20"><rect x="327" y="197" width="138" height="102" rx="11" fill="var(--fl-neutral)"/><text class="t" x="396" y="217" text-anchor="middle">Replica C</text><text class="s m" x="396" y="235" text-anchor="middle">now has chat A</text><rect x="338" y="246" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/><rect x="338" y="246" width="116.0" height="14" rx="4" fill="var(--pk-tok)"/><text class="s m" x="396" y="275" text-anchor="middle">20,200 cached</text></g>
+<text class="anim packet s" style="animation-name:tk21;opacity:0" x="24" y="348" text-anchor="start">18,200 tokens to prefill: ≥0.29 s (8B, H100)</text>
+<text class="anim packet s" style="animation-name:tk22;opacity:0" x="24" y="348" text-anchor="start">only 200 new tokens: ≈5 ms (one weight read)</text>
+<text class="anim packet s" style="animation-name:tk23;opacity:0" x="24" y="348" text-anchor="start">once: 0.33 s; later turns can hit on C</text>
+<text class="anim cap caption" style="animation-name:cp24;opacity:0" x="240.0" y="390" text-anchor="middle">Round-robin sends the turn to any replica: here B</text>
+<text class="anim cap caption" style="animation-name:cp25;opacity:0" x="240.0" y="390" text-anchor="middle">B holds only the shared prompt: it prefills the rest</text>
+<text class="anim cap caption" style="animation-name:cp26;opacity:0" x="240.0" y="390" text-anchor="middle">Cache-aware: A holds the longest matching prefix</text>
+<text class="anim cap caption" style="animation-name:cp27;opacity:0" x="240.0" y="390" text-anchor="middle">A prefills only the 200 new tokens: ≈5 ms, not 0.29 s</text>
+<text class="anim cap caption" style="animation-name:cp28;opacity:0" x="240.0" y="390" text-anchor="middle">A is swamped (4 queued): recompute on idle C instead</text>
+<text class="anim cap caption" style="animation-name:cp29;opacity:0" x="240.0" y="390" text-anchor="middle">C pays once, then holds chat A&#x27;s prefix too</text>
+<text class="rm s" x="240.0" y="406" text-anchor="middle">Round-robin: B has only the shared prompt: 18,200 to prefill.</text>
+<text class="rm s" x="240.0" y="424" text-anchor="middle">Cache-aware: A holds the history, so 200 new tokens (≈5 ms);</text>
+<text class="rm s" x="240.0" y="442" text-anchor="middle">if A is swamped, recompute once on an idle replica.</text>
+</svg>

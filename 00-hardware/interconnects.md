@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: intermediate
 prereqs: [hardware.gpu-architecture, distributed.parallelism]
 status: evolving
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-26
 review_every_days: 120
 ---
 
@@ -63,19 +63,9 @@ Each GPU typically gets its own network card at 400 Gb/s (about 50 GB/s) or 800 
 
 1. **Credit-based flow control.** The receiver tells the sender how much buffer space it has (credits), and the sender never sends more than that, so buffers never overflow and nothing is dropped. InfiniBand uses this at the link level to prevent packet loss from receiver buffer overflow ([IEEE 802.1 tutorial](https://grouper.ieee.org/groups/802/1/files/public/docs2014/new-dcb-crupnicoff-ibcreditstutorial-0314.pdf)).
 
-```mermaid
-sequenceDiagram
-  participant S as Sender
-  participant R as Receiver (room for 4 packets)
-  R->>S: credits: 4
-  S->>R: packet 1, 2, 3, 4
-  Note over S: no credits left, so wait<br/>(nothing is sent without room)
-  R->>S: drained 2, credits: +2
-  S->>R: packet 5, 6
-  Note over S,R: the buffer never overflows, so nothing is dropped
-```
+![Animated, two panels. Top, InfiniBand: the receiver has room for 4 packets and grants 4 credits; the sender sends 4 and waits with no credits left; the receiver passes 2 packets on to GPU memory and returns 2 credits; the sender sends packets 5 and 6; all 6 arrive and nothing is dropped. Bottom, a lossy link without credits: the sender sends all 6 at once, the receiver's 4 slots fill, and the last 2 are dropped as they arrive and must be resent after a timeout](images/credit-flow.svg)
 
-*InfiniBand's credit-based flow control: the receiver grants credits for the space it has, and the sender never sends more than that.*
+*InfiniBand's credit-based flow control: the receiver grants credits for the space it has, and the sender never sends more than that. Without credits, a burst overflows the buffer and the extra packets are lost (`s2a.interconnect.credit_flow` and `drop_tail`).*
 
 2. **RDMA (remote direct memory access).** Normally incoming data goes to the CPU's operating system, which works out who it is for and copies it into place. With RDMA, the receiver registers a region of memory once and shares its address and an access key; each message then says "write this at address X", and the network card puts it there with no CPU work and no extra copies. **GPUDirect RDMA** does this straight into GPU memory.
 
@@ -155,6 +145,7 @@ drop_tail(100, buffer=8, drain_per_tick=4, send_per_tick=10)  # packets dropped
 
 ## What changed
 
+- 2026-12-26: the credit-flow diagram is now animated, with a lossy link below it for contrast (`s2a.diagrams`).
 - 2026-12: First version, written from study sessions filling a gap in *Inference Engineering* (Kiely, 2026).
 
 ## Open questions

@@ -784,6 +784,285 @@ def speculative() -> Diagram:
     d.still(f"“while” is used. {n1} tokens from one pass; all 4 matching gives {n2}.")
     return d
 
+
+# ----------------------------------------------------------------------------- InfiniBand credits
+
+def credit_flow() -> Diagram:
+    """Credit-based flow control vs a lossy link: same 6 packets, a receiver with room for 4.
+    Outcomes come from s2a.interconnect.credit_flow and drop_tail."""
+    from s2a.interconnect import credit_flow as lossless, drop_tail
+
+    N, ROOM, DRAIN = 6, 4, 2
+    assert lossless(N, ROOM, DRAIN) == (3, 0)
+    dropped = drop_tail(N, ROOM, DRAIN, send_per_tick=N)
+    assert dropped == 2
+
+    d = Diagram(480, 524, loop=19.0,
+                title="InfiniBand credits: never send without room",
+                desc=("Top: a credit-based link. The receiver has room for 4 packets and grants 4 credits. The "
+                      "sender sends 4 and then has none left, so it waits. The receiver passes 2 packets on to GPU "
+                      "memory and returns 2 credits, so the sender sends packets 5 and 6. Nothing is ever dropped. "
+                      "Bottom: a lossy link with no credits. The sender sends all 6 at once; the receiver's 4 slots "
+                      "fill, and the last 2 packets are dropped as they arrive. They are only resent after a "
+                      "timeout, which is slow."))
+    d.group(8, 26, 464, 212, "InfiniBand: credit-based flow control")
+    d.group(8, 252, 464, 196, "Without credits (a lossy link)")
+
+    def panel(p, y):
+        d.box(f"s{p}", 24, y, 120, 84, "Sender", "", kind="net", top=True)
+        d.box(f"r{p}", 300, y, 156, 84, "Receiver", f"room for {ROOM}", kind="compute", top=True)
+        for i in range(ROOM):
+            d.raw(f'<rect x="{312 + i * 35}" y="{y + 50}" width="30" height="24" rx="6" fill="none" '
+                  f'stroke="var(--st-idle)" stroke-dasharray="3 3"/>')
+        d.box(f"gpu{p}", 300, y + 110, 156, 40, "GPU memory", "", kind="memory")
+        d.edge(f"r{p}", f"gpu{p}")
+        d.edge(f"s{p}", f"r{p}", sa=("right", 0.35), sb=("left", 0.35))
+    panel(1, 58)
+    panel(2, 282)
+    link2 = 282 + 0.35 * 84
+    d.box("bin", 176, 392, 100, 40, "Dropped", "", kind="bad")      # overflow is refused at the receiver's door
+    d.raw(f'<path class="edge dash" d="M285 {link2:.1f} L285 412 L280 412" stroke-dasharray="4 3"/>')
+    d.edge("r1", "s1", sa=("left", 0.8), sb=("right", 0.8), dashed=True)
+    d.text(222, 154, "credits", "s m", anchor="middle")
+
+    def slot(p, i, t0, t1, n):
+        y = 58 if p == 1 else 282
+        d.reveal(f'<rect x="{312 + i * 35}" y="{y + 50}" width="30" height="24" rx="6" fill="var(--pk-req)"/>'
+                 f'<text class="pk" x="{327 + i * 35}" y="{y + 66.5}" text-anchor="middle">{n}</text>', t0, t1 - t0)
+
+    # top: credits
+    d.packet("r1", "s1", t=0.3, dur=0.6, label=f"{ROOM} credits", color="tok")
+    credits, c, t = [(0.0, 0.9, "credits: 0")], ROOM, 0.9
+    arrive = {}
+    for k in range(ROOM):                         # spend one credit per packet
+        ts = 2.2 + 0.25 * k
+        credits.append((t, ts, f"credits: {c}"))
+        c -= 1; t = ts
+        d.packet("s1", "r1", t=ts, dur=0.6, color="req")
+        arrive[k + 1] = (k, ts + 0.6)
+    credits.append((t, 5.5, "credits: 0"))
+    d.badge("s1", 3.3, 2.1, "no credits: wait", color="warn", dx=0, dy=96)
+    for k in range(2):                            # 2 move on, 2 credits come back
+        d.packet("r1", "gpu1", t=4.4 + 0.2 * k, dur=0.4, color="req")
+    d.packet("r1", "s1", t=4.9, dur=0.6, label="+2", color="tok")
+    credits += [(5.5, 5.8, "credits: 2"), (5.8, 6.05, "credits: 1"), (6.05, 8.5, "credits: 0")]
+    for k, n in enumerate((5, 6)):
+        d.packet("s1", "r1", t=5.8 + 0.25 * k, dur=0.6, color="req")
+        arrive[n] = (k, 6.4 + 0.25 * k)
+    for k in range(2):
+        d.packet("r1", "gpu1", t=7.4 + 0.2 * k, dur=0.4, color="req")
+        d.packet("r1", "gpu1", t=8.4 + 0.2 * k, dur=0.4, color="req")
+    d.packet("r1", "s1", t=7.9, dur=0.6, label="+2", color="tok")
+    d.packet("r1", "s1", t=8.9, dur=0.6, label="+2", color="tok")
+    credits += [(8.5, 9.5, "credits: 2"), (9.5, d.loop, "credits: 4")]
+    leave = {1: 4.4, 2: 4.6, 3: 7.4, 4: 7.6, 5: 8.4, 6: 8.6}
+    for n, (i, ta) in arrive.items():
+        slot(1, i, ta, leave[n], n)
+    d.ticker(84, 132, credits, cls="s", anchor="middle")
+    d.show(f'<text class="s" x="24" y="226">{N} delivered · 0 dropped</text>', 9.0, d.loop)
+    # bottom: no credits; the extra packets are dropped at the receiver's door
+    t2 = 12.2
+    for k in range(N):
+        ts = t2 + 0.12 * k
+        if k < ROOM:
+            d.packet("s2", "r2", t=ts, dur=0.6, color="req")
+            slot(2, k, ts + 0.6, t2 + 2.0 + 0.2 * (k // 2) * 5 + 0.2 * (k % 2), k + 1)
+        else:
+            d.packet("", "", t=ts, dur=0.6, color="req", pts=[(144, link2), (285, link2)])
+            d.packet("", "", t=ts + 0.6, dur=0.5, color="bad", pts=[(285, link2), (285, 412), (278, 412)])
+    for k in range(ROOM):
+        d.packet("r2", "gpu2", t=t2 + 2.0 + 0.2 * (k // 2) * 5 + 0.2 * (k % 2), dur=0.4, color="req")
+    d.badge("r2", t2 + 0.9, 1.1, "full!", color="bad", dx=0, dy=-8)
+    d.badge("bin", t2 + 1.4, d.loop - t2 - 1.7, f"{dropped} lost: resent later", color="bad", dx=-106, dy=20)
+    d.caption(0.0, 2.2, "The receiver has room for 4, so it grants 4 credits", y=474)
+    d.caption(2.2, 4.4, "4 packets use up all 4 credits: the sender waits", y=474)
+    d.caption(4.4, 7.2, "2 packets move on: 2 credits come back, 2 more go", y=474)
+    d.caption(7.2, 9.6, "The receiver keeps draining; the credits flow back", y=474)
+    d.caption(9.6, t2, f"All {N} delivered, none dropped: no overflow", y=474)
+    d.caption(t2, t2 + 2.4, f"No credits: the sender blasts all {N} at once", y=474)
+    d.caption(t2 + 2.4, d.loop - 0.3, f"Room for {ROOM}: {dropped} are dropped on arrival, resent later", y=474)
+    d.still_draw(f'<text class="s" x="24" y="226">{N} delivered · 0 dropped</text>'
+                 + "".join(f'<rect x="{312 + i * 35}" y="{282 + 50}" width="30" height="24" rx="6" fill="var(--pk-req)"/>'
+                           for i in range(ROOM))
+                 + f'<text class="s" x="166" y="417" text-anchor="end" style="fill:var(--pk-bad);font-weight:700">{dropped} dropped</text>')
+    d.still(f"Credits: the sender only sends into free room, so all {N} arrive.")
+    d.still(f"No credits: {N} sent at once into room for {ROOM}, so {dropped} are dropped.")
+    return d
+
+
+# ----------------------------------------------------------------------------- kernel fusion
+
+def kernel_fusion() -> Diagram:
+    """×2 then ×3 as two kernels (4 memory trips) or one fused kernel (2 trips).
+    Trip counts from s2a.fusion.run_unfused/run_fused; bytes from elementwise_chain_bytes."""
+    import numpy as np
+    from s2a.fusion import elementwise_chain_bytes, run_fused, run_unfused
+    from s2a.roofline import H100_SXM_BF16 as GPU
+
+    x = np.arange(8.0)
+    ops = [lambda v: v * 2, lambda v: v * 3]
+    y1, moved1 = run_unfused(x, ops)
+    y2, moved2 = run_fused(x, ops)
+    assert np.array_equal(y1, y2) and (moved1 // x.size, moved2 // x.size) == (4, 2)
+    n = 1_000_000_000                                   # a billion BF16 values
+    gb = [elementwise_chain_bytes(n, 2, fused=f) / 1e9 for f in (False, True)]
+    ms = [g * 1e9 / GPU.bandwidth * 1e3 for g in gb]
+    assert [round(g) for g in gb] == [8, 4]
+
+    d = Diagram(480, 492, loop=10.4,
+                title="Kernel fusion: fewer trips to memory",
+                desc=(f"Top: multiply a vector by 2, then by 3, as two kernels. The first kernel reads x from GPU "
+                      f"memory (HBM) and writes tmp; the second reads tmp and writes y. Four memory trips. Bottom: "
+                      f"one fused kernel reads x, multiplies by 2 and then 3 while the values stay on the chip, and "
+                      f"writes y. Two trips, same answer. For a billion BF16 values that is {gb[0]:.0f} GB moved "
+                      f"versus {gb[1]:.0f} GB: about {ms[0]:.1f} ms versus {ms[1]:.1f} ms on an H100, since this "
+                      f"work is limited by memory, not maths."))
+    d.group(8, 26, 464, 194, "Two kernels")
+    d.group(8, 234, 464, 206, "One fused kernel")
+    d.text(464, 40, "gold = HBM (GPU memory)", "s m", anchor="end")
+    d.box("x1", 24, 58, 80, 36, "x", "", kind="memory")
+    d.box("t1", 200, 58, 80, 36, "tmp", "", kind="memory")
+    d.box("y1", 376, 58, 80, 36, "y", "", kind="memory")
+    d.box("k1", 70, 146, 120, 44, "kernel ×2", "", kind="compute")
+    d.box("k2", 290, 146, 120, 44, "kernel ×3", "", kind="compute")
+    d.edge("x1", "k1", sb=("top", 0.25))
+    d.edge("k1", "t1", sa=("top", 0.8), sb=("bottom", 0.3))
+    d.edge("t1", "k2", sa=("bottom", 0.7), sb=("top", 0.2))
+    d.edge("k2", "y1", sa=("top", 0.8), sb=("bottom", 0.3))
+    d.box("x2", 24, 266, 80, 36, "x", "", kind="memory")
+    d.raw('<rect x="200" y="266" width="80" height="36" rx="11" fill="none" stroke="var(--st-idle)" stroke-dasharray="4 3"/>'
+          '<text class="s m" x="240" y="289" text-anchor="middle">no tmp</text>')
+    d.box("y2", 376, 266, 80, 36, "y", "", kind="memory")
+    d.box("fk", 110, 336, 260, 66, "fused kernel: ×2 then ×3", "values stay on chip in between", kind="compute", top=True)
+    d.edge("x2", "fk", sb=("top", 0.13))
+    d.edge("fk", "y2", sa=("top", 0.9), sb=("bottom", 0.5))
+
+    trip = 0.9
+    t = 0.3
+    for a, b, what in [("x1", "k1", "read"), ("k1", "t1", "write"), ("t1", "k2", "read"), ("k2", "y1", "write")]:
+        d.packet(a, b, t=t, dur=trip * 0.7, label=what, color="warn")
+        if b.startswith("k"):
+            d.glow(b, t + trip * 0.7, 0.3)
+        t += trip
+    end1, t2 = t, t + 0.8
+    d.packet("x2", "fk", t=t2, dur=trip * 0.7, label="read", color="warn")
+    d.glow("fk", t2 + trip * 0.7, 0.9)
+    d.packet("", "", t=t2 + trip * 0.7 + 0.05, dur=0.8, label="×2 → ×3", color="tok",
+             pts=[(132, 391), (262, 391)])               # the in-between values never leave the chip
+    d.packet("fk", "y2", t=t2 + trip * 0.7 + 0.95, dur=trip * 0.7, label="write", color="warn")
+    end2 = t2 + trip * 0.7 + 0.95 + trip * 0.7
+
+    def bars(y, n):
+        return "".join(f'<rect x="{130 + k * 52}" y="{y}" width="48" height="10" rx="3" fill="var(--pk-warn)"/>' for k in range(n))
+    for k, at in enumerate([0.3 + trip * (i + 1) - 0.2 for i in range(4)]):
+        d.reveal(bars(202, 1).replace('x="130"', f'x="{130 + k * 52}"'), at, d.loop - at - 0.3)
+    for k, at in enumerate([t2 + trip * 0.7, end2]):
+        d.reveal(bars(420, 1).replace('x="130"', f'x="{130 + k * 52}"'), at, d.loop - at - 0.3)
+    d.text(24, 211, "memory trips", "s m")
+    d.text(24, 429, "memory trips", "s m")
+    d.ticker(456, 211, [(end1 - 0.2, d.loop, f"{gb[0]:.0f} GB · {ms[0]:.1f} ms")], cls="s", anchor="end")
+    d.ticker(456, 429, [(end2 + 0.05, d.loop, f"{gb[1]:.0f} GB · {ms[1]:.1f} ms")], cls="s", anchor="end")
+    d.caption(0.0, 2.1, "Kernel 1 reads x, multiplies by 2, writes tmp", y=466)
+    d.caption(2.1, t2, "Kernel 2 reads tmp back, multiplies by 3, writes y", y=466)
+    d.caption(t2, end2 + 0.3, "Fused: read x once, ×2 and ×3 on chip, write y", y=466)
+    d.caption(end2 + 0.3, d.loop - 0.3, "Same answer, half the memory traffic, about half the time", y=466)
+    assert d.loop - 0.3 - (end2 + 0.3) >= 2.0
+    d.still_draw(bars(202, 4) + bars(420, 2)
+                 + f'<text class="s" x="456" y="211" text-anchor="end">{gb[0]:.0f} GB · {ms[0]:.1f} ms</text>'
+                 + f'<text class="s" x="456" y="429" text-anchor="end">{gb[1]:.0f} GB · {ms[1]:.1f} ms</text>')
+    d.still(f"Two kernels: 4 memory trips ({gb[0]:.0f} GB for a billion BF16 values).")
+    d.still(f"Fused: 2 trips ({gb[1]:.0f} GB): about half the time on an H100.")
+    return d
+
+
+# ----------------------------------------------------------------------------- cache-aware routing
+
+def cache_routing() -> Diagram:
+    """Round-robin vs cache-aware routing, and recomputing when the cache holder is swamped.
+    Choices from s2a.kv_cache.pick_replica; prefill floors from s2a.roofline.prefill_lower_bound."""
+    from s2a.kv_cache import pick_replica
+    from s2a.roofline import H100_SXM_BF16 as GPU, prefill_lower_bound
+
+    system, history, new = 2_000, 20_000, 200            # chat A's history starts with the shared system prompt
+    prompt = history + new
+    cached = {"A": history, "B": system, "C": 0}
+    hit = pick_replica(prompt, cached, {"A": 0, "B": 1, "C": 0})
+    busy = pick_replica(prompt, cached, {"A": 4, "B": 3, "C": 0})
+    assert hit == ("A", new) and busy == ("C", prompt)
+    miss_b = prompt - system
+    t_b = prefill_lower_bound(8e9, miss_b, GPU)
+    t_hit = prefill_lower_bound(8e9, new, GPU) * 1e3
+    t_c = prefill_lower_bound(8e9, prompt, GPU)
+    assert (round(t_b, 2), round(t_hit, 1), round(t_c, 2)) == (0.29, 4.8, 0.33)
+
+    d = Diagram(480, 456, loop=16.0,
+                title="Cache-aware routing: send the request to its cache",
+                desc=(f"The next turn of chat A: a {history:,}-token history plus {new} new tokens. Each replica's "
+                      f"bar shows how much of that prompt it already holds in its KV cache: A holds all {history:,} "
+                      f"tokens of the history, B only the shared {system:,}-token system prompt, C nothing. "
+                      f"Round-robin may send the turn to B, which must prefill {miss_b:,} tokens (at least "
+                      f"{t_b:.2f} s for an 8B model on an H100). A cache-aware router picks the longest matching "
+                      f"prefix, A, which prefills only the {new} new tokens (about {t_hit:.0f} ms, one read of the "
+                      f"weights). When A is swamped with 4 queued, the router recomputes once on the idle replica C "
+                      f"({t_c:.2f} s), which then holds chat A's prefix too."))
+    d.box("in", 110, 12, 260, 52, "Next turn of chat A", f"{history:,} history + {new} new", kind="neutral")
+    d.box("rt", 110, 96, 260, 52, "Router", "", kind="net", top=True)
+    xs = [14, 170, 326]
+    subs = {"A": "chat A's history", "B": "shared prompt", "C": "nothing yet"}
+    for k, x in zip("ABC", xs):
+        d.box(k, x, 196, 140, 104, f"Replica {k}", subs[k], kind="neutral", top=True)
+    d.edge("in", "rt")
+    for k in "ABC":
+        d.edge("rt", k, sa="bottom", sb="top")
+
+    def bar(x, held, label):
+        w = 116 * held / prompt
+        return (f'<rect x="{x + 12}" y="{196 + 50}" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/>'
+                + (f'<rect x="{x + 12}" y="{196 + 50}" width="{w:.1f}" height="14" rx="4" fill="var(--pk-tok)"/>' if held else "")
+                + f'<text class="s m" x="{x + 70}" y="{196 + 79}" text-anchor="middle">{label}</text>')
+    for k, x in zip("ABC", xs):
+        d.raw(bar(x, cached[k], f"{cached[k]:,} cached" if cached[k] else "0 cached"))
+
+    def queue(t0, t1, n=4):
+        d.reveal("".join(f'<rect x="{xs[0] + 12 + i * 22}" y="{196 + 84}" width="18" height="14" rx="4" fill="var(--pk-warn)"/>'
+                         for i in range(n)), t0, t1 - t0)
+
+    def send(k, t0, prefill_s, label, good):
+        d.packet("in", "rt", t=t0, dur=0.4, color="req")
+        d.glow("rt", t0 + 0.4, 0.6)
+        d.packet("rt", k, t=t0 + 1.0, dur=0.5, color="req")
+        d.glow(k, t0 + 1.5, prefill_s, color="cache" if good else "bad")
+        d.badge(k, t0 + 1.5, prefill_s + 0.6, label, color="tok" if good else "bad", dx=0, dy=112)
+
+    d.show('<text class="s" x="240" y="140" text-anchor="middle">round-robin</text>', 0.0, 4.9)
+    send("B", 0.3, 2.6, f"miss: prefill {miss_b:,}", False)
+    d.show('<text class="s" x="240" y="140" text-anchor="middle">cache-aware: longest prefix</text>', 4.9, 9.6)
+    send("A", 5.0, 0.6, f"hit: prefill {new}", True)
+    queue(9.4, d.loop - 0.3)
+    d.show('<text class="s" x="240" y="140" text-anchor="middle">cache-aware, A busy: recompute</text>', 9.6, d.loop)
+    send("C", 9.8, 2.6, f"prefill {prompt:,} once", False)
+    c_now = (f'<rect x="327" y="197" width="138" height="102" rx="11" fill="var(--fl-neutral)"/>'
+             f'<text class="t" x="396" y="217" text-anchor="middle">Replica C</text>'
+             f'<text class="s m" x="396" y="235" text-anchor="middle">now has chat A</text>'
+             + bar(326, prompt, f"{prompt:,} cached"))
+    d.show(c_now, 12.6, d.loop)
+    d.still_draw(c_now + "".join(f'<rect x="{xs[0] + 12 + i * 22}" y="{196 + 84}" width="18" height="14" rx="4" '
+                                 f'fill="var(--pk-warn)"/>' for i in range(4)))
+    d.ticker(24, 348, [(1.8, 4.9, f"{miss_b:,} tokens to prefill: ≥{t_b:.2f} s (8B, H100)"),
+                       (6.5, 9.6, f"only {new} new tokens: ≈{t_hit:.0f} ms (one weight read)"),
+                       (12.4, d.loop, f"once: {t_c:.2f} s; later turns can hit on C")], cls="s")
+    d.caption(0.0, 2.6, "Round-robin sends the turn to any replica: here B", y=390)
+    d.caption(2.6, 4.9, "B holds only the shared prompt: it prefills the rest", y=390)
+    d.caption(4.9, 7.4, "Cache-aware: A holds the longest matching prefix", y=390)
+    d.caption(7.4, 9.6, f"A prefills only the {new} new tokens: ≈{t_hit:.0f} ms, not {t_b:.2f} s", y=390)
+    d.caption(9.6, 12.4, "A is swamped (4 queued): recompute on idle C instead", y=390)
+    d.caption(12.4, d.loop - 0.3, "C pays once, then holds chat A's prefix too", y=390)
+    d.still_draw('<text class="s" x="240" y="140" text-anchor="middle">longest prefix, unless busy</text>')
+    d.still(f"Round-robin: B has only the shared prompt: {miss_b:,} to prefill.")
+    d.still(f"Cache-aware: A holds the history, so {new} new tokens (≈{t_hit:.0f} ms);")
+    d.still("if A is swamped, recompute once on an idle replica.")
+    return d
+
 TARGETS = {
     "06-inference/images/request-path.svg": request_path,
     "02-distributed/images/tensor-parallel.svg": tensor_parallel,
@@ -794,6 +1073,9 @@ TARGETS = {
     "06-inference/images/prefill-decode.svg": prefill_decode,
     "06-inference/images/batching.svg": batching,
     "06-inference/images/speculative-decoding.svg": speculative,
+    "00-hardware/images/credit-flow.svg": credit_flow,
+    "01-systems/images/kernel-fusion.svg": kernel_fusion,
+    "06-inference/images/cache-aware-routing.svg": cache_routing,
 }
 
 

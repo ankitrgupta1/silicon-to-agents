@@ -84,3 +84,15 @@ def max_tokens_per_second(weight_bytes: float, kv_cache_bytes: float, batch_size
     if batch_size <= 0:
         raise ValueError("batch_size must be positive")
     return batch_size / decode_step_lower_bound(weight_bytes, kv_cache_bytes, acc)
+
+
+def prefill_lower_bound(params: float, tokens: int, acc: Accelerator, bytes_per_param: float = 2) -> float:
+    """Fastest possible prefill: the slower of the maths and one read of the weights.
+
+    About 2 FLOPs per parameter per token at the chip's peak rate; but the weights must be read at
+    least once, so a short prompt is limited by memory (an 8B model in BF16 on an H100: ~4.8 ms
+    whatever the length, until ~300 tokens). Attention's own FLOPs are left out: a lower bound.
+    """
+    if params < 0 or tokens < 0:
+        raise ValueError("params and tokens must be non-negative")
+    return max(2 * params * tokens / acc.peak_flops, params * bytes_per_param / acc.bandwidth)

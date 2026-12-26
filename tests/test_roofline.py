@@ -53,3 +53,15 @@ def test_rejects_bad_inputs():
         Accelerator("bad", 0, 1)
     with pytest.raises(ValueError):
         linear_layer_intensity(0, 1, 1)
+
+
+def test_prefill_lower_bound_is_compute_for_long_prompts():
+    from s2a.roofline import H100_SXM_BF16, prefill_lower_bound
+    t = prefill_lower_bound(8e9, 20_200, H100_SXM_BF16)
+    assert abs(t - 2 * 8e9 * 20_200 / 989e12) < 1e-12 and round(t, 2) == 0.33
+
+
+def test_prefill_lower_bound_is_one_weight_read_for_short_prompts():
+    from s2a.roofline import H100_SXM_BF16, prefill_lower_bound
+    t = prefill_lower_bound(8e9, 200, H100_SXM_BF16)
+    assert abs(t - 16e9 / 3.35e12) < 1e-12 and round(t * 1e3, 1) == 4.8
