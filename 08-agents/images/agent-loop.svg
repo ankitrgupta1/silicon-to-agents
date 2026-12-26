@@ -139,7 +139,7 @@
 <text class="s m" x="418" y="318" text-anchor="start">fail</text>
 <text class="s m" x="334" y="416" text-anchor="end">fail, fixes used up</text>
 <text class="s m" x="456" y="498" text-anchor="end">caps: 6 calls, 2 fixes</text>
-<g class="rm"><text class="s" x="24" y="498">run 2 ends flagged: 5 model calls, 2 fix laps</text></g>
+<g class="rm"><text class="s" x="24" y="484">run 2 ends flagged: 5 model calls, 2 fix laps</text></g>
 <g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-req)"/></g>
 <rect class="anim glow" style="animation-name:gl2;stroke:var(--st-net)" x="137" y="77" width="206" height="56" rx="14"/>
 <g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-net)"/></g>

@@ -1098,42 +1098,47 @@ def rdma() -> Diagram:
     d.edge("n2", "g2", sa="right", sb="left")
 
     # top: each message waits for the CPU, then is copied twice
-    t0, per = 0.6, 2.6
+    t0, per = 1.6, 2.6                                  # after the RDMA setup, so the two don't compete
+    arrive = [t0 + 0.25 * k + 0.35 for k in range(N)]
+    start = [t0 + 0.4 + per * k for k in range(N)]       # the CPU takes one message at a time
+    marks = sorted(set(arrive + start))
+    for a, b in zip(marks, marks[1:]):                   # waiting = arrived but not yet started
+        n = sum(1 for k in range(N) if arrive[k] <= a and start[k] > a)
+        if n:
+            d.show(f'<rect x="{110 - 10 - 7.2 * 9 - 8:.1f}" y="126" width="{10 + 7.2 * 9 + 8:.1f}" height="20" rx="10" '
+                   f'fill="var(--pk-warn)"/><text class="pk" x="{110 - 10 - (10 + 7.2 * 9 + 8) / 2 + 10:.1f}" y="140.5" '
+                   f'text-anchor="middle">{n} waiting</text>', a, b)
     for k in range(N):
-        arrive = t0 + 0.25 * k
-        d.packet("", "", t=arrive, dur=0.35, color="req", pts=[(4, 92), (18, 92)])
-        start = t0 + 0.4 + per * k                      # the CPU takes one message at a time
-        if k:
-            d.badge("n1", arrive + 0.35, start - arrive - 0.35, f"{k} waiting" if k == 1 else f"{k} waiting",
-                    color="warn", dx=0, dy=72)
-        d.packet("n1", "c1", t=start, dur=0.4, color="req")
-        d.glow("c1", start + 0.4, 2.0)
-        d.packet("c1", "b1", t=start + 1.2, dur=0.4, color="warn")
-        d.packet("b1", "g1", t=start + 1.8, dur=0.4, color="warn")
-        d.glow("g1", start + 2.2, 0.3)
+        d.packet("", "", t=t0 + 0.25 * k, dur=0.35, color="req", pts=[(4, 92), (18, 92)])
+        d.packet("n1", "c1", t=start[k], dur=0.4, color="req")
+        d.glow("c1", start[k] + 0.4, 2.0)
+        d.packet("c1", "b1", t=start[k] + 1.2, dur=0.4, color="warn")
+        d.packet("b1", "g1", t=start[k] + 1.8, dur=0.4, color="warn")
+        d.glow("g1", start[k] + 2.2, 0.3)
     end1 = t0 + 0.4 + per * (N - 1) + 2.5
     d.badge("c1", t0 + 0.8, end1 - t0 - 1.1, "CPU busy", color="warn", dx=0, dy=72)
     d.show(f'<text class="s" x="24" y="190">{N} messages: CPU work and 2 copies each</text>', end1, d.loop)
     # bottom: set up once, then the card writes directly; the CPU is free
     d.glow("c2", 0.3, 0.9)
     d.packet("c2", "n2", t=0.5, dur=0.4, color="tok")
-    d.packet("n2", "s2", t=0.95, dur=0.6, label="address + key", color="tok")
-    d.show('<rect x="19" y="345" width="110" height="54" rx="11" fill="var(--fl-neutral)"/>'
-           '<text class="t" x="74" y="366" text-anchor="middle">Sender</text>'
-           '<text class="s" x="74" y="384" text-anchor="middle" style="fill:var(--pk-tok);font-weight:700">has the key</text>',
-           1.55, d.loop)
+    d.packet("n2", "s2", t=0.95, dur=0.6, color="tok")       # the sender gets the address and key
+    has_key = ('<rect x="19" y="345" width="110" height="54" rx="11" fill="var(--fl-neutral)"/>'
+               '<text class="t" x="74" y="366" text-anchor="middle">Sender</text>'
+               '<text class="s" x="74" y="384" text-anchor="middle" style="fill:var(--pk-tok);font-weight:700">has the key</text>')
+    d.show(has_key, 1.55, d.loop)
+    d.still_draw(has_key)
     d.reveal('<rect x="150" y="250" width="112" height="50" rx="11" fill="var(--bg)"/>'
              '<rect x="150" y="250" width="112" height="50" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>'
              '<text class="t m" x="206" y="271" text-anchor="middle">CPU</text>'
              '<text class="s m" x="206" y="288" text-anchor="middle">free</text>', 1.4, d.loop - 1.6)
     for k in range(N):
-        tk = 1.8 + 0.7 * k
+        tk = 2.6 + 0.7 * k
         d.packet("s2", "g2", t=tk, dur=0.9, color="req", via_boxes=("n2",), label="write at X" if k == 0 else "")
         d.glow("g2", tk + 0.9, 0.3)
-    end2 = 1.8 + 0.7 * (N - 1) + 1.2
+    end2 = 2.6 + 0.7 * (N - 1) + 1.2
     d.show(f'<text class="s" x="24" y="428">{N} messages: no CPU work, no extra copies</text>', end2, d.loop)
-    d.caption(0.0, 1.8, "RDMA sets up once: memory registered, key sent to the sender", y=460)
-    d.caption(1.8, end2 + 0.6, "Then the card writes each message straight to address X", y=460)
+    d.caption(0.0, 2.6, "RDMA sets up once: memory registered, key sent to the sender", y=460)
+    d.caption(2.6, end2 + 0.6, "Then the card writes each message straight to address X", y=460)
     d.caption(end2 + 0.6, end1, "Meanwhile the other CPU sorts and copies each message", y=460)
     d.caption(end1, d.loop - 0.3, "Same 3 messages: no CPU work, no copies, done far sooner", y=460)
     d.still_draw(f'<text class="s" x="24" y="190">{N} messages: CPU work and 2 copies each</text>'
@@ -1314,7 +1319,7 @@ def agent_loop() -> Diagram:
     d.caption(run1_end, run2_checks, "Run 2: the same two tool laps", y=cy)
     d.caption(run2_checks, f2[1] + 0.9, "The note misses the dose and the allergy: 2 fix laps", y=cy)
     d.caption(f2[1] + 0.9, d.loop - 0.3, "It fails again with fixes used up: flagged for a human", y=cy)
-    d.still_draw('<text class="s" x="24" y="498">run 2 ends flagged: 5 model calls, 2 fix laps</text>')
+    d.still_draw('<text class="s" x="24" y="484">run 2 ends flagged: 5 model calls, 2 fix laps</text>')
     d.still("The model asks for tools until it stops; your code runs them,")
     d.still("checks the answer, sends a fix message, and flags after 2 fixes.")
     return d
