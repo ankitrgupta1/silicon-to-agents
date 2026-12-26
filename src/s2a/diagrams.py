@@ -548,7 +548,7 @@ def prefill_decode() -> Diagram:
     # prefill: all 6 tokens in one pass, the cache filling one layer (row) at a time
     d.packet("in", "tk", t=0.3, dur=0.45, color="req")
     d.glow("tk", 0.75, 0.7)
-    d.packet("tk", "m", t=1.45, dur=0.45, label="6 tokens", color="req")
+    d.packet("tk", "m", t=1.45, dur=0.45, color="req")
     d.packet("w", "m", t=1.45, dur=0.5, color="warn")
     d.glow("m", 1.95, 1.4)
     d.reveal("".join(f'<rect x="{153 + i * 30}" y="{150 + 48}" width="26" height="14" rx="4" fill="var(--pk-req)"/>'
@@ -652,8 +652,8 @@ def batching() -> Diagram:
     for s in range(3):
         step(t2 + s * T4, [0, 1, 2, 3], g4)
     t3 = t2 + 3 * T4
-    d.badge("u1", t3 - 0.1, 1.6, "done", color="tok", dx=-4, dy=24)
     idle(1, t3 + 0.2, d.loop, "User 2", "finished")
+    d.badge("u1", t3 - 0.1, 1.6, "done", color="tok", dx=-4, dy=24)
     d.packet("u4", "st", t=t3 + 0.3, dur=0.5, color="req")
     d.show('<rect x="14" y="290" width="116" height="44" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>'
            '<text class="t" x="72" y="309" text-anchor="middle">User 5</text>'
@@ -729,7 +729,8 @@ def speculative() -> Diagram:
         k = [chip_svg(i, 208, w, "pk-tok" if i < len(guess) and guess[i] == w else "pk-warn") for i, w in enumerate(keep)]
         marks = []
         if miss is not None:
-            marks = [chip_svg(miss, 120, guess[miss], "pk-net", outline=True), chip_svg(miss, 164, preds[miss], "pk-req", outline=True)]
+            marks = [chip_svg(miss, 120, guess[miss], "pk-net", outline=True),
+                     f'<text class="t" x="{cols[miss] + 33.5}" y="{161}" text-anchor="middle" style="fill:var(--pk-bad)">≠</text>']
             marks += [strike(i) for i in range(miss, len(guess))]
         return g, p, k, marks, miss
 
@@ -765,7 +766,7 @@ def speculative() -> Diagram:
             else:
                 line.append((w, t + 5.4 * f))
         ticks.append((ks + 0.45 * f * len(keep), t + R))
-    d.words(14, 24, line, cls="t")
+    d.words(14, 24, line, cls="t", still_upto=len(plain) + len(kept[0]))
     n1, n2 = len(kept[0]), len(kept[1])
     d.ticker(24, 336, [(ticks[0][0], ticks[0][1], f"{n1} tokens from 1 big-model pass (plain decoding: 1)"),
                        (ticks[1][0], d.loop, f"{n2} tokens from 1 pass: all 4 kept, plus a bonus")], cls="s")

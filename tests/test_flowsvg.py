@@ -87,3 +87,12 @@ def test_still_summary_lines_fit_the_width():
         d = make()
         for line in d.summary:
             assert len(line) * 7.0 <= d.w - 16, line   # ~7 px a character at 14.5 px
+
+
+def test_no_keyframe_names_the_same_stop_twice():
+    """Two rules at one percentage merge in CSS (the later wins), which silently turns a switch into a fade."""
+    import re
+    for make in diagrams.TARGETS.values():
+        for name, body in re.findall(r"@keyframes (\w+) \{(.*?)\} \}", make().render()):
+            stops = [p for sel in re.findall(r"([\d.%, ]+)\{", body) for p in re.findall(r"[\d.]+%", sel)]
+            assert len(stops) == len(set(stops)), (name, body[:160])

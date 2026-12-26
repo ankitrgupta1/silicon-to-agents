@@ -96,7 +96,7 @@ class Diagram:
         """Shown from t0 to t1 with no fade, so it can be the state at the loop seam without flashing."""
         name = self._name("hd")
         a, b = self._p(t0), self._p(t1)
-        on = f"{a:.3f}%" if t0 > 0 else "0%"
+        on = f"{a + .001:.3f}%" if t0 > 0 else "0%"   # a different stop from the 'off' one, or CSS merges them
         off = f" {b + .001:.3f}%, 100% {{ opacity: 0 }}" if b < 99.9 else ""
         last = f"{b:.3f}%" if b < 99.9 else "100%"
         self.kf.append(f"@keyframes {name} {{ {'0%, ' + format(a, '.3f') + '% { opacity: 0 } ' if t0 > 0 else ''}"
@@ -224,7 +224,7 @@ class Diagram:
         cls = "anim packet" if dur else "anim"     # timed reveals are hidden when motion is off
         self.anims.append(f'<g class="{cls}" style="animation-name:{name}">{svg_fragment}</g>')
 
-    def words(self, x, y, items, cls="s"):
+    def words(self, x, y, items, cls="s", still_upto=None):
         """A line of text whose words appear one by one: items = [(word, t), ...]. Laid out by the
         browser as one line, so spacing is right; with motion off the whole line shows."""
         spans = []
@@ -232,7 +232,8 @@ class Diagram:
             name = self._name("wd")
             self.kf.append(f"@keyframes {name} {{ 0%, {self._p(t):.3f}% {{ fill-opacity: 0 }} {self._p(t + .12):.3f}%, 97% "
                            f"{{ fill-opacity: 1 }} 100% {{ fill-opacity: 0 }} }}")
-            spans.append(f'<tspan class="anim" style="animation-name:{name}">{_esc(word)} </tspan>')
+            hide = " packet" if still_upto is not None and len(spans) >= still_upto else ""   # not in the still
+            spans.append(f'<tspan class="anim{hide}" style="animation-name:{name}">{_esc(word)} </tspan>')
         self.anims.append(f'<text class="{cls}" x="{x}" y="{y}">{"".join(spans)}</text>')
 
     def ticker(self, x, y, items, cls="t", anchor="start"):
