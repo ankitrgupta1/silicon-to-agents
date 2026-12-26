@@ -14,7 +14,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from s2a.flowsvg import Diagram
+from s2a.flowsvg import Diagram, _esc
 
 GPUS = 4
 STAGE_LAYERS = ["layers 1–20", "layers 21–40", "layers 41–60", "layers 61–80"]
@@ -1063,6 +1063,229 @@ def cache_routing() -> Diagram:
     d.still("if A is swamped, recompute once on an idle replica.")
     return d
 
+
+# ----------------------------------------------------------------------------- RDMA
+
+def rdma() -> Diagram:
+    """Normal networking (CPU sorts the message, two copies) vs RDMA (set up once, the card writes into GPU memory)."""
+    d = Diagram(480, 468, loop=15.0,
+                title="RDMA: the network card writes straight into GPU memory",
+                desc=("Top: normal networking. A message reaches the network card, the CPU and operating system work "
+                      "out who it is for, copy it into a buffer, and copy it again to its destination: CPU work and "
+                      "two copies for every message. Bottom: RDMA, or GPUDirect RDMA. The CPU sets things up once, "
+                      "registering a region of GPU memory and sharing its address and an access key. After that each "
+                      "message says write this at address X, and the network card puts it straight into GPU memory, "
+                      "with no CPU work and no extra copies, while the CPU stays free."))
+    d.group(8, 26, 464, 176, "Normal networking")
+    d.group(8, 216, 464, 196, "RDMA (GPUDirect RDMA)")
+    d.box("n1", 18, 64, 92, 56, "NIC", "receives", kind="neutral")
+    d.box("c1", 122, 64, 108, 56, "CPU + OS", "who is it for?", kind="memory")
+    d.box("b1", 242, 64, 90, 56, "Buffer", "copy 1", kind="memory")
+    d.box("g1", 344, 64, 118, 56, "GPU memory", "copy 2", kind="compute")
+    d.edge("n1", "c1", sa="right", sb="left")
+    d.edge("c1", "b1", sa="right", sb="left")
+    d.edge("b1", "g1", sa="right", sb="left")
+    d.box("c2", 18, 250, 120, 56, "CPU", "sets up once", kind="memory")
+    d.box("n2", 18, 334, 120, 56, "NIC", "network card", kind="net")
+    d.box("g2", 300, 334, 160, 56, "GPU memory", "region X registered", kind="compute")
+    d.edge("c2", "n2", dashed=True)
+    d.edge("n2", "g2", sa="right", sb="left")
+    d.text(219, 326, "write at address X", "s m", anchor="middle")
+
+    # normal: one message, CPU in the path, two copies
+    t = 0.3
+    d.packet("", "", t=t, dur=0.4, color="req", pts=[(4, 92), (18, 92)])
+    d.packet("n1", "c1", t=t + 0.45, dur=0.5, color="req")
+    d.glow("c1", t + 0.95, 1.2)
+    d.badge("c1", t + 1.0, 1.2, "CPU busy", color="warn", dx=0, dy=72)
+    d.packet("c1", "b1", t=t + 2.15, dur=0.5, color="warn")
+    d.glow("b1", t + 2.65, 0.4)
+    d.packet("b1", "g1", t=t + 3.05, dur=0.5, color="warn")
+    d.glow("g1", t + 3.55, 0.5)
+    d.show('<text class="s" x="24" y="190">per message: CPU work + 2 copies</text>', t + 3.6, d.loop)
+    # RDMA: set up once, then the card writes directly
+    t2 = 5.0
+    d.glow("c2", t2, 1.0)
+    d.packet("c2", "n2", t=t2 + 0.3, dur=0.6, label="address + key", color="tok")
+    d.reveal('<rect x="18" y="250" width="120" height="56" rx="11" fill="var(--bg)"/>'
+             '<rect x="18" y="250" width="120" height="56" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>'
+             '<text class="t m" x="78" y="274" text-anchor="middle">CPU</text>'
+             '<text class="s m" x="78" y="292" text-anchor="middle">free</text>', t2 + 1.4, d.loop - t2 - 1.6)
+    for k in range(4):
+        tk = t2 + 1.6 + 0.9 * k
+        d.packet("", "", t=tk, dur=0.3, color="req", pts=[(4, 362), (18, 362)])
+        d.packet("n2", "g2", t=tk + 0.3, dur=0.5, color="req")
+        d.glow("g2", tk + 0.8, 0.3)
+    d.show('<text class="s" x="24" y="404">per message: no CPU work, no extra copies</text>', t2 + 4.0, d.loop)
+    d.caption(0.0, 2.4, "Normally the CPU works out who each message is for…", y=440)
+    d.caption(2.4, t2, "…then copies it twice before it reaches GPU memory", y=440)
+    d.caption(t2, t2 + 2.2, "RDMA: the CPU registers memory and shares a key, once", y=440)
+    d.caption(t2 + 2.2, d.loop - 0.3, "Then the card writes each message straight to address X", y=440)
+    d.still_draw('<text class="s" x="24" y="190">per message: CPU work + 2 copies</text>'
+                 '<text class="s" x="24" y="404">per message: no CPU work, no extra copies</text>')
+    d.still("Normal: the CPU sorts every message and it is copied twice.")
+    d.still("RDMA: set up once; the card writes into GPU memory directly.")
+    return d
+
+
+# ----------------------------------------------------------------------------- one tool call
+
+def tool_call() -> Diagram:
+    """The chat-completions tool-call round trip, as an animated sequence diagram."""
+    lanes = {"D": ("Doctor", 64), "A": ("Your app", 186), "M": ("Model API", 304), "DB": ("Database", 418)}
+    msgs = [("D", "A", "“Summarise patient 42's visit”", "", "req"),
+            ("A", "M", "call 1: [system, user] + tool menu", "", "req"),
+            ("M", "A", "tool_calls: get_patient_notes(42), id call_1", "finish_reason: \"tool_calls\"", "net"),
+            ("A", "DB", "get_patient_notes(42)", "your code runs it", "warn"),
+            ("DB", "A", "{visit: 10 Dec, complaint, plan}", "", "warn"),
+            ("A", "M", "call 2: + the tool call + its result (call_1)", "", "req"),
+            ("M", "A", "“Visit on 10 Dec …”", "finish_reason: \"stop\"", "tok"),
+            ("A", "D", "the summary", "", "tok")]
+    top, row = 96, 50
+    H = top + len(msgs) * row + 70
+    d = Diagram(480, H, loop=len(msgs) * 1.7 + 3.0,
+                title="One tool call, end to end",
+                desc=("A doctor asks the app to summarise patient 42's last visit. The app calls the model with the "
+                      "system and user messages and a tool menu. The model doesn't answer: it replies with a tool "
+                      "call, get_patient_notes(42) with id call_1, and finish_reason tool_calls. The app's own code "
+                      "runs it against the patient database and gets the visit back. The app calls the model again "
+                      "with the longer list: the tool call and its result, linked by the id. This time the model "
+                      "writes the summary and finish_reason is stop, so the app returns it to the doctor."))
+    for k, (name, x) in lanes.items():
+        d.box(k, x - 54, 12, 108, 40, name, "", kind={"A": "compute", "M": "net", "DB": "memory"}.get(k, "neutral"))
+        d.raw(f'<line x1="{x}" y1="52" x2="{x}" y2="{top + len(msgs) * row - 10}" stroke="var(--st-idle)" stroke-dasharray="3 4"/>')
+    step = 1.7
+    for i, (a, b, text, note, col) in enumerate(msgs):
+        y = top + i * row
+        xa, xb = lanes[a][1], lanes[b][1]
+        t = 0.4 + i * step
+        d.packet("", "", t=t, dur=0.7, color=col, pts=[(xa, y), (xb, y)])
+        mid = (xa + xb) / 2
+        lab = (f'<text class="s" x="{mid}" y="{y - 8}" text-anchor="middle">{_esc(text)}</text>'
+               + (f'<text class="s m" x="{mid}" y="{y + 18}" text-anchor="middle">{_esc(note)}</text>' if note else ""))
+        tip = xb - 7 if xb > xa else xb + 7
+        arrow = (f'<line x1="{xa}" y1="{y}" x2="{tip}" y2="{y}" stroke="var(--pk-{col})" stroke-width="2"/>'
+                 f'<path d="M{xb} {y} l{-9 if xb > xa else 9} -5 v10 z" fill="var(--pk-{col})"/>')
+        d.reveal(arrow + lab, t + 0.7, d.loop - t - 0.9)
+        d.still_draw(arrow + lab)
+    cy = top + len(msgs) * row + 30
+    d.caption(0.0, 0.4 + 2 * step, "The app sends the question with a menu of tools", y=cy)
+    d.caption(0.4 + 2 * step, 0.4 + 3 * step, "The model asks for a tool instead of answering", y=cy)
+    d.caption(0.4 + 3 * step, 0.4 + 5 * step, "Your code runs it: the model never touches the database", y=cy)
+    d.caption(0.4 + 5 * step, 0.4 + 6 * step + 0.3, "Call 2 carries the result, linked by the call's id", y=cy)
+    d.caption(0.4 + 6 * step + 0.3, d.loop - 0.3, "finish_reason \"stop\": the answer goes back", y=cy)
+    d.still("The model asks for a tool (finish_reason \"tool_calls\");")
+    d.still("your code runs it and calls again, until \"stop\".")
+    return d
+
+
+# ----------------------------------------------------------------------------- the agent loop
+
+def agent_loop() -> Diagram:
+    """The loop with exit checks, mirroring the 'fix' and 'flag' runs of s2a.agent.clinical_demo (#14):
+    two tool laps, a note with no dose for azithromycin, one fix lap, a pass; then a run that is flagged."""
+    MAX_CALLS, MAX_FIXES = 6, 2                     # clinical_demo's defaults
+    d = Diagram(480, 540, loop=28.6,
+                title="The agent loop, with an exit check",
+                desc=("Write the note for patient 42. Call 1: the model asks for the transcript; your code runs the "
+                      "tool and calls again. Call 2: it asks for the medications. Call 3: it stops with a note, but "
+                      "the exit check finds azithromycin has no dose, so one specific message goes back saying what "
+                      "failed and what to do. Call 4: the fixed note passes and is returned. A second run keeps "
+                      "missing the penicillin allergy; after two fix laps it is returned flagged for a human. Your "
+                      "code also caps model calls, here at 6. The model only decides; your code runs the tools, "
+                      "checks the answer and enforces both caps."))
+    d.box("s", 140, 12, 200, 40, "Request + tool menu", "", kind="neutral")
+    d.box("m", 140, 80, 200, 50, "Call the model", "", kind="net", top=True)
+    d.box("f", 150, 156, 180, 40, "finish_reason?", "", kind="neutral")
+    d.box("t", 14, 232, 140, 56, "Run the tool", "your code", kind="compute")
+    d.box("c", 326, 232, 140, 56, "Exit check", "code or a judge", kind="memory")
+    d.box("ok", 170, 330, 140, 44, "Return it", "", kind="cache")
+    d.box("fb", 326, 330, 140, 56, "Fix message", "what to fix", kind="memory")
+    d.box("fl", 170, 424, 140, 44, "Flag for a human", "", kind="bad")
+    d.edge("s", "m")
+    d.edge("m", "f")
+    d.edge("f", "t", sa="left", sb=("top", 0.3), via=[(56, 176)])
+    d.edge("t", "m", sa=("top", 0.12), sb=("left", 0.45), via=[(31, 102)])
+    d.edge("f", "c", sa="right", sb=("top", 0.5), via=[(396, 176)])
+    d.edge("c", "ok", sa=("left", 0.5), sb="top", via=[(240, 260)])
+    d.edge("c", "fb")
+    d.edge("fb", "m", sa="right", sb=("right", 0.45), via=[(474, 358), (474, 102)])
+    d.edge("fb", "fl", sa=("bottom", 0.5), sb="right", via=[(396, 446)])
+    d.text(100, 170, "tool_calls", "s m", anchor="middle")
+    d.text(366, 170, "stop", "s m", anchor="middle")
+    d.text(234, 300, "pass", "s m", anchor="end")
+    d.text(404, 318, "fail", "s m")
+    d.text(390, 418, "2 fixes used", "s m", anchor="end")
+
+    calls, fixes = [], []
+    def model(t, n):
+        d.glow("m", t, 0.6)
+        calls.append((t, n))
+
+    def tool_lap(t, name):
+        model(t, None)
+        d.packet("m", "f", t=t + 0.6, dur=0.3, color="net")
+        d.packet("f", "t", t=t + 0.9, dur=0.6, color="net")
+        d.glow("t", t + 1.5, 0.6)
+        d.badge("t", t + 1.3, 1.5, name, color="net", dx=0, dy=64)
+        d.packet("t", "m", t=t + 2.1, dur=0.7, color="warn")
+        return t + 2.8
+
+    def stop_lap(t, verdict, msg=""):
+        model(t, None)
+        d.packet("m", "f", t=t + 0.6, dur=0.3, color="net")
+        d.packet("f", "c", t=t + 0.9, dur=0.6, color="net")
+        d.glow("c", t + 1.5, 0.7)
+        if verdict == "pass":
+            d.packet("c", "ok", t=t + 2.2, dur=0.6, color="tok")
+            d.glow("ok", t + 2.8, 1.4)
+            return t + 4.0
+        d.badge("c", t + 1.6, 1.9, msg, color="bad", dx=0, dy=-8)
+        d.packet("c", "fb", t=t + 2.2, dur=0.4, color="bad")
+        d.glow("fb", t + 2.6, 0.5)
+        if verdict == "flag":
+            d.packet("fb", "fl", t=t + 3.1, dur=0.7, color="bad")
+            d.glow("fl", t + 3.8, 1.6)
+            return t + 5.2
+        d.packet("fb", "m", t=t + 3.1, dur=0.9, color="warn")
+        fixes.append(t + 3.1)
+        return t + 4.0
+
+    d.packet("s", "m", t=0.2, dur=0.4, color="req")
+    t = tool_lap(0.6, "get_transcript")
+    t = tool_lap(t, "get_medications")
+    t = stop_lap(t, "fail", "azithromycin: no dose")
+    run1_end = stop_lap(t, "pass")
+    t2 = run1_end + 0.6
+    d.packet("s", "m", t=t2 - 0.4, dur=0.4, color="req")
+    t = stop_lap(t2, "fail", "allergy missing")
+    t = stop_lap(t, "fail", "allergy missing")
+    end = stop_lap(t, "flag", "allergy missing")
+    assert end <= d.loop - 0.3, end
+    run2 = [c for c in calls if c[0] >= t2]
+    run1 = [c for c in calls if c[0] < t2]
+    ticks = [(c[0], (run1 + [(t2, None)])[i + 1][0] if i + 1 < len(run1) else t2, f"model call {i + 1} of {MAX_CALLS}")
+             for i, c in enumerate(run1)]
+    ticks += [(c[0], run2[i + 1][0] if i + 1 < len(run2) else d.loop, f"model call {i + 3} of {MAX_CALLS}")
+              for i, c in enumerate(run2)]
+    d.ticker(240, 120, ticks, cls="s", anchor="middle")
+    f1 = [f for f in fixes if f < t2]
+    f2 = [f for f in fixes if f >= t2]
+    assert len(f1) == 1 and len(f2) == MAX_FIXES       # run 1: one fix lap; run 2: both, then flagged
+    lap = [(0, f1[0], 0), (f1[0], t2 - 0.4, 1), (t2 - 0.4, f2[0], 0), (f2[0], f2[1], 1), (f2[1], d.loop, 2)]
+    d.ticker(24, 494, [(a, b, f"fix laps: {n} of {MAX_FIXES}") for a, b, n in lap], cls="s")
+    d.text(456, 494, f"caps: {MAX_CALLS} calls, {MAX_FIXES} fixes", "s m", anchor="end")
+    cy = 522
+    d.caption(0.0, 3.4, "The model asks for the transcript; your code runs it", y=cy)
+    d.caption(3.4, 6.2, "Again for the medications: one tool lap each", y=cy)
+    d.caption(6.2, 10.2, "It stops with a note; the check finds a missing dose", y=cy)
+    d.caption(10.2, run1_end, "One specific message back, then the fixed note passes", y=cy)
+    d.caption(run1_end, t2 + 4.0, "Run 2, after the same tool laps: the allergy is missing", y=cy)
+    d.caption(t2 + 4.0, d.loop - 0.3, f"Still missing after {MAX_FIXES} fix laps: flagged for a human", y=cy)
+    d.still("The model asks for tools until it stops; your code runs them,")
+    d.still("checks the answer, sends a fix message, and flags after 2 fixes.")
+    return d
+
 TARGETS = {
     "06-inference/images/request-path.svg": request_path,
     "02-distributed/images/tensor-parallel.svg": tensor_parallel,
@@ -1076,6 +1299,9 @@ TARGETS = {
     "00-hardware/images/credit-flow.svg": credit_flow,
     "01-systems/images/kernel-fusion.svg": kernel_fusion,
     "06-inference/images/cache-aware-routing.svg": cache_routing,
+    "00-hardware/images/rdma.svg": rdma,
+    "07-applications/images/tool-call.svg": tool_call,
+    "08-agents/images/agent-loop.svg": agent_loop,
 }
 
 
