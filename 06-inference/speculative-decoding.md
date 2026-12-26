@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: intermediate
 prereqs: [inference.fundamentals, inference.kv-cache]
 status: evolving
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-26
 review_every_days: 120
 ---
 
@@ -36,23 +36,9 @@ So each pass yields between 1 and k + 1 tokens for k guesses. The checking is do
 
 > **A caution on the book's analogy.** *Inference Engineering* compares checking a guess to checking a sudoku: easy compared with solving it. Per position, checking costs the same compute as generating. The saving is that k + 1 positions share one read of the weights.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-sequenceDiagram
-  autonumber
-  participant D as Guesser (draft model or heads)
-  participant T as Big model
-  participant E as Serving engine
-  Note over D,E: Text so far: "The cat sat on"
-  D->>T: guesses "the · mat · and · purred"
-  Note over T: one forward pass over all 4 guesses<br/>= one read of the weights
-  T->>E: its own pick at every position:<br/>"the · mat · while · it · slept"
-  E->>E: compare left to right, stop at first mismatch
-  E-->>D: keep "the mat", add "while", drop "purred"
-  Note over D,E: 3 tokens from 1 big-model pass (plain decode gives 1)
-```
+![Animated: text so far, The cat sat on. A guesser proposes four tokens, the mat and purred. The big model checks all four in one pass and gives its own pick at each position: the mat while it slept. The engine keeps the and mat, which match, adds the big model's while at the first mismatch, and drops purred: three tokens from one pass. In round two the guesses it was fast asleep all match, so the pass gives five tokens including a bonus full stop](images/speculative-decoding.svg)
 
-*One round of speculative decoding. The big model only ever writes tokens it agrees with, so with greedy decoding the output is identical.*
+*Two rounds of speculative decoding. The big model only ever writes tokens it agrees with, so with greedy decoding the output is identical; each pass yields between 1 and k + 1 tokens (`s2a.speculative.greedy_verify`).*
 
 > **Try it:** [Speculative decoding, step by step](https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html) — step through three rounds of the cat example, then drag the acceptance rate, draft length and draft cost to see the speedup and the best k.
 
@@ -146,6 +132,7 @@ The model's "best k" is optimistic: it assumes every guess is equally likely to 
 
 ## What changed
 
+- 2026-12-26: the round-by-round diagram is now animated: guesses checked in one big-model pass, kept up to the first mismatch, and a bonus token when all match.
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with gaps filled in.
 - 2026-12: Added diagrams and an interactive widget.
 - 2026-12: Added an architecture diagram and restyled the diagrams.
