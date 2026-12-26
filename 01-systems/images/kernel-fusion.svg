@@ -32,7 +32,7 @@
   @keyframes rv15 { 0%, 51.250% { opacity: 0 } 52.692% { opacity: 1 } 95.673% { opacity: 1 } 97.115%, 100% { opacity: 0 } }
   @keyframes rv16 { 0%, 66.442% { opacity: 0 } 67.885% { opacity: 1 } 95.673% { opacity: 1 } 97.115%, 100% { opacity: 0 } }
   @keyframes tk17 { 0%, 35.577% { opacity: 0 } 35.578%, 100% { opacity: 1 } }
-  @keyframes tk18 { 0%, 64.519% { opacity: 0 } 64.520%, 100% { opacity: 1 } }
+  @keyframes tk18 { 0%, 66.923% { opacity: 0 } 66.924%, 100% { opacity: 1 } }
   @keyframes cp19 { 0%, 0.000% { opacity: 0 } 1.154%, 19.038% { opacity: 1 } 20.192%, 100% { opacity: 0 } }
   @keyframes cp20 { 0%, 20.192% { opacity: 0 } 21.346%, 44.038% { opacity: 1 } 45.192%, 100% { opacity: 0 } }
   @keyframes cp21 { 0%, 45.192% { opacity: 0 } 46.346%, 68.173% { opacity: 1 } 69.327%, 100% { opacity: 0 } }

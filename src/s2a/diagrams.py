@@ -820,8 +820,8 @@ def credit_flow() -> Diagram:
     panel(1, 58)
     panel(2, 282)
     link2 = 282 + 0.35 * 84
-    d.box("bin", 180, 392, 100, 40, "Dropped", "", kind="bad")
-    d.raw(f'<path class="edge dash" d="M230 {link2:.1f} L230 388" stroke-dasharray="4 3"/>')
+    d.box("bin", 176, 392, 100, 40, "Dropped", "", kind="bad")      # overflow is refused at the receiver's door
+    d.raw(f'<path class="edge dash" d="M285 {link2:.1f} L285 412 L280 412" stroke-dasharray="4 3"/>')
     d.edge("r1", "s1", sa=("left", 0.8), sb=("right", 0.8), dashed=True)
     d.text(222, 154, "credits", "s m", anchor="middle")
 
@@ -868,12 +868,12 @@ def credit_flow() -> Diagram:
             d.packet("s2", "r2", t=ts, dur=0.6, color="req")
             slot(2, k, ts + 0.6, t2 + 2.0 + 0.2 * (k // 2) * 5 + 0.2 * (k % 2), k + 1)
         else:
-            d.packet("", "", t=ts, dur=0.5, color="req", pts=[(144, link2), (230, link2)])
-            d.packet("", "", t=ts + 0.5, dur=0.4, color="bad", pts=[(230, link2), (230, 392)])
+            d.packet("", "", t=ts, dur=0.6, color="req", pts=[(144, link2), (285, link2)])
+            d.packet("", "", t=ts + 0.6, dur=0.5, color="bad", pts=[(285, link2), (285, 412), (278, 412)])
     for k in range(ROOM):
         d.packet("r2", "gpu2", t=t2 + 2.0 + 0.2 * (k // 2) * 5 + 0.2 * (k % 2), dur=0.4, color="req")
-    d.badge("r2", t2 + 0.9, 2.0, "full!", color="bad", dx=0, dy=-8)
-    d.badge("bin", t2 + 1.4, d.loop - t2 - 1.7, f"{dropped} lost: resent later", color="bad", dx=-56, dy=-14)
+    d.badge("r2", t2 + 0.9, 1.1, "full!", color="bad", dx=0, dy=-8)
+    d.badge("bin", t2 + 1.4, d.loop - t2 - 1.7, f"{dropped} lost: resent later", color="bad", dx=-106, dy=20)
     d.caption(0.0, 2.2, "The receiver has room for 4, so it grants 4 credits", y=474)
     d.caption(2.2, 4.4, "4 packets use up all 4 credits: the sender waits", y=474)
     d.caption(4.4, 7.2, "2 packets move on: 2 credits come back, 2 more go", y=474)
@@ -884,7 +884,7 @@ def credit_flow() -> Diagram:
     d.still_draw(f'<text class="s" x="24" y="226">{N} delivered · 0 dropped</text>'
                  + "".join(f'<rect x="{312 + i * 35}" y="{282 + 50}" width="30" height="24" rx="6" fill="var(--pk-req)"/>'
                            for i in range(ROOM))
-                 + f'<text class="s" x="170" y="417" text-anchor="end" style="fill:var(--pk-bad);font-weight:700">{dropped} dropped</text>')
+                 + f'<text class="s" x="166" y="417" text-anchor="end" style="fill:var(--pk-bad);font-weight:700">{dropped} dropped</text>')
     d.still(f"Credits: the sender only sends into free room, so all {N} arrive.")
     d.still(f"No credits: {N} sent at once into room for {ROOM}, so {dropped} are dropped.")
     return d
@@ -961,7 +961,7 @@ def kernel_fusion() -> Diagram:
     d.text(24, 211, "memory trips", "s m")
     d.text(24, 429, "memory trips", "s m")
     d.ticker(456, 211, [(end1 - 0.2, d.loop, f"{gb[0]:.0f} GB · {ms[0]:.1f} ms")], cls="s", anchor="end")
-    d.ticker(456, 429, [(end2 - 0.2, d.loop, f"{gb[1]:.0f} GB · {ms[1]:.1f} ms")], cls="s", anchor="end")
+    d.ticker(456, 429, [(end2 + 0.05, d.loop, f"{gb[1]:.0f} GB · {ms[1]:.1f} ms")], cls="s", anchor="end")
     d.caption(0.0, 2.1, "Kernel 1 reads x, multiplies by 2, writes tmp", y=466)
     d.caption(2.1, t2, "Kernel 2 reads tmp back, multiplies by 3, writes y", y=466)
     d.caption(t2, end2 + 0.3, "Fused: read x once, ×2 and ×3 on chip, write y", y=466)
@@ -995,7 +995,7 @@ def cache_routing() -> Diagram:
     t_c = prefill_lower_bound(8e9, prompt, GPU)
     assert (round(t_b, 2), round(t_hit, 1), round(t_c, 2)) == (0.29, 4.8, 0.33)
 
-    d = Diagram(480, 490, loop=16.0,
+    d = Diagram(480, 456, loop=16.0,
                 title="Cache-aware routing: send the request to its cache",
                 desc=(f"The next turn of chat A: a {history:,}-token history plus {new} new tokens. Each replica's "
                       f"bar shows how much of that prompt it already holds in its KV cache: A holds all {history:,} "
@@ -1008,7 +1008,7 @@ def cache_routing() -> Diagram:
     d.box("in", 110, 12, 260, 52, "Next turn of chat A", f"{history:,} history + {new} new", kind="neutral")
     d.box("rt", 110, 96, 260, 52, "Router", "", kind="net", top=True)
     xs = [14, 170, 326]
-    subs = {"A": "chat A's history", "B": "system prompt only", "C": "nothing yet"}
+    subs = {"A": "chat A's history", "B": "shared prompt", "C": "nothing yet"}
     for k, x in zip("ABC", xs):
         d.box(k, x, 196, 140, 104, f"Replica {k}", subs[k], kind="neutral", top=True)
     d.edge("in", "rt")
@@ -1032,7 +1032,7 @@ def cache_routing() -> Diagram:
         d.glow("rt", t0 + 0.4, 0.6)
         d.packet("rt", k, t=t0 + 1.0, dur=0.5, color="req")
         d.glow(k, t0 + 1.5, prefill_s, color="cache" if good else "bad")
-        d.badge(k, t0 + 1.5, prefill_s + 0.6, label, color="tok" if good else "bad", dx=0, dy=118)
+        d.badge(k, t0 + 1.5, prefill_s + 0.6, label, color="tok" if good else "bad", dx=0, dy=108)
 
     d.show('<text class="s" x="240" y="140" text-anchor="middle">round-robin</text>', 0.0, 4.9)
     send("B", 0.3, 2.6, f"miss: prefill {miss_b:,}", False)
@@ -1048,15 +1048,15 @@ def cache_routing() -> Diagram:
     d.show(c_now, 12.6, d.loop)
     d.still_draw(c_now + "".join(f'<rect x="{xs[0] + 12 + i * 22}" y="{196 + 84}" width="18" height="14" rx="4" '
                                  f'fill="var(--pk-warn)"/>' for i in range(4)))
-    d.ticker(24, 368, [(1.8, 4.9, f"{miss_b:,} tokens to prefill: ≥{t_b:.2f} s (8B, H100)"),
+    d.ticker(24, 348, [(1.8, 4.9, f"{miss_b:,} tokens to prefill: ≥{t_b:.2f} s (8B, H100)"),
                        (6.5, 9.6, f"only {new} new tokens: ≈{t_hit:.0f} ms (one weight read)"),
                        (12.4, d.loop, f"once: {t_c:.2f} s; later turns can hit on C")], cls="s")
-    d.caption(0.0, 2.6, "Round-robin sends the turn to any replica: here B", y=420)
-    d.caption(2.6, 4.9, "B holds only the system prompt: it prefills the rest", y=420)
-    d.caption(4.9, 7.4, "Cache-aware: A holds the longest matching prefix", y=420)
-    d.caption(7.4, 9.6, f"A prefills only the {new} new tokens: ≈{t_hit:.0f} ms, not {t_b:.2f} s", y=420)
-    d.caption(9.6, 12.4, "A is swamped (4 queued): recompute on idle C instead", y=420)
-    d.caption(12.4, d.loop - 0.3, "C pays once, then holds chat A's prefix too", y=420)
+    d.caption(0.0, 2.6, "Round-robin sends the turn to any replica: here B", y=390)
+    d.caption(2.6, 4.9, "B holds only the system prompt: it prefills the rest", y=390)
+    d.caption(4.9, 7.4, "Cache-aware: A holds the longest matching prefix", y=390)
+    d.caption(7.4, 9.6, f"A prefills only the {new} new tokens: ≈{t_hit:.0f} ms, not {t_b:.2f} s", y=390)
+    d.caption(9.6, 12.4, "A is swamped (4 queued): recompute on idle C instead", y=390)
+    d.caption(12.4, d.loop - 0.3, "C pays once, then holds chat A's prefix too", y=390)
     d.still_draw('<text class="s" x="240" y="140" text-anchor="middle">longest prefix, unless busy</text>')
     d.still(f"Round-robin: B has only the system prompt: {miss_b:,} to prefill.")
     d.still(f"Cache-aware: A holds the history, so {new} new tokens (≈{t_hit:.0f} ms);")
