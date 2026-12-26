@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intro
 prereqs: [inference.fundamentals]
 status: evolving
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-26
 review_every_days: 120
 ---
 
@@ -71,29 +71,9 @@ The book's example: multiply a vector by 2, then by 3.
 
 For memory-bound work, time follows bytes moved, so fusing k elementwise kernels cuts traffic about k times. **[FlashAttention](https://arxiv.org/abs/2205.14135)** fuses all of attention into one kernel that works in tiles held in fast on-chip memory, so the huge N × N score matrix is never written to GPU memory at all.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart TB
-  subgraph U["Two kernels · 4 memory trips"]
-    direction LR
-    m1[("HBM: x")]:::memory -- "read" --> k1["kernel ×2"]:::compute -- "write" --> m2[("HBM: tmp")]:::memory -- "read" --> k2["kernel ×3"]:::compute -- "write" --> m3[("HBM: y")]:::memory
-  end
-  subgraph F["One fused kernel · 2 memory trips"]
-    direction LR
-    f1[("HBM: x")]:::memory -- "read" --> fk["kernel ×2 then ×3<br/>intermediate stays on chip"]:::compute -- "write" --> f3[("HBM: y")]:::memory
-  end
-  U ~~~ F
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-  style U fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style F fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated, two panels. Top, two kernels: kernel ×2 reads x from GPU memory and writes tmp, then kernel ×3 reads tmp and writes y: four memory trips. Bottom, one fused kernel reads x, multiplies by 2 then 3 on chip, and writes y: two trips. A bar per trip shows the cost: for a billion BF16 values, 8 GB and about 2.4 ms against 4 GB and about 1.2 ms on an H100](images/kernel-fusion.svg)
 
-*Kernel fusion: the same answer with half the memory traffic. FlashAttention applies the same idea to all of attention.*
+*Kernel fusion: the same answer with half the trips to memory; for memory-bound work, time follows bytes moved (`s2a.fusion`). FlashAttention applies the same idea to all of attention.*
 
 ### Frameworks: PyTorch
 
@@ -174,6 +154,7 @@ Lab notebook: planned.
 
 ## What changed
 
+- 2026-12-26: the fusion diagram is now animated: memory trips one by one, with a time bar per trip (`s2a.diagrams`).
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), chapter 4, with CUDA graphs, ROCm and TPUs added.
 - 2026-12: Added diagrams.
 - 2026-12: Added an architecture diagram and restyled the diagrams.

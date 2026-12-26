@@ -56,3 +56,20 @@ def test_rejects_bad_input():
 )
 def test_human_bytes(n, expected):
     assert human_bytes(n) == expected
+
+
+def test_pick_replica_prefers_the_longest_cached_prefix():
+    from s2a.kv_cache import pick_replica
+    cached = {"A": 20_000, "B": 0, "C": 0}
+    assert pick_replica(20_200, cached, {"A": 0, "B": 0, "C": 0}) == ("A", 200)
+
+
+def test_pick_replica_skips_a_swamped_replica_and_recomputes():
+    from s2a.kv_cache import pick_replica
+    cached = {"A": 20_000, "B": 0, "C": 0}
+    assert pick_replica(20_200, cached, {"A": 4, "B": 2, "C": 0}) == ("C", 20_200)   # shorter queue wins the tie
+
+
+def test_pick_replica_never_prefills_negative_tokens():
+    from s2a.kv_cache import pick_replica
+    assert pick_replica(100, {"A": 500}, {}) == ("A", 0)

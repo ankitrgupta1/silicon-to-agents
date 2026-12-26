@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [foundations.attention, hardware.memory-hbm]
 status: evolving
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-26
 review_every_days: 120
 ---
 
@@ -151,23 +151,9 @@ flowchart LR
 
 A service runs many copies of a model, each with its own cache. If the next turn lands on a different server, that server doesn't hold the prefix and must prefill it all again; plain round-robin load balancing makes this the norm. **Cache-aware routing** sends each request to the server holding the longest matching prefix. It is like sticky sessions, but keyed on content rather than user, so two users sharing a system prompt can both land on the server that has it. It must also watch load: if that server is swamped, recomputing elsewhere can be faster than queueing. It pays off when there are several replicas, requests share long beginnings, and prefill is a big share of cost or latency.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  REQ["Next turn of a chat<br/>or agent step"]:::neutral --> RT{"Cache-aware router<br/>longest matching prefix?<br/>is that replica overloaded?"}:::net
-  RT -- "has the prefix: cache hit" --> A["Replica A<br/>holds this prefix"]:::cache
-  RT -. "A swamped: recompute once" .-> C["Replica C<br/>prefills, then caches"]:::compute
-  B["Replica B<br/>holds other prefixes"]:::idle
-  RR["Round-robin balancer"]:::memory -. "lands anywhere: miss" .-> B
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-```
+![Animated: the next turn of chat A, a 20,000-token history plus 200 new tokens. Round-robin sends it to replica B, which doesn't hold the history and prefills all 20,200 tokens, at least 0.33 s for an 8B model on an H100. A cache-aware router sends it to replica A, which holds the history and prefills only the 200 new tokens, about 3 ms. When A is swamped with four requests queued, the router recomputes once on the idle replica C, which then holds chat A's prefix too](images/cache-aware-routing.svg)
 
-*Cache-aware routing sends each request to the replica that already holds its prefix, while still watching load. Plain round-robin turns most turns into misses.*
+*Cache-aware routing sends each request to the replica that already holds its prefix, while still watching load. Plain round-robin turns most turns into misses (`s2a.kv_cache.pick_replica`; times from `s2a.roofline.prefill_lower_bound`).*
 
 ### Long contexts
 
@@ -182,6 +168,7 @@ At long context the cache, not the model, becomes the problem: one 128k-token co
 
 ## What changed
 
+- 2026-12-26: the cache-aware routing diagram is now animated: round-robin miss, cache hit, and recomputing when the cache holder is swamped. New tested helpers `pick_replica` and `prefill_lower_bound`.
 - 2026-11: First version of this page.
 - 2026-11: Added the interactive calculator and hidden answers to *Check yourself*.
 - 2026-12: Added *Prefix caching in practice*: exact-match rules, prompt layout, pricing, storage tiers and preemption, cache-aware routing and long contexts, from study sessions on *Inference Engineering* (Kiely, 2026).

@@ -77,3 +77,18 @@ def human_bytes(n: float) -> str:
             return f"{n:.1f} {unit}" if unit != "B" else f"{n:.0f} B"
         n /= 1024
     raise AssertionError("unreachable")
+
+
+def pick_replica(prompt_tokens: int, cached: dict[str, int], queued: dict[str, int],
+                 max_queue: int = 3) -> tuple[str, int]:
+    """Cache-aware routing: the replica holding the longest matching prefix, unless it is swamped.
+
+    `cached[r]` is how many of the prompt's leading tokens replica r already holds; `queued[r]` is
+    how many requests wait there. Replicas with `max_queue` or more waiting are skipped (recomputing
+    elsewhere beats queueing); ties go to the shorter queue. Returns (replica, tokens left to prefill).
+    """
+    if prompt_tokens < 0 or not cached:
+        raise ValueError("need a prompt and at least one replica")
+    ok = [r for r in cached if queued.get(r, 0) < max_queue] or list(cached)
+    best = max(ok, key=lambda r: (min(cached[r], prompt_tokens), -queued.get(r, 0)))
+    return best, prompt_tokens - min(cached[best], prompt_tokens)

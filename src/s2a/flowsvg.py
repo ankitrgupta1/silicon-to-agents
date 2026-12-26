@@ -196,7 +196,8 @@ class Diagram:
         b = self.boxes[k]
         name = self._name("gl")
         a, z = self._p(t), self._p(t + dur)
-        self.kf.append(f"@keyframes {name} {{ 0%, {a:.3f}% {{ opacity: 0 }} {self._p(t + .15):.3f}%, {self._p(t + dur - .15):.3f}% "
+        fade = min(.15, dur / 2 - .005)         # a short glow peaks once instead of naming one stop twice
+        self.kf.append(f"@keyframes {name} {{ 0%, {a:.3f}% {{ opacity: 0 }} {self._p(t + fade):.3f}%, {self._p(t + dur - fade):.3f}% "
                        f"{{ opacity: 1 }} {z:.3f}%, 100% {{ opacity: 0 }} }}")
         stroke = f"var(--st-{color or b['kind']})"
         self.anims.append(f'<rect class="anim glow" style="animation-name:{name};stroke:{stroke}" x="{b["x"] - 3}" y="{b["y"] - 3}" '
