@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 566" width="480" height="566" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 540" width="480" height="540" role="img" aria-labelledby="t d">
 <title id="t">One tool call, end to end</title>
-<desc id="d">A doctor asks the app to summarise patient 42&#x27;s last visit. The app calls the model with the system and user messages and a tool menu. The model doesn&#x27;t answer: it replies with a tool call, get_patient_notes(42) with id call_1, and finish_reason tool_calls. The app&#x27;s own code runs it against the patient database and gets the visit back. The app calls the model again with the longer list: the tool call and its result, linked by the id. This time the model writes the summary and finish_reason is stop, so the app returns it to the doctor.</desc>
+<desc id="d">A doctor asks the app to summarise patient 42&#x27;s last visit. The app calls the model with the system and user messages and a tool menu. The model doesn&#x27;t answer: it replies with a tool call, get_patient_notes(42) with id call_1, and finish_reason tool_calls. The app&#x27;s own code runs it against the patient database and gets the visit back. The app calls the model again with the longer list: the tool call and its result, linked by the id call_1, and the tool menu. This time the model writes the summary and finish_reason is stop, so the app returns it.</desc>
 <style>
   :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
   @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
@@ -12,33 +12,33 @@
   .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
   .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
   .glow { fill: none; stroke-width: 3.5; opacity: 0; }
-  .anim { animation-duration: 16.6s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .anim { animation-duration: 19.2s; animation-iteration-count: infinite; animation-timing-function: linear; }
   .rm { display: none; }
   @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
-  @keyframes pk1 { 0%, 2.410% { transform: translate(64.0px,96.0px); opacity: 0 } 2.530% { opacity: 1 } 6.627% { transform: translate(186.0px,96.0px); opacity: 1 } 7.711%, 100% { transform: translate(186.0px,96.0px); opacity: 0 } }
-  @keyframes rv2 { 0%, 6.627% { opacity: 0 } 7.530% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk3 { 0%, 12.651% { transform: translate(186.0px,146.0px); opacity: 0 } 12.771% { opacity: 1 } 16.867% { transform: translate(304.0px,146.0px); opacity: 1 } 17.952%, 100% { transform: translate(304.0px,146.0px); opacity: 0 } }
-  @keyframes rv4 { 0%, 16.867% { opacity: 0 } 17.771% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk5 { 0%, 22.892% { transform: translate(304.0px,196.0px); opacity: 0 } 23.012% { opacity: 1 } 27.108% { transform: translate(186.0px,196.0px); opacity: 1 } 28.193%, 100% { transform: translate(186.0px,196.0px); opacity: 0 } }
-  @keyframes rv6 { 0%, 27.108% { opacity: 0 } 28.012% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk7 { 0%, 33.133% { transform: translate(186.0px,246.0px); opacity: 0 } 33.253% { opacity: 1 } 37.349% { transform: translate(418.0px,246.0px); opacity: 1 } 38.434%, 100% { transform: translate(418.0px,246.0px); opacity: 0 } }
-  @keyframes rv8 { 0%, 37.349% { opacity: 0 } 38.253% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk9 { 0%, 43.373% { transform: translate(418.0px,296.0px); opacity: 0 } 43.494% { opacity: 1 } 47.590% { transform: translate(186.0px,296.0px); opacity: 1 } 48.675%, 100% { transform: translate(186.0px,296.0px); opacity: 0 } }
-  @keyframes rv10 { 0%, 47.590% { opacity: 0 } 48.494% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk11 { 0%, 53.614% { transform: translate(186.0px,346.0px); opacity: 0 } 53.735% { opacity: 1 } 57.831% { transform: translate(304.0px,346.0px); opacity: 1 } 58.916%, 100% { transform: translate(304.0px,346.0px); opacity: 0 } }
-  @keyframes rv12 { 0%, 57.831% { opacity: 0 } 58.735% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk13 { 0%, 63.855% { transform: translate(304.0px,396.0px); opacity: 0 } 63.976% { opacity: 1 } 68.072% { transform: translate(186.0px,396.0px); opacity: 1 } 69.157%, 100% { transform: translate(186.0px,396.0px); opacity: 0 } }
-  @keyframes rv14 { 0%, 68.072% { opacity: 0 } 68.976% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes pk15 { 0%, 74.096% { transform: translate(186.0px,446.0px); opacity: 0 } 74.217% { opacity: 1 } 78.313% { transform: translate(64.0px,446.0px); opacity: 1 } 79.398%, 100% { transform: translate(64.0px,446.0px); opacity: 0 } }
-  @keyframes rv16 { 0%, 78.313% { opacity: 0 } 79.217% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
-  @keyframes cp17 { 0%, 0.000% { opacity: 0 } 0.723%, 22.169% { opacity: 1 } 22.892%, 100% { opacity: 0 } }
-  @keyframes cp18 { 0%, 22.892% { opacity: 0 } 23.614%, 32.410% { opacity: 1 } 33.133%, 100% { opacity: 0 } }
-  @keyframes cp19 { 0%, 33.133% { opacity: 0 } 33.855%, 52.892% { opacity: 1 } 53.614%, 100% { opacity: 0 } }
-  @keyframes cp20 { 0%, 53.614% { opacity: 0 } 54.337%, 64.940% { opacity: 1 } 65.663%, 100% { opacity: 0 } }
-  @keyframes cp21 { 0%, 65.663% { opacity: 0 } 66.386%, 97.470% { opacity: 1 } 98.193%, 100% { opacity: 0 } }
+  @keyframes pk1 { 0%, 2.083% { transform: translate(64.0px,96.0px); opacity: 0 } 2.188% { opacity: 1 } 5.729% { transform: translate(186.0px,96.0px); opacity: 1 } 6.667%, 100% { transform: translate(186.0px,96.0px); opacity: 0 } }
+  @keyframes rv2 { 0%, 5.729% { opacity: 0 } 6.510% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk3 { 0%, 12.500% { transform: translate(186.0px,146.0px); opacity: 0 } 12.604% { opacity: 1 } 16.146% { transform: translate(304.0px,146.0px); opacity: 1 } 17.083%, 100% { transform: translate(304.0px,146.0px); opacity: 0 } }
+  @keyframes rv4 { 0%, 16.146% { opacity: 0 } 16.927% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk5 { 0%, 22.917% { transform: translate(304.0px,196.0px); opacity: 0 } 23.021% { opacity: 1 } 26.563% { transform: translate(186.0px,196.0px); opacity: 1 } 27.500%, 100% { transform: translate(186.0px,196.0px); opacity: 0 } }
+  @keyframes rv6 { 0%, 26.563% { opacity: 0 } 27.344% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk7 { 0%, 33.333% { transform: translate(186.0px,246.0px); opacity: 0 } 33.438% { opacity: 1 } 36.979% { transform: translate(418.0px,246.0px); opacity: 1 } 37.917%, 100% { transform: translate(418.0px,246.0px); opacity: 0 } }
+  @keyframes rv8 { 0%, 36.979% { opacity: 0 } 37.760% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk9 { 0%, 43.750% { transform: translate(418.0px,296.0px); opacity: 0 } 43.854% { opacity: 1 } 47.396% { transform: translate(186.0px,296.0px); opacity: 1 } 48.333%, 100% { transform: translate(186.0px,296.0px); opacity: 0 } }
+  @keyframes rv10 { 0%, 47.396% { opacity: 0 } 48.177% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk11 { 0%, 54.167% { transform: translate(186.0px,346.0px); opacity: 0 } 54.271% { opacity: 1 } 57.812% { transform: translate(304.0px,346.0px); opacity: 1 } 58.750%, 100% { transform: translate(304.0px,346.0px); opacity: 0 } }
+  @keyframes rv12 { 0%, 57.812% { opacity: 0 } 58.594% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk13 { 0%, 64.583% { transform: translate(304.0px,396.0px); opacity: 0 } 64.688% { opacity: 1 } 68.229% { transform: translate(186.0px,396.0px); opacity: 1 } 69.167%, 100% { transform: translate(186.0px,396.0px); opacity: 0 } }
+  @keyframes rv14 { 0%, 68.229% { opacity: 0 } 69.010% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes pk15 { 0%, 75.000% { transform: translate(186.0px,446.0px); opacity: 0 } 75.104% { opacity: 1 } 78.646% { transform: translate(64.0px,446.0px); opacity: 1 } 79.583%, 100% { transform: translate(64.0px,446.0px); opacity: 0 } }
+  @keyframes rv16 { 0%, 78.646% { opacity: 0 } 79.427% { opacity: 1 } 98.177% { opacity: 1 } 98.958%, 100% { opacity: 0 } }
+  @keyframes cp17 { 0%, 0.000% { opacity: 0 } 0.625%, 22.292% { opacity: 1 } 22.917%, 100% { opacity: 0 } }
+  @keyframes cp18 { 0%, 22.917% { opacity: 0 } 23.542%, 35.833% { opacity: 1 } 36.458%, 100% { opacity: 0 } }
+  @keyframes cp19 { 0%, 36.458% { opacity: 0 } 37.083%, 53.542% { opacity: 1 } 54.167%, 100% { opacity: 0 } }
+  @keyframes cp20 { 0%, 54.167% { opacity: 0 } 54.792%, 67.083% { opacity: 1 } 67.708%, 100% { opacity: 0 } }
+  @keyframes cp21 { 0%, 67.708% { opacity: 0 } 68.333%, 97.812% { opacity: 1 } 98.438%, 100% { opacity: 0 } }
 </style>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
-<rect width="480" height="566" fill="var(--bg)"/>
+<rect width="480" height="540" fill="var(--bg)"/>
 <rect x="10" y="12" width="108" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
 <text class="t" x="64.0" y="37.0" text-anchor="middle">Doctor</text>
 <rect x="132" y="12" width="108" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
@@ -53,10 +53,10 @@
 <line x1="418" y1="52" x2="418" y2="486" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
 <g class="rm"><line x1="64" y1="96" x2="179" y2="96" stroke="var(--pk-req)" stroke-width="2"/><path d="M186 96 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="125.0" y="88" text-anchor="middle">“Summarise patient 42&#x27;s visit”</text></g>
 <g class="rm"><line x1="186" y1="146" x2="297" y2="146" stroke="var(--pk-req)" stroke-width="2"/><path d="M304 146 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="245.0" y="138" text-anchor="middle">call 1: [system, user] + tool menu</text></g>
-<g class="rm"><line x1="304" y1="196" x2="193" y2="196" stroke="var(--pk-net)" stroke-width="2"/><path d="M186 196 l9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="245.0" y="188" text-anchor="middle">tool_calls: get_patient_notes(42), id call_1</text><text class="s m" x="245.0" y="214" text-anchor="middle">finish_reason: &quot;tool_calls&quot;</text></g>
+<g class="rm"><line x1="304" y1="196" x2="193" y2="196" stroke="var(--pk-net)" stroke-width="2"/><path d="M186 196 l9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="245.0" y="188" text-anchor="middle">tool_calls: get_patient_notes(42), id <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan></text><text class="s m" x="245.0" y="214" text-anchor="middle">finish_reason: &quot;tool_calls&quot;</text></g>
 <g class="rm"><line x1="186" y1="246" x2="411" y2="246" stroke="var(--pk-warn)" stroke-width="2"/><path d="M418 246 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="302.0" y="238" text-anchor="middle">get_patient_notes(42)</text><text class="s m" x="302.0" y="264" text-anchor="middle">your code runs it</text></g>
 <g class="rm"><line x1="418" y1="296" x2="193" y2="296" stroke="var(--pk-warn)" stroke-width="2"/><path d="M186 296 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="302.0" y="288" text-anchor="middle">{visit: 10 Dec, complaint, plan}</text></g>
-<g class="rm"><line x1="186" y1="346" x2="297" y2="346" stroke="var(--pk-req)" stroke-width="2"/><path d="M304 346 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="245.0" y="338" text-anchor="middle">call 2: + the tool call + its result (call_1)</text></g>
+<g class="rm"><line x1="186" y1="346" x2="297" y2="346" stroke="var(--pk-req)" stroke-width="2"/><path d="M304 346 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="245.0" y="338" text-anchor="middle">call 2: + tool call + result <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan> + menu</text></g>
 <g class="rm"><line x1="304" y1="396" x2="193" y2="396" stroke="var(--pk-tok)" stroke-width="2"/><path d="M186 396 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="245.0" y="388" text-anchor="middle">“Visit on 10 Dec …”</text><text class="s m" x="245.0" y="414" text-anchor="middle">finish_reason: &quot;stop&quot;</text></g>
 <g class="rm"><line x1="186" y1="446" x2="71" y2="446" stroke="var(--pk-tok)" stroke-width="2"/><path d="M64 446 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="125.0" y="438" text-anchor="middle">the summary</text></g>
 <g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-req)"/></g>
@@ -64,22 +64,22 @@
 <g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-req)"/></g>
 <g class="anim packet" style="animation-name:rv4"><line x1="186" y1="146" x2="297" y2="146" stroke="var(--pk-req)" stroke-width="2"/><path d="M304 146 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="245.0" y="138" text-anchor="middle">call 1: [system, user] + tool menu</text></g>
 <g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-net)"/></g>
-<g class="anim packet" style="animation-name:rv6"><line x1="304" y1="196" x2="193" y2="196" stroke="var(--pk-net)" stroke-width="2"/><path d="M186 196 l9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="245.0" y="188" text-anchor="middle">tool_calls: get_patient_notes(42), id call_1</text><text class="s m" x="245.0" y="214" text-anchor="middle">finish_reason: &quot;tool_calls&quot;</text></g>
+<g class="anim packet" style="animation-name:rv6"><line x1="304" y1="196" x2="193" y2="196" stroke="var(--pk-net)" stroke-width="2"/><path d="M186 196 l9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="245.0" y="188" text-anchor="middle">tool_calls: get_patient_notes(42), id <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan></text><text class="s m" x="245.0" y="214" text-anchor="middle">finish_reason: &quot;tool_calls&quot;</text></g>
 <g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-warn)"/></g>
 <g class="anim packet" style="animation-name:rv8"><line x1="186" y1="246" x2="411" y2="246" stroke="var(--pk-warn)" stroke-width="2"/><path d="M418 246 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="302.0" y="238" text-anchor="middle">get_patient_notes(42)</text><text class="s m" x="302.0" y="264" text-anchor="middle">your code runs it</text></g>
 <g class="anim packet" style="animation-name:pk9"><circle r="7" fill="var(--pk-warn)"/></g>
 <g class="anim packet" style="animation-name:rv10"><line x1="418" y1="296" x2="193" y2="296" stroke="var(--pk-warn)" stroke-width="2"/><path d="M186 296 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="302.0" y="288" text-anchor="middle">{visit: 10 Dec, complaint, plan}</text></g>
 <g class="anim packet" style="animation-name:pk11"><circle r="7" fill="var(--pk-req)"/></g>
-<g class="anim packet" style="animation-name:rv12"><line x1="186" y1="346" x2="297" y2="346" stroke="var(--pk-req)" stroke-width="2"/><path d="M304 346 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="245.0" y="338" text-anchor="middle">call 2: + the tool call + its result (call_1)</text></g>
+<g class="anim packet" style="animation-name:rv12"><line x1="186" y1="346" x2="297" y2="346" stroke="var(--pk-req)" stroke-width="2"/><path d="M304 346 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="245.0" y="338" text-anchor="middle">call 2: + tool call + result <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan> + menu</text></g>
 <g class="anim packet" style="animation-name:pk13"><circle r="7" fill="var(--pk-tok)"/></g>
 <g class="anim packet" style="animation-name:rv14"><line x1="304" y1="396" x2="193" y2="396" stroke="var(--pk-tok)" stroke-width="2"/><path d="M186 396 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="245.0" y="388" text-anchor="middle">“Visit on 10 Dec …”</text><text class="s m" x="245.0" y="414" text-anchor="middle">finish_reason: &quot;stop&quot;</text></g>
 <g class="anim packet" style="animation-name:pk15"><circle r="7" fill="var(--pk-tok)"/></g>
 <g class="anim packet" style="animation-name:rv16"><line x1="186" y1="446" x2="71" y2="446" stroke="var(--pk-tok)" stroke-width="2"/><path d="M64 446 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="125.0" y="438" text-anchor="middle">the summary</text></g>
-<text class="anim cap caption" style="animation-name:cp17;opacity:0" x="240.0" y="526" text-anchor="middle">The app sends the question with a menu of tools</text>
-<text class="anim cap caption" style="animation-name:cp18;opacity:0" x="240.0" y="526" text-anchor="middle">The model asks for a tool instead of answering</text>
-<text class="anim cap caption" style="animation-name:cp19;opacity:0" x="240.0" y="526" text-anchor="middle">Your code runs it: the model never touches the database</text>
-<text class="anim cap caption" style="animation-name:cp20;opacity:0" x="240.0" y="526" text-anchor="middle">Call 2 carries the result, linked by the call&#x27;s id</text>
-<text class="anim cap caption" style="animation-name:cp21;opacity:0" x="240.0" y="526" text-anchor="middle">finish_reason &quot;stop&quot;: the answer goes back</text>
-<text class="rm s" x="240.0" y="534" text-anchor="middle">The model asks for a tool (finish_reason &quot;tool_calls&quot;);</text>
-<text class="rm s" x="240.0" y="552" text-anchor="middle">your code runs it and calls again, until &quot;stop&quot;.</text>
+<text class="anim cap caption" style="animation-name:cp17;opacity:0" x="240.0" y="518" text-anchor="middle">The app sends the question with a menu of tools</text>
+<text class="anim cap caption" style="animation-name:cp18;opacity:0" x="240.0" y="518" text-anchor="middle">The model asks for a tool instead of answering</text>
+<text class="anim cap caption" style="animation-name:cp19;opacity:0" x="240.0" y="518" text-anchor="middle">Your code runs it: the model never touches the database</text>
+<text class="anim cap caption" style="animation-name:cp20;opacity:0" x="240.0" y="518" text-anchor="middle">Call 2 carries the result, linked by the id call_1</text>
+<text class="anim cap caption" style="animation-name:cp21;opacity:0" x="240.0" y="518" text-anchor="middle">finish_reason &quot;stop&quot;: the answer goes back</text>
+<text class="rm s" x="240.0" y="508" text-anchor="middle">The model asks for a tool (finish_reason &quot;tool_calls&quot;);</text>
+<text class="rm s" x="240.0" y="526" text-anchor="middle">your code runs it and calls again, until &quot;stop&quot;.</text>
 </svg>
