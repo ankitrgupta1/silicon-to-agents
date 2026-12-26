@@ -1032,7 +1032,7 @@ def cache_routing() -> Diagram:
         d.glow("rt", t0 + 0.4, 0.6)
         d.packet("rt", k, t=t0 + 1.0, dur=0.5, color="req")
         d.glow(k, t0 + 1.5, prefill_s, color="cache" if good else "bad")
-        d.badge(k, t0 + 1.5, prefill_s + 0.6, label, color="tok" if good else "bad", dx=0, dy=108)
+        d.badge(k, t0 + 1.5, prefill_s + 0.6, label, color="tok" if good else "bad", dx=0, dy=112)
 
     d.show('<text class="s" x="240" y="140" text-anchor="middle">round-robin</text>', 0.0, 4.9)
     send("B", 0.3, 2.6, f"miss: prefill {miss_b:,}", False)
@@ -1052,13 +1052,13 @@ def cache_routing() -> Diagram:
                        (6.5, 9.6, f"only {new} new tokens: ≈{t_hit:.0f} ms (one weight read)"),
                        (12.4, d.loop, f"once: {t_c:.2f} s; later turns can hit on C")], cls="s")
     d.caption(0.0, 2.6, "Round-robin sends the turn to any replica: here B", y=390)
-    d.caption(2.6, 4.9, "B holds only the system prompt: it prefills the rest", y=390)
+    d.caption(2.6, 4.9, "B holds only the shared prompt: it prefills the rest", y=390)
     d.caption(4.9, 7.4, "Cache-aware: A holds the longest matching prefix", y=390)
     d.caption(7.4, 9.6, f"A prefills only the {new} new tokens: ≈{t_hit:.0f} ms, not {t_b:.2f} s", y=390)
     d.caption(9.6, 12.4, "A is swamped (4 queued): recompute on idle C instead", y=390)
     d.caption(12.4, d.loop - 0.3, "C pays once, then holds chat A's prefix too", y=390)
     d.still_draw('<text class="s" x="240" y="140" text-anchor="middle">longest prefix, unless busy</text>')
-    d.still(f"Round-robin: B has only the system prompt: {miss_b:,} to prefill.")
+    d.still(f"Round-robin: B has only the shared prompt: {miss_b:,} to prefill.")
     d.still(f"Cache-aware: A holds the history, so {new} new tokens (≈{t_hit:.0f} ms);")
     d.still("if A is swamped, recompute once on an idle replica.")
     return d

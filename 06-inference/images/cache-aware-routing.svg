@@ -75,31 +75,31 @@
 <rect class="anim glow" style="animation-name:gl3;stroke:var(--st-net)" x="107" y="93" width="266" height="58" rx="14"/>
 <g class="anim packet" style="animation-name:pk4"><circle r="7" fill="var(--pk-req)"/></g>
 <rect class="anim glow" style="animation-name:gl5;stroke:var(--st-bad)" x="167" y="193" width="146" height="110" rx="14"/>
-<g class="anim" style="animation-name:bd6;opacity:0"><rect x="156.0" y="293" width="154.0" height="22" rx="11" fill="var(--pk-bad)"/><text x="233.0" y="308.5" text-anchor="middle" class="pk">miss: prefill 18,200</text></g>
+<g class="anim" style="animation-name:bd6;opacity:0"><rect x="156.0" y="297" width="154.0" height="22" rx="11" fill="var(--pk-bad)"/><text x="233.0" y="312.5" text-anchor="middle" class="pk">miss: prefill 18,200</text></g>
 <g class="anim packet" style="animation-name:hd7"><text class="s" x="240" y="140" text-anchor="middle">cache-aware: longest prefix</text></g>
 <g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-req)"/></g>
 <rect class="anim glow" style="animation-name:gl9;stroke:var(--st-net)" x="107" y="93" width="266" height="58" rx="14"/>
 <g class="anim packet" style="animation-name:pk10"><circle r="7" fill="var(--pk-req)"/></g>
 <rect class="anim glow" style="animation-name:gl11;stroke:var(--st-cache)" x="11" y="193" width="146" height="110" rx="14"/>
-<g class="anim" style="animation-name:bd12;opacity:0"><rect x="28.8" y="293" width="125.2" height="22" rx="11" fill="var(--pk-tok)"/><text x="91.4" y="308.5" text-anchor="middle" class="pk">hit: prefill 200</text></g>
+<g class="anim" style="animation-name:bd12;opacity:0"><rect x="28.8" y="297" width="125.2" height="22" rx="11" fill="var(--pk-tok)"/><text x="91.4" y="312.5" text-anchor="middle" class="pk">hit: prefill 200</text></g>
 <g class="anim packet" style="animation-name:rv13"><rect x="26" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="48" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="70" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/><rect x="92" y="280" width="18" height="14" rx="4" fill="var(--pk-warn)"/></g>
 <g class="anim packet" style="animation-name:hd14"><text class="s" x="240" y="140" text-anchor="middle">cache-aware, A busy: recompute</text></g>
 <g class="anim packet" style="animation-name:pk15"><circle r="7" fill="var(--pk-req)"/></g>
 <rect class="anim glow" style="animation-name:gl16;stroke:var(--st-net)" x="107" y="93" width="266" height="58" rx="14"/>
 <g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-req)"/></g>
 <rect class="anim glow" style="animation-name:gl18;stroke:var(--st-bad)" x="323" y="193" width="146" height="110" rx="14"/>
-<g class="anim" style="animation-name:bd19;opacity:0"><rect x="319.2" y="293" width="146.8" height="22" rx="11" fill="var(--pk-bad)"/><text x="392.6" y="308.5" text-anchor="middle" class="pk">prefill 20,200 once</text></g>
+<g class="anim" style="animation-name:bd19;opacity:0"><rect x="319.2" y="297" width="146.8" height="22" rx="11" fill="var(--pk-bad)"/><text x="392.6" y="312.5" text-anchor="middle" class="pk">prefill 20,200 once</text></g>
 <g class="anim packet" style="animation-name:hd20"><rect x="327" y="197" width="138" height="102" rx="11" fill="var(--fl-neutral)"/><text class="t" x="396" y="217" text-anchor="middle">Replica C</text><text class="s m" x="396" y="235" text-anchor="middle">now has chat A</text><rect x="338" y="246" width="116" height="14" rx="4" fill="none" stroke="var(--st-idle)"/><rect x="338" y="246" width="116.0" height="14" rx="4" fill="var(--pk-tok)"/><text class="s m" x="396" y="275" text-anchor="middle">20,200 cached</text></g>
 <text class="anim packet s" style="animation-name:tk21;opacity:0" x="24" y="348" text-anchor="start">18,200 tokens to prefill: ≥0.29 s (8B, H100)</text>
 <text class="anim packet s" style="animation-name:tk22;opacity:0" x="24" y="348" text-anchor="start">only 200 new tokens: ≈5 ms (one weight read)</text>
 <text class="anim packet s" style="animation-name:tk23;opacity:0" x="24" y="348" text-anchor="start">once: 0.33 s; later turns can hit on C</text>
 <text class="anim cap caption" style="animation-name:cp24;opacity:0" x="240.0" y="390" text-anchor="middle">Round-robin sends the turn to any replica: here B</text>
-<text class="anim cap caption" style="animation-name:cp25;opacity:0" x="240.0" y="390" text-anchor="middle">B holds only the system prompt: it prefills the rest</text>
+<text class="anim cap caption" style="animation-name:cp25;opacity:0" x="240.0" y="390" text-anchor="middle">B holds only the shared prompt: it prefills the rest</text>
 <text class="anim cap caption" style="animation-name:cp26;opacity:0" x="240.0" y="390" text-anchor="middle">Cache-aware: A holds the longest matching prefix</text>
 <text class="anim cap caption" style="animation-name:cp27;opacity:0" x="240.0" y="390" text-anchor="middle">A prefills only the 200 new tokens: ≈5 ms, not 0.29 s</text>
 <text class="anim cap caption" style="animation-name:cp28;opacity:0" x="240.0" y="390" text-anchor="middle">A is swamped (4 queued): recompute on idle C instead</text>
 <text class="anim cap caption" style="animation-name:cp29;opacity:0" x="240.0" y="390" text-anchor="middle">C pays once, then holds chat A&#x27;s prefix too</text>
-<text class="rm s" x="240.0" y="406" text-anchor="middle">Round-robin: B has only the system prompt: 18,200 to prefill.</text>
+<text class="rm s" x="240.0" y="406" text-anchor="middle">Round-robin: B has only the shared prompt: 18,200 to prefill.</text>
 <text class="rm s" x="240.0" y="424" text-anchor="middle">Cache-aware: A holds the history, so 200 new tokens (≈5 ms);</text>
 <text class="rm s" x="240.0" y="442" text-anchor="middle">if A is swamped, recompute once on an idle replica.</text>
 </svg>
