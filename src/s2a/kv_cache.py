@@ -86,6 +86,8 @@ def pick_replica(prompt_tokens: int, cached: dict[str, int], queued: dict[str, i
     `cached[r]` is how many of the prompt's leading tokens replica r already holds; `queued[r]` is
     how many requests wait there. Replicas with `max_queue` or more waiting are skipped (recomputing
     elsewhere beats queueing); ties go to the shorter queue. Returns (replica, tokens left to prefill).
+    A simple rule: it counts waiting requests, not their cost. A few short requests ahead can still
+    beat a long recompute, so real routers often compare estimated waits instead.
     """
     if prompt_tokens < 0 or not cached:
         raise ValueError("need a prompt and at least one replica")

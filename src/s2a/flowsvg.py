@@ -156,10 +156,14 @@ class Diagram:
                 return list(reversed(e["pts"]))
         return self.route(a, b)
 
-    def packet(self, a, b, t, dur, label="", color="req", via_boxes=()):
-        """A packet travels a→b (or along several hops a→via…→b) starting at t, taking dur seconds."""
-        hops = [a, *via_boxes, b]
-        pts, vis = [], []            # vis[i]: is the packet visible on the way to point i (hidden while inside a box)
+    def packet(self, a, b, t, dur, label="", color="req", via_boxes=(), pts=None):
+        """A packet travels a→b (or along several hops a→via…→b) starting at t, taking dur seconds.
+        pts: an explicit path instead (for a packet that leaves the arrows, e.g. one dropped on the way)."""
+        hops = [a, *via_boxes, b] if pts is None else []
+        if pts is not None:
+            pts, vis = list(pts), [True] * len(pts)
+        else:
+            pts, vis = [], []        # vis[i]: is the packet visible on the way to point i (hidden while inside a box)
         for x, y in zip(hops, hops[1:]):
             seg = self._path(x, y)
             if pts:

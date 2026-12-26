@@ -63,7 +63,7 @@ Each GPU typically gets its own network card at 400 Gb/s (about 50 GB/s) or 800 
 
 1. **Credit-based flow control.** The receiver tells the sender how much buffer space it has (credits), and the sender never sends more than that, so buffers never overflow and nothing is dropped. InfiniBand uses this at the link level to prevent packet loss from receiver buffer overflow ([IEEE 802.1 tutorial](https://grouper.ieee.org/groups/802/1/files/public/docs2014/new-dcb-crupnicoff-ibcreditstutorial-0314.pdf)).
 
-![Animated, two panels. Top, InfiniBand: the receiver has room for 4 packets and grants 4 credits; the sender sends 4 and waits with no credits left; the receiver passes 2 packets on to GPU memory and returns 2 credits; the sender sends packets 5 and 6; all 6 arrive and nothing is dropped. Bottom, a lossy link without credits: the sender sends all 6 at once, the receiver holds 4, and 2 are dropped and must be resent after a timeout](images/credit-flow.svg)
+![Animated, two panels. Top, InfiniBand: the receiver has room for 4 packets and grants 4 credits; the sender sends 4 and waits with no credits left; the receiver passes 2 packets on to GPU memory and returns 2 credits; the sender sends packets 5 and 6; all 6 arrive and nothing is dropped. Bottom, a lossy link without credits: the sender sends all 6 at once, the receiver's 4 slots fill, and the last 2 are dropped as they arrive and must be resent after a timeout](images/credit-flow.svg)
 
 *InfiniBand's credit-based flow control: the receiver grants credits for the space it has, and the sender never sends more than that. Without credits, a burst overflows the buffer and the extra packets are lost (`s2a.interconnect.credit_flow` and `drop_tail`).*
 

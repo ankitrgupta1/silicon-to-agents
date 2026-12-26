@@ -71,7 +71,7 @@ The book's example: multiply a vector by 2, then by 3.
 
 For memory-bound work, time follows bytes moved, so fusing k elementwise kernels cuts traffic about k times. **[FlashAttention](https://arxiv.org/abs/2205.14135)** fuses all of attention into one kernel that works in tiles held in fast on-chip memory, so the huge N × N score matrix is never written to GPU memory at all.
 
-![Animated, two panels. Top, two kernels: kernel ×2 reads x from GPU memory and writes tmp, then kernel ×3 reads tmp and writes y: four memory trips. Bottom, one fused kernel reads x, multiplies by 2 then 3 on chip, and writes y: two trips. A bar per trip shows the cost: for a billion BF16 values, 8 GB and about 2.4 ms against 4 GB and about 1.2 ms on an H100](images/kernel-fusion.svg)
+![Animated, two panels. Top, two kernels: kernel ×2 reads x from GPU memory and writes tmp, then kernel ×3 reads tmp and writes y: four memory trips. Bottom, one fused kernel reads x, multiplies by 2 then 3 while the values stay on the chip, and writes y: two trips. A bar per trip shows the cost: for a billion BF16 values, 8 GB and about 2.4 ms against 4 GB and about 1.2 ms on an H100](images/kernel-fusion.svg)
 
 *Kernel fusion: the same answer with half the trips to memory; for memory-bound work, time follows bytes moved (`s2a.fusion`). FlashAttention applies the same idea to all of attention.*
 

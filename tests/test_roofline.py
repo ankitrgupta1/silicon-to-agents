@@ -55,8 +55,13 @@ def test_rejects_bad_inputs():
         linear_layer_intensity(0, 1, 1)
 
 
-def test_prefill_lower_bound_is_two_flops_per_parameter_per_token():
+def test_prefill_lower_bound_is_compute_for_long_prompts():
     from s2a.roofline import H100_SXM_BF16, prefill_lower_bound
     t = prefill_lower_bound(8e9, 20_200, H100_SXM_BF16)
-    assert abs(t - 2 * 8e9 * 20_200 / 989e12) < 1e-12
-    assert round(t, 2) == 0.33
+    assert abs(t - 2 * 8e9 * 20_200 / 989e12) < 1e-12 and round(t, 2) == 0.33
+
+
+def test_prefill_lower_bound_is_one_weight_read_for_short_prompts():
+    from s2a.roofline import H100_SXM_BF16, prefill_lower_bound
+    t = prefill_lower_bound(8e9, 200, H100_SXM_BF16)
+    assert abs(t - 16e9 / 3.35e12) < 1e-12 and round(t * 1e3, 1) == 4.8
