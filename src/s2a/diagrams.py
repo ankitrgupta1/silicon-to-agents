@@ -1367,18 +1367,18 @@ def mcp_wire() -> Diagram:
     """One MCP session at spec 2026-07-28, as s2a.mcp's Client and Server exchange it (#47):
     server/discover → {supportedVersions, capabilities, serverInfo}; tools/list → {tools, ttlMs, cacheScope};
     tools/call → {content, isError}. No initialize handshake."""
-    lanes = {"M": ("Model", 70), "A": ("Your app", 236), "S": ("MCP server", 404),
+    lanes = {"M": ("Model", 66), "A": ("Your app", 214), "S": ("MCP server", 408),
              "_kinds": {"M": "net", "A": "compute", "S": "memory"}}
-    msgs = [("A", "S", "server/discover (optional)", "", "warn"),
-            ("S", "A", "versions [2026-07-28], capabilities, name", "", "warn"),
-            ("A", "S", "tools/list", "", "warn"),
-            ("S", "A", "[get_patient_notes + inputSchema]", "+ ttlMs, cacheScope: cache it", "warn"),
-            ("A", "M", "tool menu + “Summarise patient 42”", "", "req"),
-            ("M", "A", "call get_patient_notes(42), id ⟨call_1⟩", "", "net"),
-            ("A", "S", "tools/call {name, arguments}", "", "warn"),
-            ("S", "A", "content: visit notes · isError: false", "", "warn"),
-            ("A", "M", "tool message, same id ⟨call_1⟩", "", "req")]
-    top, row, step = 92, 46, 1.6
+    msgs = [("A", "S", "server/discover (optional)", "no handshake, no session", "warn"),
+            ("S", "A", "versions, capabilities, name", "", "warn"),
+            ("A", "S", "tools/list", "_meta: version 2026-07-28", "warn"),
+            ("S", "A", "[get_patient_notes + schema]", "+ ttlMs, cacheScope", "warn"),
+            ("A", "M", "menu + “Summarise patient 42”", "", "req"),
+            ("M", "A", "get_patient_notes(42), id ⟨call_1⟩", "", "net"),
+            ("A", "S", "tools/call {name, arguments}", "_meta: version 2026-07-28", "warn"),
+            ("S", "A", "content: notes · isError: false", "", "warn"),
+            ("A", "M", "tool message, id ⟨call_1⟩", "", "req")]
+    top, row, step = 96, 52, 1.6
     d = Diagram(480, top + len(msgs) * row + 66, loop=0.4 + len(msgs) * step + 3.0,
                 title="MCP: what goes over the wire",
                 desc=("Your app sits between the model and an MCP server. It may first ask the server what it is "
@@ -1390,10 +1390,12 @@ def mcp_wire() -> Diagram:
                       "them to the model as a tool message with the same call id. The model never talks to the "
                       "server: your app does."))
     s = sequence(d, lanes, msgs, top, row, step)
-    d.show('<text class="s m" x="24" y="' + str(top + len(msgs) * row + 6) + '">gold: MCP (app ↔ server) · blue/purple: the model API</text>', 0, d.loop)
+    legend = '<text class="s m" x="24" y="' + str(top + len(msgs) * row + 6) + '">gold: MCP (app ↔ server) · blue/purple: the model API</text>'
+    d.show(legend, 0, d.loop)
+    d.still_draw(legend)
     cy = top + len(msgs) * row + 36
     for a, b, txt in [(0.0, s[2], "Optional: ask the server what it is. No handshake"),
-                      (s[2], s[4], "Discover the tools live: a list written for a model"),
+                      (s[2], s[4], "Each request carries its version; tools are discovered live"),
                       (s[4], s[6], "The app gives the model the menu; it picks a tool"),
                       (s[6], s[8], "Your app makes the MCP call, not the model"),
                       (s[8], d.loop - 0.3, "The result goes back as a tool message, same id")]:
@@ -1418,9 +1420,9 @@ def a2a_flow() -> Diagram:
             ("C", "I", "SendMessage, taskId task-1", "+ diagnosis code", "req"),
             ("I", "C", "task-1 · COMPLETED", "artifact {decision: approved, PA-55120}", "tok")]
     states = ["SUBMITTED", "WORKING", "INPUT_REQUIRED", "WORKING", "COMPLETED"]
-    top, row, step = 96, 58, 2.2
+    top, row, step = 110, 58, 2.2
     body = top + len(msgs) * row
-    d = Diagram(480, body + 140, loop=0.4 + len(msgs) * step + 3.0,
+    d = Diagram(480, body + 172, loop=0.4 + len(msgs) * step + 3.0,
                 title="A2A: asking another organisation's agent",
                 desc=("A clinic's agent needs prior authorisation from an insurer's agent, which belongs to someone "
                       "else and keeps its prompts, tools and data private. It reads the insurer's Agent Card at "
@@ -1430,25 +1432,29 @@ def a2a_flow() -> Diagram:
                       "diagnosis code supports the request. The clinic replies on the same task with the code; the "
                       "task goes back to working and then completed, with an artifact: approved, reference PA-55120."))
     s = sequence(d, lanes, msgs, top, row, step, bw=148)
-    d.text(374, 70, "its prompts, tools, data stay private", "s m", anchor="end")
+    d.text(466, 70, "keeps prompts, tools, data private", "s m", anchor="end")
     # task-1's states, lit as the insurer's agent moves through them
     d.text(14, body + 20, "task-1 inside the insurer's agent:", "s m")
-    widths = [12 + 7.0 * len(x) for x in states]          # 11.5 px capitals
-    gap = (452 - sum(widths)) / (len(states) - 1)
-    xs, x = [], 14
-    for w in widths:
-        xs.append(x); x += w + gap
-    on = [s[2] + 0.7, s[2] + 1.0, s[3], s[4] + 0.7, s[5]]
+    widths = [16 + 8.9 * len(x) for x in states]          # 13 px bold capitals, with room for wider fonts
+    xs, ys, x, y = [], [], 14, body + 32
+    for w in widths:                                       # wrap onto a second row rather than squeeze
+        if x + w > 466:
+            x, y = 14, y + 32
+        xs.append(x); ys.append(y); x += w + 10
+    on = [s[2] + 0.7, s[2] + 1.7, s[3], s[4] + 0.7, s[5] + 0.7]     # each as the insurer's code sets it
     off = on[1:] + [d.loop]
     colours = {"INPUT_REQUIRED": "warn", "COMPLETED": "tok"}
-    for st, x, w, a, b in zip(states, xs, widths, on, off):
-        d.raw(f'<rect x="{x:.1f}" y="{body + 32}" width="{w:.1f}" height="24" rx="12" fill="none" stroke="var(--st-idle)"/>'
-              f'<text class="s m" x="{x + w / 2:.1f}" y="{body + 48}" text-anchor="middle" style="font-size:11.5px">{st}</text>')
-        chip = (f'<rect x="{x:.1f}" y="{body + 32}" width="{w:.1f}" height="24" rx="12" fill="var(--pk-{colours.get(st, "net")})"/>'
-                f'<text class="pk" x="{x + w / 2:.1f}" y="{body + 48}" text-anchor="middle" style="font-size:11.5px">{st}</text>')
+    for st, x, cy_, w, a, b in zip(states, xs, ys, widths, on, off):
+        d.raw(f'<rect x="{x:.1f}" y="{cy_}" width="{w:.1f}" height="24" rx="12" fill="none" stroke="var(--st-idle)"/>'
+              f'<text class="s m" x="{x + w / 2:.1f}" y="{cy_ + 16}" text-anchor="middle" style="font-size:13px">{st}</text>')
+        chip = (f'<rect x="{x:.1f}" y="{cy_}" width="{w:.1f}" height="24" rx="12" fill="var(--pk-{colours.get(st, "net")})"/>'
+                f'<text class="pk" x="{x + w / 2:.1f}" y="{cy_ + 16}" text-anchor="middle" style="font-size:13px">{st}</text>')
         d.show(chip, a, b if st != "COMPLETED" else d.loop)
-    d.still_draw(f'<text class="s" x="14" y="{body + 76}">ends COMPLETED, with an artifact: approved</text>')
-    cy = body + 104
+    w_c, x_c, y_c = widths[-1], xs[-1], ys[-1]
+    d.still_draw(f'<rect x="{x_c:.1f}" y="{y_c}" width="{w_c:.1f}" height="24" rx="12" fill="var(--pk-tok)"/>'
+                 f'<text class="pk" x="{x_c + w_c / 2:.1f}" y="{y_c + 16}" text-anchor="middle" style="font-size:13px">COMPLETED</text>'
+                 f'<text class="s" x="14" y="{y_c + 52}">ends COMPLETED, with an artifact: approved</text>')
+    cy = body + 136
     for a, b, txt in [(0.0, s[2], "Read the other side's Agent Card: what it can do"),
                       (s[2], s[3], "Send the request: a task is opened (task-1)"),
                       (s[3], s[4] + 0.7, "It pauses, INPUT_REQUIRED: it needs a diagnosis code"),
@@ -1473,7 +1479,7 @@ def llmops_path() -> Diagram:
                       "the input guardrail, the router sends it to the small model, the output guardrail passes the "
                       "note and the doctor signs it. The second contains 'Ignore previous instructions', so the input "
                       "guardrail blocks it. The third has 7 medications, so the router sends it to the big model; the "
-                      "output guardrail finds amoxicillin has no dose and retries, then the note passes, but the "
+                      "output guardrail finds metoprolol has no dose and retries, then the note passes, but the "
                       "doctor flags a mistake. Every step is recorded in the trace store, and the flagged note becomes "
                       "a new case in the eval set, which is run on every change and sets the routing line."))
     d.box("r", 70, 12, 200, 40, "Visit transcript", "", kind="neutral")
@@ -1492,10 +1498,14 @@ def llmops_path() -> Diagram:
     d.edge("sm", "go", sa="bottom", sb=("top", 0.25))
     d.edge("bm", "go", sa="bottom", sb=("top", 0.75))
     d.edge("go", "dr")
+    d.edge("go", "bm", sa=("right", 0.3), sb=("bottom", 0.93), via=[(316, 304)], dashed=True)   # a retry goes back up
+    d.text(320, 286, "retry", "s m")
     d.edge("tr", "ev", dashed=True)
     d.edge("dr", "tr", sa="right", sb=("left", 0.5), via=[(340, 386), (340, 178)], dashed=True)
-    d.raw('<line x1="340" y1="96" x2="340" y2="372" stroke="var(--st-idle)" stroke-dasharray="3 4"/>'
-          '<path d="M340 178 L350 178" stroke="var(--st-idle)"/>')
+    d.raw('<line x1="340" y1="102" x2="340" y2="386" stroke="var(--st-idle)" stroke-dasharray="3 4"/>'
+          + "".join(f'<line x1="270" y1="{y}" x2="340" y2="{y}" stroke="var(--st-idle)" stroke-dasharray="3 4"/>'
+                    for y in (102, 172, 314)))
+    d.text(410, 140, "every step →", "s m", anchor="middle")
     d.text(346, 438, "flagged notes become test cases", "s m", anchor="middle")
 
     def trace(box_y, t):                             # each step is recorded: a dot along the trace bus
@@ -1514,7 +1524,7 @@ def llmops_path() -> Diagram:
     step("go", "dr", t + 4.3, "tok"); d.glow("dr", t + 4.75, 0.8); d.badge("dr", t + 4.8, 1.2, "signed", color="tok", dx=0, dy=-8)
     # 2. injected instruction: blocked at the door
     t = 6.6
-    d.badge("r", t, 1.8, "“Ignore previous instructions…”", color="bad", dx=210, dy=20)
+    d.badge("r", t, 1.8, "“Ignore previous…”", color="bad", dx=150, dy=20)
     step("r", "gi", t, "bad"); d.glow("gi", t + 0.45, 1.4, color="bad")
     d.badge("gi", t + 0.6, 1.8, "blocked", color="bad", dx=0, dy=-8); trace(102, t + 0.8)
     # 3. hard request: big model, a retry, then the doctor flags it
@@ -1524,7 +1534,10 @@ def llmops_path() -> Diagram:
     step("gi", "rt", t + 1.0); d.glow("rt", t + 1.45, 0.5); trace(172, t + 1.6)
     step("rt", "bm", t + 2.0); d.glow("bm", t + 2.45, 1.0)
     step("bm", "go", t + 3.5); d.glow("go", t + 3.95, 0.8, color="bad")
-    d.badge("go", t + 4.0, 1.6, "amoxicillin: no dose → retry", color="warn", dx=0, dy=-8); trace(314, t + 4.1)
+    d.show('<rect x="71" y="291" width="198" height="46" rx="11" fill="var(--fl-memory)"/>'
+           '<text class="t" x="170" y="310" text-anchor="middle">Output guardrail</text>'
+           '<text class="s" x="170" y="328" text-anchor="middle" style="fill:var(--pk-bad);font-weight:700">'
+           'metoprolol: no dose → retry</text>', t + 4.0, t + 5.6); trace(314, t + 4.1)
     step("go", "bm", t + 4.8, "warn")
     d.glow("bm", t + 5.25, 0.8)
     step("bm", "go", t + 6.1); d.glow("go", t + 6.55, 0.5); trace(314, t + 6.7)
@@ -1548,7 +1561,7 @@ def llmops_path() -> Diagram:
         d.caption(a, b, txt, y=cy)
     d.still_draw('<text class="pk" x="410" y="342" text-anchor="middle" style="fill:var(--pk-bad)">+1 case</text>')
     d.still("Requests pass guardrails and a router; every step is traced.")
-    d.still("Notes the doctor flags become cases in the eval set.")
+    d.still("Shown: one blocked, one retried; a flagged note → +1 test.")
     return d
 
 TARGETS = {
