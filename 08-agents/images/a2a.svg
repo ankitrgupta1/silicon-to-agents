@@ -30,13 +30,13 @@
   @keyframes hd13 { 0%, 33.133% { opacity: 0 } 33.134%, 39.157% { opacity: 1 } 39.158%, 100% { opacity: 0 } }
   @keyframes hd14 { 0%, 39.157% { opacity: 0 } 39.158%, 42.169% { opacity: 1 } 42.170%, 100% { opacity: 0 } }
   @keyframes hd15 { 0%, 42.169% { opacity: 0 } 42.170%, 59.639% { opacity: 1 } 59.640%, 100% { opacity: 0 } }
-  @keyframes hd16 { 0%, 59.639% { opacity: 0 } 59.640%, 72.892% { opacity: 1 } 72.893%, 100% { opacity: 0 } }
-  @keyframes hd17 { 0%, 72.892% { opacity: 0 } 72.893%, 100% { opacity: 1 } }
+  @keyframes hd16 { 0%, 59.639% { opacity: 0 } 59.640%, 68.675% { opacity: 1 } 68.676%, 100% { opacity: 0 } }
+  @keyframes hd17 { 0%, 68.675% { opacity: 0 } 68.676%, 100% { opacity: 1 } }
   @keyframes cp18 { 0%, 0.000% { opacity: 0 } 0.723%, 28.193% { opacity: 1 } 28.916%, 100% { opacity: 0 } }
   @keyframes cp19 { 0%, 28.916% { opacity: 0 } 29.639%, 41.446% { opacity: 1 } 42.169%, 100% { opacity: 0 } }
-  @keyframes cp20 { 0%, 42.169% { opacity: 0 } 42.892%, 58.916% { opacity: 1 } 59.639%, 100% { opacity: 0 } }
-  @keyframes cp21 { 0%, 59.639% { opacity: 0 } 60.361%, 72.169% { opacity: 1 } 72.892%, 100% { opacity: 0 } }
-  @keyframes cp22 { 0%, 72.892% { opacity: 0 } 73.614%, 97.470% { opacity: 1 } 98.193%, 100% { opacity: 0 } }
+  @keyframes cp20 { 0%, 42.169% { opacity: 0 } 42.892%, 54.699% { opacity: 1 } 55.422%, 100% { opacity: 0 } }
+  @keyframes cp21 { 0%, 55.422% { opacity: 0 } 56.145%, 67.952% { opacity: 1 } 68.675%, 100% { opacity: 0 } }
+  @keyframes cp22 { 0%, 68.675% { opacity: 0 } 69.398%, 97.470% { opacity: 1 } 98.193%, 100% { opacity: 0 } }
 </style>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
 <rect width="480" height="630" fill="var(--bg)"/>
@@ -52,7 +52,7 @@
 <g class="rm"><line x1="384" y1="284" x2="99" y2="284" stroke="var(--pk-warn)" stroke-width="2"/><path d="M92 284 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="238.0" y="276" text-anchor="middle">task-1 · INPUT_REQUIRED</text><text class="s m" x="238.0" y="302" text-anchor="middle">“Which diagnosis code supports this?”</text></g>
 <g class="rm"><line x1="92" y1="342" x2="377" y2="342" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 342 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="334" text-anchor="middle">SendMessage, taskId task-1</text><text class="s m" x="238.0" y="360" text-anchor="middle">+ diagnosis code</text></g>
 <g class="rm"><line x1="384" y1="400" x2="99" y2="400" stroke="var(--pk-tok)" stroke-width="2"/><path d="M92 400 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="238.0" y="392" text-anchor="middle">task-1 · COMPLETED</text><text class="s m" x="238.0" y="418" text-anchor="middle">artifact {decision: approved, PA-55120}</text></g>
-<text class="s m" x="466" y="70" text-anchor="end">keeps prompts, tools, data private</text>
+<text class="s m" x="376" y="74" text-anchor="end">keeps prompts, tools, data private</text>
 <text class="s m" x="14" y="478" text-anchor="start">task-1 inside the insurer&#x27;s agent:</text>
 <rect x="14.0" y="490" width="96.1" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="62.1" y="506" text-anchor="middle" style="font-size:13px">SUBMITTED</text>
 <rect x="120.1" y="490" width="78.3" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="159.2" y="506" text-anchor="middle" style="font-size:13px">WORKING</text>

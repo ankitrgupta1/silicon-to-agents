@@ -1432,7 +1432,7 @@ def a2a_flow() -> Diagram:
                       "diagnosis code supports the request. The clinic replies on the same task with the code; the "
                       "task goes back to working and then completed, with an artifact: approved, reference PA-55120."))
     s = sequence(d, lanes, msgs, top, row, step, bw=148)
-    d.text(466, 70, "keeps prompts, tools, data private", "s m", anchor="end")
+    d.text(376, 74, "keeps prompts, tools, data private", "s m", anchor="end")
     # task-1's states, lit as the insurer's agent moves through them
     d.text(14, body + 20, "task-1 inside the insurer's agent:", "s m")
     widths = [16 + 8.9 * len(x) for x in states]          # 13 px bold capitals, with room for wider fonts
@@ -1441,7 +1441,7 @@ def a2a_flow() -> Diagram:
         if x + w > 466:
             x, y = 14, y + 32
         xs.append(x); ys.append(y); x += w + 10
-    on = [s[2] + 0.7, s[2] + 1.7, s[3], s[4] + 0.7, s[5] + 0.7]     # each as the insurer's code sets it
+    on = [s[2] + 0.7, s[2] + 1.7, s[3], s[4] + 0.7, s[5]]     # each as the insurer's code sets it, before replying
     off = on[1:] + [d.loop]
     colours = {"INPUT_REQUIRED": "warn", "COMPLETED": "tok"}
     for st, x, cy_, w, a, b in zip(states, xs, ys, widths, on, off):
@@ -1457,9 +1457,9 @@ def a2a_flow() -> Diagram:
     cy = body + 136
     for a, b, txt in [(0.0, s[2], "Read the other side's Agent Card: what it can do"),
                       (s[2], s[3], "Send the request: a task is opened (task-1)"),
-                      (s[3], s[4] + 0.7, "It pauses, INPUT_REQUIRED: it needs a diagnosis code"),
-                      (s[4] + 0.7, s[5] + 0.7, "Reply on the same task: it resumes working"),
-                      (s[5] + 0.7, d.loop - 0.3, "COMPLETED, with the decision as an artifact")]:
+                      (s[3], s[4], "It pauses, INPUT_REQUIRED: it needs a diagnosis code"),
+                      (s[4], s[5], "Reply on the same task: it resumes working"),
+                      (s[5], d.loop - 0.3, "COMPLETED, with the decision as an artifact")]:
         assert b - a >= 2.0, (txt, b - a)
         d.caption(a, b, txt, y=cy)
     d.still("A2A: read the Agent Card, send a message, and follow the task's")
@@ -1499,13 +1499,12 @@ def llmops_path() -> Diagram:
     d.edge("bm", "go", sa="bottom", sb=("top", 0.75))
     d.edge("go", "dr")
     d.edge("go", "bm", sa=("right", 0.3), sb=("bottom", 0.93), via=[(316, 304)], dashed=True)   # a retry goes back up
-    d.text(320, 286, "retry", "s m")
+    d.text(311, 288, "retry", "s m", anchor="end")
     d.edge("tr", "ev", dashed=True)
     d.edge("dr", "tr", sa="right", sb=("left", 0.5), via=[(340, 386), (340, 178)], dashed=True)
     d.raw('<line x1="340" y1="102" x2="340" y2="386" stroke="var(--st-idle)" stroke-dasharray="3 4"/>'
           + "".join(f'<line x1="270" y1="{y}" x2="340" y2="{y}" stroke="var(--st-idle)" stroke-dasharray="3 4"/>'
                     for y in (102, 172, 314)))
-    d.text(410, 140, "every step →", "s m", anchor="middle")
     d.text(346, 438, "flagged notes become test cases", "s m", anchor="middle")
 
     def trace(box_y, t):                             # each step is recorded: a dot along the trace bus
