@@ -21,6 +21,7 @@ the shapes are easy to see. They are not measurements.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -331,7 +332,7 @@ class InsurerAgent:
                                       "parts": [{"data": {"decision": "approved", "reference": "PA-55120",
                                                           "validDays": 30}}]})
             self._status(task, "TASK_STATE_COMPLETED", "Approved. Reference PA-55120, valid 30 days.")
-        public = {k: v for k, v in task.items() if k != "log"}
+        public = copy.deepcopy({k: v for k, v in task.items() if k != "log"})   # a snapshot, not a live view
         return {"jsonrpc": "2.0", "id": request["id"], "result": {"task": public}}
 
 

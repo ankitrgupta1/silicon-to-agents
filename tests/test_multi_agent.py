@@ -75,3 +75,13 @@ def test_finished_task_cannot_continue_and_off_topic_is_rejected():
         pass
     else:
         raise AssertionError("a finished task must not restart")
+
+
+def test_a2a_replies_are_snapshots_not_live_views():
+    """Each reply shows the task as it was then: step 4 must not grow the later reply and artifact."""
+    from s2a.multi_agent import a2a_walkthrough
+    steps = a2a_walkthrough()
+    paused = steps[3]["body"]["result"]["task"]
+    assert paused["status"]["state"] == "TASK_STATE_INPUT_REQUIRED"
+    assert paused["artifacts"] == []
+    assert len(paused["history"]) == 2          # the request and the question, nothing later
