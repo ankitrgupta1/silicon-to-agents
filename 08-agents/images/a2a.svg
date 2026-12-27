@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 584" width="480" height="584" role="img" aria-labelledby="t d">
+<title id="t">A2A: asking another organisation&#x27;s agent</title>
+<desc id="d">A clinic&#x27;s agent needs prior authorisation from an insurer&#x27;s agent, which belongs to someone else and keeps its prompts, tools and data private. It reads the insurer&#x27;s Agent Card at /.well-known/agent-card.json: skills, endpoint, how to authenticate, protocol version 1.0. It sends a message asking for prior authorisation for a cardiac MRI with the member id. The insurer opens task-1 (submitted, then working) and pauses it in input-required, asking which diagnosis code supports the request. The clinic replies on the same task with the code; the task goes back to working and then completed, with an artifact: approved, reference PA-55120.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 16.6s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes pk1 { 0%, 2.410% { transform: translate(92.0px,96.0px); opacity: 0 } 2.530% { opacity: 1 } 6.627% { transform: translate(384.0px,96.0px); opacity: 1 } 7.711%, 100% { transform: translate(384.0px,96.0px); opacity: 0 } }
+  @keyframes rv2 { 0%, 6.627% { opacity: 0 } 7.530% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
+  @keyframes pk3 { 0%, 15.663% { transform: translate(384.0px,154.0px); opacity: 0 } 15.783% { opacity: 1 } 19.880% { transform: translate(92.0px,154.0px); opacity: 1 } 20.964%, 100% { transform: translate(92.0px,154.0px); opacity: 0 } }
+  @keyframes rv4 { 0%, 19.880% { opacity: 0 } 20.783% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
+  @keyframes pk5 { 0%, 28.916% { transform: translate(92.0px,212.0px); opacity: 0 } 29.036% { opacity: 1 } 33.133% { transform: translate(384.0px,212.0px); opacity: 1 } 34.217%, 100% { transform: translate(384.0px,212.0px); opacity: 0 } }
+  @keyframes rv6 { 0%, 33.133% { opacity: 0 } 34.036% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
+  @keyframes pk7 { 0%, 42.169% { transform: translate(384.0px,270.0px); opacity: 0 } 42.289% { opacity: 1 } 46.386% { transform: translate(92.0px,270.0px); opacity: 1 } 47.470%, 100% { transform: translate(92.0px,270.0px); opacity: 0 } }
+  @keyframes rv8 { 0%, 46.386% { opacity: 0 } 47.289% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
+  @keyframes pk9 { 0%, 55.422% { transform: translate(92.0px,328.0px); opacity: 0 } 55.542% { opacity: 1 } 59.639% { transform: translate(384.0px,328.0px); opacity: 1 } 60.723%, 100% { transform: translate(384.0px,328.0px); opacity: 0 } }
+  @keyframes rv10 { 0%, 59.639% { opacity: 0 } 60.542% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
+  @keyframes pk11 { 0%, 68.675% { transform: translate(384.0px,386.0px); opacity: 0 } 68.795% { opacity: 1 } 72.892% { transform: translate(92.0px,386.0px); opacity: 1 } 73.976%, 100% { transform: translate(92.0px,386.0px); opacity: 0 } }
+  @keyframes rv12 { 0%, 72.892% { opacity: 0 } 73.795% { opacity: 1 } 97.892% { opacity: 1 } 98.795%, 100% { opacity: 0 } }
+  @keyframes hd13 { 0%, 33.133% { opacity: 0 } 33.134%, 34.940% { opacity: 1 } 34.941%, 100% { opacity: 0 } }
+  @keyframes hd14 { 0%, 34.940% { opacity: 0 } 34.941%, 42.169% { opacity: 1 } 42.170%, 100% { opacity: 0 } }
+  @keyframes hd15 { 0%, 42.169% { opacity: 0 } 42.170%, 59.639% { opacity: 1 } 59.640%, 100% { opacity: 0 } }
+  @keyframes hd16 { 0%, 59.639% { opacity: 0 } 59.640%, 68.675% { opacity: 1 } 68.676%, 100% { opacity: 0 } }
+  @keyframes hd17 { 0%, 68.675% { opacity: 0 } 68.676%, 100% { opacity: 1 } }
+  @keyframes cp18 { 0%, 0.000% { opacity: 0 } 0.723%, 28.193% { opacity: 1 } 28.916%, 100% { opacity: 0 } }
+  @keyframes cp19 { 0%, 28.916% { opacity: 0 } 29.639%, 41.446% { opacity: 1 } 42.169%, 100% { opacity: 0 } }
+  @keyframes cp20 { 0%, 42.169% { opacity: 0 } 42.892%, 58.916% { opacity: 1 } 59.639%, 100% { opacity: 0 } }
+  @keyframes cp21 { 0%, 59.639% { opacity: 0 } 60.361%, 72.169% { opacity: 1 } 72.892%, 100% { opacity: 0 } }
+  @keyframes cp22 { 0%, 72.892% { opacity: 0 } 73.614%, 97.470% { opacity: 1 } 98.193%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="584" fill="var(--bg)"/>
+<rect x="18.0" y="12" width="148" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="92.0" y="37.0" text-anchor="middle">Clinic agent</text>
+<rect x="310.0" y="12" width="148" height="40" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="384.0" y="37.0" text-anchor="middle">Insurer&#x27;s agent</text>
+<line x1="92" y1="52" x2="92" y2="434" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
+<line x1="384" y1="52" x2="384" y2="434" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
+<g class="rm"><line x1="92" y1="96" x2="377" y2="96" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 96 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="88" text-anchor="middle">GET /.well-known/agent-card.json</text></g>
+<g class="rm"><line x1="384" y1="154" x2="99" y2="154" stroke="var(--pk-net)" stroke-width="2"/><path d="M92 154 l9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="238.0" y="146" text-anchor="middle">Agent Card: skills, endpoint, auth, v1.0</text></g>
+<g class="rm"><line x1="92" y1="212" x2="377" y2="212" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 212 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="204" text-anchor="middle">SendMessage: prior auth, cardiac MRI</text><text class="s m" x="238.0" y="230" text-anchor="middle">+ member id 88231</text></g>
+<g class="rm"><line x1="384" y1="270" x2="99" y2="270" stroke="var(--pk-warn)" stroke-width="2"/><path d="M92 270 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="238.0" y="262" text-anchor="middle">task-1 · INPUT_REQUIRED</text><text class="s m" x="238.0" y="288" text-anchor="middle">“Which diagnosis code supports this?”</text></g>
+<g class="rm"><line x1="92" y1="328" x2="377" y2="328" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 328 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="320" text-anchor="middle">SendMessage, taskId task-1</text><text class="s m" x="238.0" y="346" text-anchor="middle">+ diagnosis code</text></g>
+<g class="rm"><line x1="384" y1="386" x2="99" y2="386" stroke="var(--pk-tok)" stroke-width="2"/><path d="M92 386 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="238.0" y="378" text-anchor="middle">task-1 · COMPLETED</text><text class="s m" x="238.0" y="404" text-anchor="middle">artifact {decision: approved, PA-55120}</text></g>
+<text class="s m" x="374" y="70" text-anchor="end">its prompts, tools, data stay private</text>
+<text class="s m" x="14" y="464" text-anchor="start">task-1 inside the insurer&#x27;s agent:</text>
+<rect x="14.0" y="476" width="75.0" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="51.5" y="492" text-anchor="middle" style="font-size:11.5px">SUBMITTED</text>
+<rect x="106.5" y="476" width="61.0" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="137.0" y="492" text-anchor="middle" style="font-size:11.5px">WORKING</text>
+<rect x="185.0" y="476" width="110.0" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="240.0" y="492" text-anchor="middle" style="font-size:11.5px">INPUT_REQUIRED</text>
+<rect x="312.5" y="476" width="61.0" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="343.0" y="492" text-anchor="middle" style="font-size:11.5px">WORKING</text>
+<rect x="391.0" y="476" width="75.0" height="24" rx="12" fill="none" stroke="var(--st-idle)"/><text class="s m" x="428.5" y="492" text-anchor="middle" style="font-size:11.5px">COMPLETED</text>
+<g class="rm"><text class="s" x="14" y="520">ends COMPLETED, with an artifact: approved</text></g>
+<g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:rv2"><line x1="92" y1="96" x2="377" y2="96" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 96 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="88" text-anchor="middle">GET /.well-known/agent-card.json</text></g>
+<g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:rv4"><line x1="384" y1="154" x2="99" y2="154" stroke="var(--pk-net)" stroke-width="2"/><path d="M92 154 l9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="238.0" y="146" text-anchor="middle">Agent Card: skills, endpoint, auth, v1.0</text></g>
+<g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:rv6"><line x1="92" y1="212" x2="377" y2="212" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 212 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="204" text-anchor="middle">SendMessage: prior auth, cardiac MRI</text><text class="s m" x="238.0" y="230" text-anchor="middle">+ member id 88231</text></g>
+<g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv8"><line x1="384" y1="270" x2="99" y2="270" stroke="var(--pk-warn)" stroke-width="2"/><path d="M92 270 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="238.0" y="262" text-anchor="middle">task-1 · INPUT_REQUIRED</text><text class="s m" x="238.0" y="288" text-anchor="middle">“Which diagnosis code supports this?”</text></g>
+<g class="anim packet" style="animation-name:pk9"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:rv10"><line x1="92" y1="328" x2="377" y2="328" stroke="var(--pk-req)" stroke-width="2"/><path d="M384 328 l-9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="238.0" y="320" text-anchor="middle">SendMessage, taskId task-1</text><text class="s m" x="238.0" y="346" text-anchor="middle">+ diagnosis code</text></g>
+<g class="anim packet" style="animation-name:pk11"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:rv12"><line x1="384" y1="386" x2="99" y2="386" stroke="var(--pk-tok)" stroke-width="2"/><path d="M92 386 l9 -5 v10 z" fill="var(--pk-tok)"/><text class="s" x="238.0" y="378" text-anchor="middle">task-1 · COMPLETED</text><text class="s m" x="238.0" y="404" text-anchor="middle">artifact {decision: approved, PA-55120}</text></g>
+<g class="anim packet" style="animation-name:hd13"><rect x="14.0" y="476" width="75.0" height="24" rx="12" fill="var(--pk-net)"/><text class="pk" x="51.5" y="492" text-anchor="middle" style="font-size:11.5px">SUBMITTED</text></g>
+<g class="anim packet" style="animation-name:hd14"><rect x="106.5" y="476" width="61.0" height="24" rx="12" fill="var(--pk-net)"/><text class="pk" x="137.0" y="492" text-anchor="middle" style="font-size:11.5px">WORKING</text></g>
+<g class="anim packet" style="animation-name:hd15"><rect x="185.0" y="476" width="110.0" height="24" rx="12" fill="var(--pk-warn)"/><text class="pk" x="240.0" y="492" text-anchor="middle" style="font-size:11.5px">INPUT_REQUIRED</text></g>
+<g class="anim packet" style="animation-name:hd16"><rect x="312.5" y="476" width="61.0" height="24" rx="12" fill="var(--pk-net)"/><text class="pk" x="343.0" y="492" text-anchor="middle" style="font-size:11.5px">WORKING</text></g>
+<g class="anim packet" style="animation-name:hd17"><rect x="391.0" y="476" width="75.0" height="24" rx="12" fill="var(--pk-tok)"/><text class="pk" x="428.5" y="492" text-anchor="middle" style="font-size:11.5px">COMPLETED</text></g>
+<text class="anim cap caption" style="animation-name:cp18;opacity:0" x="240.0" y="548" text-anchor="middle">Read the other side&#x27;s Agent Card: what it can do</text>
+<text class="anim cap caption" style="animation-name:cp19;opacity:0" x="240.0" y="548" text-anchor="middle">Send the request: a task is opened (task-1)</text>
+<text class="anim cap caption" style="animation-name:cp20;opacity:0" x="240.0" y="548" text-anchor="middle">It pauses, INPUT_REQUIRED: it needs a diagnosis code</text>
+<text class="anim cap caption" style="animation-name:cp21;opacity:0" x="240.0" y="548" text-anchor="middle">Reply on the same task: it resumes working</text>
+<text class="anim cap caption" style="animation-name:cp22;opacity:0" x="240.0" y="548" text-anchor="middle">COMPLETED, with the decision as an artifact</text>
+<text class="rm s" x="240.0" y="552" text-anchor="middle">A2A: read the Agent Card, send a message, and follow the task&#x27;s</text>
+<text class="rm s" x="240.0" y="570" text-anchor="middle">states; reply on the same task when it asks for input.</text>
+</svg>

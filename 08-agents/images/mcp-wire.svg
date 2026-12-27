@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 572" width="480" height="572" role="img" aria-labelledby="t d">
+<title id="t">MCP: what goes over the wire</title>
+<desc id="d">Your app sits between the model and an MCP server. It may first ask the server what it is (server/discover): supported versions, here 2026-07-28, capabilities and name. There is no handshake or session: every request carries the protocol version itself. It asks for the tools (tools/list) and gets get_patient_notes with its input schema, plus how long it may cache the list. It passes the tool menu to the model with the doctor&#x27;s request. The model asks for get_patient_notes(42); the app turns that into tools/call, gets the visit notes back, and hands them to the model as a tool message with the same call id. The model never talks to the server: your app does.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 17.8s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes pk1 { 0%, 2.247% { transform: translate(236.0px,92.0px); opacity: 0 } 2.360% { opacity: 1 } 6.180% { transform: translate(404.0px,92.0px); opacity: 1 } 7.191%, 100% { transform: translate(404.0px,92.0px); opacity: 0 } }
+  @keyframes rv2 { 0%, 6.180% { opacity: 0 } 7.022% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk3 { 0%, 11.236% { transform: translate(404.0px,138.0px); opacity: 0 } 11.348% { opacity: 1 } 15.169% { transform: translate(236.0px,138.0px); opacity: 1 } 16.180%, 100% { transform: translate(236.0px,138.0px); opacity: 0 } }
+  @keyframes rv4 { 0%, 15.169% { opacity: 0 } 16.011% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk5 { 0%, 20.225% { transform: translate(236.0px,184.0px); opacity: 0 } 20.337% { opacity: 1 } 24.157% { transform: translate(404.0px,184.0px); opacity: 1 } 25.169%, 100% { transform: translate(404.0px,184.0px); opacity: 0 } }
+  @keyframes rv6 { 0%, 24.157% { opacity: 0 } 25.000% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk7 { 0%, 29.213% { transform: translate(404.0px,230.0px); opacity: 0 } 29.326% { opacity: 1 } 33.146% { transform: translate(236.0px,230.0px); opacity: 1 } 34.157%, 100% { transform: translate(236.0px,230.0px); opacity: 0 } }
+  @keyframes rv8 { 0%, 33.146% { opacity: 0 } 33.989% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk9 { 0%, 38.202% { transform: translate(236.0px,276.0px); opacity: 0 } 38.315% { opacity: 1 } 42.135% { transform: translate(70.0px,276.0px); opacity: 1 } 43.146%, 100% { transform: translate(70.0px,276.0px); opacity: 0 } }
+  @keyframes rv10 { 0%, 42.135% { opacity: 0 } 42.978% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk11 { 0%, 47.191% { transform: translate(70.0px,322.0px); opacity: 0 } 47.303% { opacity: 1 } 51.124% { transform: translate(236.0px,322.0px); opacity: 1 } 52.135%, 100% { transform: translate(236.0px,322.0px); opacity: 0 } }
+  @keyframes rv12 { 0%, 51.124% { opacity: 0 } 51.966% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk13 { 0%, 56.180% { transform: translate(236.0px,368.0px); opacity: 0 } 56.292% { opacity: 1 } 60.112% { transform: translate(404.0px,368.0px); opacity: 1 } 61.124%, 100% { transform: translate(404.0px,368.0px); opacity: 0 } }
+  @keyframes rv14 { 0%, 60.112% { opacity: 0 } 60.955% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk15 { 0%, 65.169% { transform: translate(404.0px,414.0px); opacity: 0 } 65.281% { opacity: 1 } 69.101% { transform: translate(236.0px,414.0px); opacity: 1 } 70.112%, 100% { transform: translate(236.0px,414.0px); opacity: 0 } }
+  @keyframes rv16 { 0%, 69.101% { opacity: 0 } 69.944% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 74.157% { transform: translate(236.0px,460.0px); opacity: 0 } 74.270% { opacity: 1 } 78.090% { transform: translate(70.0px,460.0px); opacity: 1 } 79.101%, 100% { transform: translate(70.0px,460.0px); opacity: 0 } }
+  @keyframes rv18 { 0%, 78.090% { opacity: 0 } 78.933% { opacity: 1 } 98.034% { opacity: 1 } 98.876%, 100% { opacity: 0 } }
+  @keyframes hd19 { 0%, 100% { opacity: 1 } }
+  @keyframes cp20 { 0%, 0.000% { opacity: 0 } 0.674%, 19.551% { opacity: 1 } 20.225%, 100% { opacity: 0 } }
+  @keyframes cp21 { 0%, 20.225% { opacity: 0 } 20.899%, 37.528% { opacity: 1 } 38.202%, 100% { opacity: 0 } }
+  @keyframes cp22 { 0%, 38.202% { opacity: 0 } 38.876%, 55.506% { opacity: 1 } 56.180%, 100% { opacity: 0 } }
+  @keyframes cp23 { 0%, 56.180% { opacity: 0 } 56.854%, 73.483% { opacity: 1 } 74.157%, 100% { opacity: 0 } }
+  @keyframes cp24 { 0%, 74.157% { opacity: 0 } 74.831%, 97.640% { opacity: 1 } 98.315%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="572" fill="var(--bg)"/>
+<rect x="16.0" y="12" width="108" height="40" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="70.0" y="37.0" text-anchor="middle">Model</text>
+<rect x="182.0" y="12" width="108" height="40" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="236.0" y="37.0" text-anchor="middle">Your app</text>
+<rect x="350.0" y="12" width="108" height="40" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="404.0" y="37.0" text-anchor="middle">MCP server</text>
+<line x1="70" y1="52" x2="70" y2="496" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
+<line x1="236" y1="52" x2="236" y2="496" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
+<line x1="404" y1="52" x2="404" y2="496" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
+<g class="rm"><line x1="236" y1="92" x2="397" y2="92" stroke="var(--pk-warn)" stroke-width="2"/><path d="M404 92 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="84" text-anchor="middle">server/discover (optional)</text></g>
+<g class="rm"><line x1="404" y1="138" x2="243" y2="138" stroke="var(--pk-warn)" stroke-width="2"/><path d="M236 138 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="130" text-anchor="middle">versions [2026-07-28], capabilities, name</text></g>
+<g class="rm"><line x1="236" y1="184" x2="397" y2="184" stroke="var(--pk-warn)" stroke-width="2"/><path d="M404 184 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="176" text-anchor="middle">tools/list</text></g>
+<g class="rm"><line x1="404" y1="230" x2="243" y2="230" stroke="var(--pk-warn)" stroke-width="2"/><path d="M236 230 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="222" text-anchor="middle">[get_patient_notes + inputSchema]</text><text class="s m" x="320.0" y="248" text-anchor="middle">+ ttlMs, cacheScope: cache it</text></g>
+<g class="rm"><line x1="236" y1="276" x2="77" y2="276" stroke="var(--pk-req)" stroke-width="2"/><path d="M70 276 l9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="153.0" y="268" text-anchor="middle">tool menu + “Summarise patient 42”</text></g>
+<g class="rm"><line x1="70" y1="322" x2="229" y2="322" stroke="var(--pk-net)" stroke-width="2"/><path d="M236 322 l-9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="153.0" y="314" text-anchor="middle">call get_patient_notes(42), id <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan></text></g>
+<g class="rm"><line x1="236" y1="368" x2="397" y2="368" stroke="var(--pk-warn)" stroke-width="2"/><path d="M404 368 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="360" text-anchor="middle">tools/call {name, arguments}</text></g>
+<g class="rm"><line x1="404" y1="414" x2="243" y2="414" stroke="var(--pk-warn)" stroke-width="2"/><path d="M236 414 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="406" text-anchor="middle">content: visit notes · isError: false</text></g>
+<g class="rm"><line x1="236" y1="460" x2="77" y2="460" stroke="var(--pk-req)" stroke-width="2"/><path d="M70 460 l9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="153.0" y="452" text-anchor="middle">tool message, same id <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan></text></g>
+<g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv2"><line x1="236" y1="92" x2="397" y2="92" stroke="var(--pk-warn)" stroke-width="2"/><path d="M404 92 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="84" text-anchor="middle">server/discover (optional)</text></g>
+<g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv4"><line x1="404" y1="138" x2="243" y2="138" stroke="var(--pk-warn)" stroke-width="2"/><path d="M236 138 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="130" text-anchor="middle">versions [2026-07-28], capabilities, name</text></g>
+<g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv6"><line x1="236" y1="184" x2="397" y2="184" stroke="var(--pk-warn)" stroke-width="2"/><path d="M404 184 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="176" text-anchor="middle">tools/list</text></g>
+<g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv8"><line x1="404" y1="230" x2="243" y2="230" stroke="var(--pk-warn)" stroke-width="2"/><path d="M236 230 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="222" text-anchor="middle">[get_patient_notes + inputSchema]</text><text class="s m" x="320.0" y="248" text-anchor="middle">+ ttlMs, cacheScope: cache it</text></g>
+<g class="anim packet" style="animation-name:pk9"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:rv10"><line x1="236" y1="276" x2="77" y2="276" stroke="var(--pk-req)" stroke-width="2"/><path d="M70 276 l9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="153.0" y="268" text-anchor="middle">tool menu + “Summarise patient 42”</text></g>
+<g class="anim packet" style="animation-name:pk11"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:rv12"><line x1="70" y1="322" x2="229" y2="322" stroke="var(--pk-net)" stroke-width="2"/><path d="M236 322 l-9 -5 v10 z" fill="var(--pk-net)"/><text class="s" x="153.0" y="314" text-anchor="middle">call get_patient_notes(42), id <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan></text></g>
+<g class="anim packet" style="animation-name:pk13"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv14"><line x1="236" y1="368" x2="397" y2="368" stroke="var(--pk-warn)" stroke-width="2"/><path d="M404 368 l-9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="360" text-anchor="middle">tools/call {name, arguments}</text></g>
+<g class="anim packet" style="animation-name:pk15"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:rv16"><line x1="404" y1="414" x2="243" y2="414" stroke="var(--pk-warn)" stroke-width="2"/><path d="M236 414 l9 -5 v10 z" fill="var(--pk-warn)"/><text class="s" x="320.0" y="406" text-anchor="middle">content: visit notes · isError: false</text></g>
+<g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:rv18"><line x1="236" y1="460" x2="77" y2="460" stroke="var(--pk-req)" stroke-width="2"/><path d="M70 460 l9 -5 v10 z" fill="var(--pk-req)"/><text class="s" x="153.0" y="452" text-anchor="middle">tool message, same id <tspan style="fill:var(--pk-net);font-weight:700">call_1</tspan></text></g>
+<g class="anim packet" style="animation-name:hd19"><text class="s m" x="24" y="512">gold: MCP (app ↔ server) · blue/purple: the model API</text></g>
+<text class="anim cap caption" style="animation-name:cp20;opacity:0" x="240.0" y="542" text-anchor="middle">Optional: ask the server what it is. No handshake</text>
+<text class="anim cap caption" style="animation-name:cp21;opacity:0" x="240.0" y="542" text-anchor="middle">Discover the tools live: a list written for a model</text>
+<text class="anim cap caption" style="animation-name:cp22;opacity:0" x="240.0" y="542" text-anchor="middle">The app gives the model the menu; it picks a tool</text>
+<text class="anim cap caption" style="animation-name:cp23;opacity:0" x="240.0" y="542" text-anchor="middle">Your app makes the MCP call, not the model</text>
+<text class="anim cap caption" style="animation-name:cp24;opacity:0" x="240.0" y="542" text-anchor="middle">The result goes back as a tool message, same id</text>
+<text class="rm s" x="240.0" y="540" text-anchor="middle">Your app discovers the tools, gives the model the menu,</text>
+<text class="rm s" x="240.0" y="558" text-anchor="middle">and makes tools/call itself: the model never talks to the server.</text>
+</svg>
