@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Efficient attention](04-architectures/efficient-attention.md) (book section 2.5): sliding window, linear, gated, compressed and multi-latent attention and hybrids, with `s2a.efficient_attention` and an [animated widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/efficient-attention.html).
 - Topic page: [Running inference in production](06-inference/production.md) (book chapter 7): autoscaling, cold starts, multi-region, deployment and observability, with `s2a.production`, an interactive [autoscaling widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/autoscaling.html) and an animated [self-hosted stack widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/self-hosted-stack.html).
 - Topic page: [Life of a request](06-inference/request-lifecycle.md), tracing a request from app to GPU and back, with a scheduler simulation (`s2a.serving.simulate_batching`) and an interactive [continuous batching widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html).
 - Topic page: [Other modalities](06-inference/other-modalities.md): vision, embeddings, speech, image and video generation, with token-count and diffusion-cost helpers (`s2a.modalities`).
