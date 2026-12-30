@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [applications.prompting, inference.kv-cache]
 status: evolving
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-30
 review_every_days: 90
 spec_versions: {}
 ---
@@ -80,21 +80,9 @@ A tool definition tells the model what it *can* ask for: a **name**, a sentence 
 
 A doctor asks: "Summarise patient 42's last visit."
 
-```mermaid
-sequenceDiagram
-  participant D as Doctor
-  participant A as Your app
-  participant M as Model API
-  participant DB as Patient database
-  D->>A: "Summarise patient 42's last visit"
-  A->>M: call 1: [system, user] + tool menu
-  M-->>A: assistant: tool_calls [call_1: get_patient_notes(42)]<br/>finish_reason = "tool_calls"
-  A->>DB: get_patient_notes(42)  (your code)
-  DB-->>A: {visit: 2026-12-10, complaint: ..., plan: ...}
-  A->>M: call 2: [system, user, assistant tool call, tool result call_1] + tool menu
-  M-->>A: assistant: "Visit on 10 Dec ..."<br/>finish_reason = "stop"
-  A->>D: the summary
-```
+![Animated sequence diagram with four lanes: doctor, your app, model API, database. The doctor asks the app to summarise patient 42's visit. Call 1 sends the system and user messages plus the tool menu. The model replies with tool_calls: get_patient_notes(42), id call_1, and finish_reason tool_calls. Your code runs it against the database and gets the visit back. Call 2 sends the list again with the tool call and its result, linked by the id call_1, plus the menu. The model answers with finish_reason stop, and the app returns the summary](images/tool-call.svg)
+
+*One tool call is two model calls. The model only asks; your code runs the tool and sends the result back under the same id.*
 
 How the app knows the model wants a tool: in the chat-completions format (OpenAI and [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/how-to/function-calling)), the reply's `finish_reason` is `"tool_calls"` instead of `"stop"`, and the assistant message has a `tool_calls` field with the tool's **name**, its **arguments as a JSON string**, and an **id**. Under the hood the model writes special tokens, and the server parses them into that field. Your code just checks it:
 
@@ -225,6 +213,7 @@ What it shows: letting it grow caches well but doesn't fit; clearing every turn 
 ## What changed
 
 - 2026-12: First version of this page, from a voice study session, with two interactive widgets and a lab.
+- 2026-12-30: the tool-call diagram is now animated, with `call_1` highlighted where the model asks and where the result goes back.
 
 ## Open questions
 
