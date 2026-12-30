@@ -43,7 +43,7 @@ def transformer_block() -> Diagram:
     def chip(x, w, text, kind):
         return (f'<rect x="{x}" y="404" width="{w}" height="34" rx="9" fill="var(--fl-{kind})" stroke="var(--st-{kind})"/>'
                 f'<text class="s" x="{x + w / 2}" y="426" text-anchor="middle">{text}</text>')
-    c0, c1, c2 = chip(16, 62, "“it”", "neutral"), chip(84, 166, "+ refers to the cat", "net"), chip(256, 208, "+ so: an animal, tired", "compute")
+    c0, c1, c2 = chip(16, 62, "“it”", "neutral"), chip(84, 166, "+ refers to the cat", "net"), chip(256, 208, "+ so: an animal, sitting", "compute")
     d.show(c0, 0, d.loop)
     d.packet("", "", t=.4, dur=1.0, color="req", pts=[(sx, 50), (sx, 120)])
     d.packet("", "", t=1.5, dur=1.7, color="net", pts=[(sx, 120), (335, 120)])
