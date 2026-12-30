@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Efficient attention, animated · silicon-to-agents</title>
+<style>
+  :root { --bg:#fff; --card:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#2f6feb; --warn:#cf222e;
+          --ghost:#d1d9e0; --arc:#2f6feb; --cache:#1a7f37; --tok-l:62%; --tok-s:70%; --panel:#ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#4493f8; --warn:#ff7b72;
+            --ghost:#30363d; --arc:#4493f8; --cache:#3fb950; --tok-l:58%; --tok-s:60%; --panel:#0d1117; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tabs button, .btn { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .tabs button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .bar label { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .bar label b { color:var(--ink); font-variant-numeric:tabular-nums; min-width:1.5em; }
+  input[type=range] { accent-color:var(--accent); width:110px; }
+  .stepno { margin-left:auto; color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }
+  .idea { font-size:15px; margin:10px 0 0; }
+  svg { width:100%; height:auto; display:block; }
+  .narr { font-size:15px; min-height:46px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .stat .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { font-size:12px; color:var(--muted); font-weight:600; }
+  td.bars { width:42%; }
+  .hb { height:8px; border-radius:4px; background:var(--accent); margin:2px 0; transition:width .4s ease; }
+  .hb.c { background:var(--cache); }
+  .muted { color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+  .fade-in { animation: fi .5s ease both; }
+  @keyframes fi { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:none; } }
+  .evict { animation: ev .7s ease both; }
+  @keyframes ev { from { opacity:1; } to { opacity:.15; } }
+  .draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: dr .55s ease forwards; }
+  @keyframes dr { to { stroke-dashoffset: 0; } }
+  .dot { offset-rotate: 0deg; animation: mv .75s ease-in-out both; }
+  @keyframes mv { 0% { offset-distance:0%; opacity:0; } 15% { opacity:1; } 90% { opacity:1; } 100% { offset-distance:100%; opacity:0; } }
+  .pulse { animation: pu .9s ease both; transform-box: fill-box; transform-origin: center; }
+  @keyframes pu { 0% { transform:scale(1); } 40% { transform:scale(1.25); } 100% { transform:scale(1); } }
+  .zip { animation: zp .8s ease both; transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes zp { from { transform:scaleY(3.2); opacity:.5; } to { transform:scaleY(1); opacity:1; } }
+  .merge { animation: mg .8s ease both; transform-box: fill-box; transform-origin: center; }
+  @keyframes mg { from { transform:scaleX(1.6); opacity:.3; } to { transform:scaleX(1); opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { .fade-in,.evict,.draw,.pulse,.zip,.merge { animation:none; stroke-dashoffset:0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Efficient attention, animated</h1>
+  <p class="sub">Tokens arrive one at a time. Watch which earlier tokens the newest one looks at (the lines), and what each layer has to keep in memory (the KV cache, below). Switch designs to see what each one gives up.</p>
+
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button data-m="full" class="on">Full</button><button data-m="window">Sliding window</button><button data-m="linear">Linear</button><button data-m="gated">Gated</button><button data-m="compressed">Compressed</button><button data-m="mla">Multi-latent (MLA)</button>
+    </div>
+    <p class="idea" id="idea"></p>
+    <div class="bar">
+      <button class="btn" id="reset">Reset</button>
+      <button class="btn" id="back">◀</button>
+      <button class="btn primary" id="step">Next token ▶</button>
+      <button class="btn" id="play">Play</button>
+      <label id="wl">Window <b id="wV"></b><input id="w" type="range" min="3" max="16" value="6"></label>
+      <label id="bl">Block <b id="bV"></b><input id="b" type="range" min="2" max="8" value="4"></label>
+      <span class="stepno" id="stepno"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <svg id="scene" viewBox="0 0 860 330" role="img" aria-label="Animated attention and KV cache"></svg>
+    <div class="narr" id="narr"></div>
+  </section>
+
+  <section class="card">
+    <h2>This token</h2>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sLook"></div><div class="k">earlier items it compares with</div></div>
+      <div class="stat"><div class="v" id="sTotal"></div><div class="k">comparisons so far (all tokens)</div></div>
+      <div class="stat"><div class="v" id="sMem"></div><div class="k">memory this layer keeps, vs full</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>At real context lengths</h2>
+    <label class="muted">Context length <b id="nV"></b><input id="n" type="range" min="10" max="20" step="1" value="17" style="width:100%"></label>
+    <table>
+      <thead><tr><th>Design</th><th>Comparisons, whole context</th><th>Cache per layer</th><th class="bars">relative to full (log scale)</th></tr></thead>
+      <tbody id="scale"></tbody>
+    </table>
+    <p class="muted">Window 4,096 tokens, compression block 64, MLA latent 576 numbers vs 32,768 for full K and V (DeepSeek-V3 shape). Linear and gated layers keep a fixed-size state instead of a cache. Formulas match <code>s2a.efficient_attention</code> in the <a href="https://github.com/ankitrgupta1/silicon-to-agents">silicon-to-agents</a> repo.</p>
+  </section>
+
+  <p class="muted">The animation is a picture of the idea, one layer, small numbers. The notebook colours in linear and gated modes are illustrative, not real model values.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  // ---- maths mirrored from s2a.efficient_attention ----
+  function attentionPairs(n, window) {
+    if (window == null || window >= n) return n * (n + 1) / 2;
+    return window * (window + 1) / 2 + (n - window) * window;
+  }
+  function cachedEntries(n, kind, window, block) {
+    if (window == null) window = 4096; if (block == null) block = 64;
+    if (kind === "full") return n;
+    if (kind === "window") return Math.min(n, window);
+    if (kind === "linear") return 0;
+    if (kind === "compressed") return Math.min(n, window) + Math.ceil(Math.max(0, n - window) / block);
+    throw new Error("unknown kind " + kind);
+  }
+  function compressedPairs(n, window, block) {
+    var m = Math.max(0, n - window), q = Math.floor(m / block), r = m % block;
+    return attentionPairs(n, window) + block * q * (q + 1) / 2 + r * (q + 1);
+  }
+  function mlaRatio(kvHeads, headDim, latentDim, ropeDim) { return (2 * kvHeads * headDim) / (latentDim + (ropeDim || 0)); }
+  window.S2A = { attentionPairs: attentionPairs, cachedEntries: cachedEntries, compressedPairs: compressedPairs, mlaRatio: mlaRatio };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var NARROW = window.matchMedia("(max-width: 600px)").matches, N = NARROW ? 12 : 24, mode = "full", t = 0, timer = null, prevT = -1;
+  var IDEAS = {
+    full: "Every new token looks back at every earlier token, and every token's keys and values stay in the cache. Exact, but the work and the cache keep growing.",
+    window: "Each token only looks at the last few tokens. Older entries are thrown out of this layer's cache, so work and memory stop growing. The catch: anything older than the window is invisible here.",
+    linear: "No looking back at individual tokens. Each new token reads a fixed-size notebook (the state) and writes itself into it. Constant cost per token, but details blur.",
+    gated: "Linear attention with a smarter pen: a learned gate decides how much of the old notes to erase before writing, so the notebook keeps what matters.",
+    compressed: "Recent tokens are kept exactly; older ones are folded into one summary entry per block. Memory still grows, but much more slowly: a window plus summaries.",
+    mla: "Every token is still looked at, but each cache entry is zipped into a small latent when it's stored and unzipped when it's read. Same attention, far less memory."
+  };
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function hue(i) { return (i * 47 + 200) % 360; }
+  function col(i) { return "hsl(" + hue(i) + "," + cssVar("--tok-s") + "," + cssVar("--tok-l") + ")"; }
+  var X0 = 30, SL = 33.5, TW = 28, TY = 120, TH = 30, CY = 230, VW = NARROW ? X0 + N * SL + 34 : 860, VH = NARROW ? 360 : 330, MID = VW / 2;
+  function sx(i) { return X0 + i * SL; }
+  function attended(i, w) {           // indices token i compares with in this mode
+    var out = [], j;
+    if (mode === "full" || mode === "mla") for (j = 0; j <= i; j++) out.push(j);
+    else if (mode === "window") for (j = Math.max(0, i - w + 1); j <= i; j++) out.push(j);
+    else if (mode === "compressed") for (j = Math.max(0, i - w + 1); j <= i; j++) out.push(j);
+    return out;
+  }
+  function blocksBefore(i, w, b) {    // compressed summaries for older tokens [0, i-w]
+    var old = Math.max(0, i - w + 1), out = [];
+    for (var s = 0; s < old; s += b) out.push([s, Math.min(old, s + b) - 1]);
+    return out;
+  }
+  // illustrative notebook state for linear/gated
+  function notebook(upto, gated) {
+    var cells = [], k, i;
+    for (k = 0; k < 24; k++) cells.push({ h: 0, a: 0 });
+    for (i = 0; i <= upto; i++) {
+      for (k = 0; k < 24; k++) {
+        var hit = ((i * 7 + k * 5) % 6) < 2;
+        if (gated) { var erase = ((i * 3 + k * 11) % 5) === 0; if (erase) cells[k].a *= 0.25; }
+        else cells[k].a *= 0.92;
+        if (hit) { var na = Math.min(1, cells[k].a + 0.45); cells[k].h = cells[k].a > 0 ? (cells[k].h * cells[k].a + hue(i) * 0.45) / (cells[k].a + 0.45) : hue(i); cells[k].a = na; }
+      }
+    }
+    return cells;
+  }
+  function render(animate) {
+    var w = +$("w").value, b = +$("b").value;
+    $("wV").textContent = w; $("bV").textContent = b;
+    $("wl").style.display = (mode === "window" || mode === "compressed") ? "" : "none";
+    $("bl").style.display = mode === "compressed" ? "" : "none";
+    $("idea").textContent = IDEAS[mode];
+    $("stepno").textContent = "Token " + (t + 1) + " of " + N;
+    $("back").disabled = t === 0; $("step").disabled = t === N - 1;
+    var isNew = animate && t === prevT + 1;
+    var s = "";
+    s += '<text x="' + X0 + '" y="' + (TY + TH + 18) + '" font-size="12" fill="var(--muted)">sequence (oldest → newest)</text>';
+    s += '<text x="' + X0 + '" y="' + (CY - 14) + '" font-size="12" fill="var(--muted)">what this layer keeps in memory</text>';
+    // arcs
+    var att = attended(t, w), qx = sx(t) + TW / 2;
+    att.forEach(function (j, k) {
+      if (j === t) return;
+      var x = sx(j) + TW / 2, h = Math.min(100, 18 + (t - j) * 6);
+      var d = "M" + x + "," + TY + " Q" + ((x + qx) / 2) + "," + (TY - h) + " " + qx + "," + TY;
+      s += '<path d="' + d + '" fill="none" stroke="var(--arc)" stroke-opacity=".55" stroke-width="1.6" class="' + (isNew ? "draw" : "") + '" style="animation-delay:' + (isNew ? 0.25 + k * 0.02 : 0) + 's"/>';
+      if (isNew) s += '<circle class="dot" r="3.2" fill="var(--arc)" style="offset-path:path(\'' + d + '\');animation-delay:' + (0.25 + k * 0.015) + 's"/>';
+    });
+    if (mode === "compressed") {
+      blocksBefore(t, w, b).forEach(function (bk) {
+        var x = (sx(bk[0]) + sx(bk[1]) + TW) / 2, h = Math.min(100, 18 + (t - bk[0]) * 6);
+        var d = "M" + x + "," + (CY + 4) + " C" + x + "," + (CY - 40) + " " + qx + "," + (TY + TH + 40) + " " + qx + "," + (TY + TH);
+        s += '<path d="' + d + '" fill="none" stroke="var(--cache)" stroke-opacity=".6" stroke-dasharray="4 3" stroke-width="1.4"/>';
+      });
+    }
+    if (mode === "linear" || mode === "gated") {
+      var d2 = "M" + qx + "," + (TY + TH) + " C" + qx + "," + (CY - 30) + " " + MID + "," + (TY + 70) + " " + MID + "," + (CY + 2);
+      s += '<path d="' + d2 + '" fill="none" stroke="var(--cache)" stroke-width="1.6" stroke-opacity=".7" class="' + (isNew ? "draw" : "") + '"/>';
+      if (isNew) s += '<circle class="dot" r="4" fill="var(--cache)" style="offset-path:path(\'' + d2 + '\');animation-delay:.3s"/>';
+    }
+    // tokens
+    for (var i = 0; i < N; i++) {
+      var x = sx(i);
+      if (i > t) { s += '<rect x="' + x + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" rx="8" fill="none" stroke="var(--ghost)" stroke-dasharray="3 3"/>'; continue; }
+      var looked = att.indexOf(i) >= 0 || i === t;
+      var op = (mode === "linear" || mode === "gated") ? (i === t ? 1 : 0.35) : (looked ? 1 : 0.28);
+      s += '<g class="' + (isNew && i === t ? "fade-in" : "") + '"><rect x="' + x + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" rx="8" fill="' + col(i) + '" fill-opacity="' + op + '"' + (i === t ? ' stroke="var(--ink)" stroke-width="2"' : "") + '/>' +
+           '<text x="' + (x + TW / 2) + '" y="' + (TY + 19) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" fill-opacity="' + (op < 1 ? 0.8 : 1) + '">' + (i + 1) + "</text></g>";
+    }
+    s += '<text x="' + qx + '" y="' + (TY + TH + 32) + '" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">new</text>';
+    // cache panel
+    var memUnits = 0, fullUnits = (t + 1);
+    if (mode === "full" || mode === "window" || mode === "compressed" || mode === "mla") {
+      var keepFrom = mode === "window" || mode === "compressed" ? Math.max(0, t - w + 1) : 0;
+      if (mode === "compressed") {
+        blocksBefore(t, w, b).forEach(function (bk, k) {
+          var x1 = sx(bk[0]), x2 = sx(bk[1]) + TW, mid = Math.round((bk[0] + bk[1]) / 2);
+          var fresh = isNew && bk[1] === t - w;
+          s += '<g class="' + (fresh ? "merge" : "") + '"><rect x="' + x1 + '" y="' + (CY + 14) + '" width="' + (x2 - x1) + '" height="20" rx="10" fill="' + col(mid) + '" fill-opacity=".55" stroke="var(--cache)"/>' +
+               '<text x="' + ((x1 + x2) / 2) + '" y="' + (CY + 28) + '" text-anchor="middle" font-size="10" fill="var(--ink)">summary ' + (bk[0] + 1) + "–" + (bk[1] + 1) + "</text></g>";
+          memUnits += 1;
+        });
+      }
+      for (i = 0; i <= t; i++) {
+        var x3 = sx(i);
+        if (i < keepFrom) {
+          if (mode === "window") s += '<rect x="' + x3 + '" y="' + CY + '" width="' + TW + '" height="48" rx="7" fill="none" stroke="var(--ghost)" stroke-dasharray="3 3" class="' + (isNew && i === keepFrom - 1 ? "evict" : "") + '"/>' + (i === keepFrom - 1 ? '<text x="' + (x3 + TW / 2) + '" y="' + (CY + 66) + '" text-anchor="middle" font-size="10" fill="var(--warn)">evicted</text>' : "");
+          continue;
+        }
+        if (mode === "mla") {
+          s += '<rect x="' + x3 + '" y="' + CY + '" width="' + TW + '" height="48" rx="7" fill="none" stroke="var(--ghost)" stroke-dasharray="2 3"/>';
+          s += '<rect x="' + (x3 + 4) + '" y="' + (CY + 36) + '" width="' + (TW - 8) + '" height="12" rx="4" fill="' + col(i) + '" class="' + (isNew && i === t ? "zip" : "") + '"/>';
+          memUnits += 1 / 4;
+        } else {
+          s += '<g class="' + (isNew && i === t ? "fade-in" : "") + '"><rect x="' + x3 + '" y="' + CY + '" width="' + TW + '" height="22" rx="6" fill="' + col(i) + '" fill-opacity=".85"/><rect x="' + x3 + '" y="' + (CY + 26) + '" width="' + TW + '" height="22" rx="6" fill="' + col(i) + '" fill-opacity=".5"/></g>';
+          if (i === t) s += '<text x="' + (x3 + TW + 6) + '" y="' + (CY + 15) + '" font-size="10" fill="var(--muted)">K</text><text x="' + (x3 + TW + 6) + '" y="' + (CY + 41) + '" font-size="10" fill="var(--muted)">V</text>';
+          memUnits += 1;
+        }
+      }
+      if (mode === "mla") s += '<text x="' + (sx(t) + TW + 8) + '" y="' + (CY + 46) + '" font-size="10" fill="var(--muted)">' + (isNew ? "zip ↓" : "latent") + '</text><text x="' + X0 + '" y="' + (CY + 66) + '" font-size="10" fill="var(--muted)">dashed = full K and V size · bar = zipped latent stored</text>';
+    } else {
+      var cells = notebook(t, mode === "gated"), cw = 26, gx = MID - 4 * cw, k2;
+      for (k2 = 0; k2 < 24; k2++) {
+        var c = cells[k2], cx = gx + (k2 % 8) * cw, cy = CY + 6 + Math.floor(k2 / 8) * 20;
+        var hit = ((t * 7 + k2 * 5) % 6) < 2;
+        s += '<rect x="' + cx + '" y="' + cy + '" width="' + (cw - 3) + '" height="17" rx="4" fill="' + (c.a > 0 ? "hsl(" + Math.round(c.h) + "," + cssVar("--tok-s") + "," + cssVar("--tok-l") + ")" : "var(--ghost)") + '" fill-opacity="' + (0.15 + 0.85 * c.a).toFixed(2) + '" class="' + (isNew && hit ? "pulse" : "") + '"/>';
+      }
+      s += '<rect x="' + (gx - 6) + '" y="' + (CY) + '" width="' + (8 * cw + 9) + '" height="70" rx="10" fill="none" stroke="var(--cache)"/>';
+      s += '<text x="' + MID + '" y="' + (CY + 88) + '" text-anchor="middle" font-size="11" fill="var(--muted)">notebook (state): same size at token 1 or token 1,000,000</text>';
+      if (mode === "gated") s += '<text x="' + MID + '" y="' + (CY + 104) + '" text-anchor="middle" font-size="11" fill="var(--warn)">gate: erase some cells, then write</text>';
+      memUnits = null;
+    }
+    $("scene").setAttribute("viewBox", "0 0 " + VW + " " + VH);
+    $("scene").innerHTML = s;
+    // narration + stats
+    var look, total = 0, ii;
+    for (ii = 0; ii <= t; ii++) total += (mode === "linear" || mode === "gated") ? 0 : (mode === "window" || mode === "compressed" ? Math.min(ii + 1, w) + (mode === "compressed" ? blocksBefore(ii, w, b).length : 0) : ii + 1);
+    if (mode === "linear" || mode === "gated") look = "1 state";
+    else if (mode === "compressed") look = Math.min(t + 1, w) + " + " + blocksBefore(t, w, b).length + " summaries";
+    else look = String(attended(t, w).length);
+    $("sLook").textContent = look;
+    $("sTotal").textContent = (mode === "linear" || mode === "gated") ? (t + 1) + " state reads" : total.toLocaleString("en-US");
+    $("sMem").textContent = memUnits === null ? "fixed" : Math.round(100 * memUnits / fullUnits) + "%";
+    var nar = {
+      full: "Token " + (t + 1) + " compares with all " + (t + 1) + " tokens so far (itself included), and its keys and values join the cache. Total work so far: " + total + " comparisons.",
+      window: t + 1 > w ? "Token " + (t + 1) + " looks only at the last " + w + ". Token " + (t + 1 - w) + " just fell out of the window and its cache entry is evicted." : "The window isn't full yet, so this works like full attention.",
+      linear: "Token " + (t + 1) + " reads the notebook and adds itself to it. Older notes fade a little each time: that's why exact recall of early tokens suffers.",
+      gated: "The gate wipes some cells first (they drop out), then token " + (t + 1) + " writes into the notebook. What's kept is learned, not just whatever is newest.",
+      compressed: blocksBefore(t, w, b).length ? "Token " + (t + 1) + " looks at the last " + w + " tokens exactly, plus " + blocksBefore(t, w, b).length + " summary entr" + (blocksBefore(t, w, b).length > 1 ? "ies" : "y") + " standing in for older blocks of " + b + "." : "Nothing old enough to summarise yet, so every token is kept exactly.",
+      mla: "Token " + (t + 1) + " still looks at every earlier token, but its cache entry is zipped into a small latent (the short bar inside the dashed full-size box). Reading unzips it."
+    };
+    $("narr").textContent = nar[mode];
+  }
+  function renderScale() {
+    var n = Math.round(Math.pow(2, +$("n").value));
+    $("nV").textContent = n.toLocaleString("en-US") + " tokens";
+    var W = 4096, B = 64, ratio = mlaRatio(128, 128, 512, 64);
+    var fullPairs = attentionPairs(n), fullCache = cachedEntries(n, "full");
+    var rows = [
+      ["Full", attentionPairs(n), cachedEntries(n, "full"), "entries"],
+      ["Sliding window", attentionPairs(n, W), cachedEntries(n, "window", W), "entries"],
+      ["Linear / gated", n, 0, "fixed state"],
+      ["Compressed", compressedPairs(n, W, B), cachedEntries(n, "compressed", W, B), "entries"],
+      ["MLA", attentionPairs(n), cachedEntries(n, "full") / ratio, "full-entry equivalents"]
+    ];
+    var lg = function (v, ref) { if (v <= 0) return 0; return Math.max(2, 100 * (1 + Math.log10(v / ref) / 6)); };
+    var fmt = function (v) { return v >= 1e9 ? (v / 1e9).toFixed(1) + " B" : v >= 1e6 ? (v / 1e6).toFixed(1) + " M" : v >= 1e3 ? (v / 1e3).toFixed(1) + " k" : String(Math.round(v)); };
+    $("scale").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + (r[0] === "Linear / gated" ? " state reads" : "") + "</td><td>" + (r[3] === "fixed state" ? "fixed state" : fmt(r[2])) + "</td><td class='bars'><div class='hb' style='width:" + Math.min(100, lg(r[1], fullPairs)) + "%'></div><div class='hb c' style='width:" + (r[3] === "fixed state" ? 2 : Math.min(100, lg(r[2], fullCache))) + "%'></div></td></tr>";
+    }).join("");
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; } }
+  function go(nt) { prevT = t; t = nt; render(true); }
+  $("step").onclick = function () { stop(); if (t < N - 1) go(t + 1); };
+  $("back").onclick = function () { stop(); if (t > 0) { prevT = t; t--; render(false); } };
+  $("reset").onclick = function () { stop(); prevT = -1; t = 0; render(true); };
+  $("play").onclick = function () {
+    if (timer) return stop();
+    if (t >= N - 1) { prevT = -1; t = 0; render(true); }
+    $("play").textContent = "Pause";
+    timer = setInterval(function () { if (t >= N - 1) return stop(); go(t + 1); }, 1100);
+  };
+  $("tabs").addEventListener("click", function (e) {
+    var bt = e.target.closest("button"); if (!bt) return;
+    Array.prototype.forEach.call($("tabs").children, function (c) { c.classList.toggle("on", c === bt); });
+    mode = bt.dataset.m; stop(); prevT = -1; t = Math.min(t, N - 1); render(false);
+  });
+  ["w", "b"].forEach(function (id) { $(id).oninput = function () { render(false); }; });
+  $("n").oninput = renderScale;
+  t = 9; render(false); renderScale();
+})();
+</script>
+</body>
+</html>
