@@ -6,10 +6,11 @@ Models that act: calling tools, planning, remembering and working with other age
 
 | Topic | What it covers | Status |
 |---|---|---|
-| The agent loop | ReAct, tool calling, planning, reflection | planned |
-| Memory | Short-term context, episodic and semantic memory | planned |
+| [The agent loop](agent-loop.md) | Tool calling, ReAct, errors, approval, step limits, cost | **draft** |
+| [Memory](memory.md) | Memory across sessions: facts as embedded rows, search by owner and meaning, replacing stale facts, memory poisoning | **draft** |
+| [MCP](mcp.md) | How MCP works (discovery, tools/list, tools/call), building a server, context cost, tool poisoning and pinning, the lethal trifecta | **draft** |
 | [Agent Skills](agent-skills.md) | SKILL.md, progressive disclosure, skills vs tools, trusting third-party skills | **draft** |
-| Other protocols | MCP, A2A, AGENTS.md (pin spec versions) | planned |
+| Other protocols | A2A, AGENTS.md (pin spec versions) | planned |
 | Agent types | Coding, deep research, computer-use and browser, voice | planned |
 | Multi-agent systems | Orchestrator-worker, handoffs, when one agent is better | planned |
 | Frameworks | Patterns first, then frameworks (Agents SDKs, LangGraph, smolagents, others) | planned |
