@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 520" width="480" height="520" role="img" aria-labelledby="t d">
+<title id="t">LLMOps: the live path, traced and turned into tests</title>
+<desc id="d">Three visit transcripts go through a clinical-notes app. The first, with 2 medications, passes the input guardrail, the router sends it to the small model, the output guardrail passes the note and the doctor signs it. The second contains &#x27;Ignore previous instructions&#x27;, so the input guardrail blocks it. The third has 7 medications, so the router sends it to the big model; the output guardrail finds metoprolol has no dose and retries, then the note passes, but the doctor flags a mistake. Every step is recorded in the trace store, and the flagged note becomes a new case in the eval set, which is run on every change and sets the routing line.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 24.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes bd1 { 0%, 1.250% { opacity: 0 } 2.083%, 7.083% { opacity: 1 } 7.917%, 100% { opacity: 0 } }
+  @keyframes pk2 { 0%, 1.250% { transform: translate(170.0px,52.0px); opacity: 0 } 1.333% { opacity: 1 } 3.125% { transform: translate(170.0px,78.0px); opacity: 1 } 3.875%, 100% { transform: translate(170.0px,78.0px); opacity: 0 } }
+  @keyframes gl3 { 0%, 3.125% { opacity: 0 } 3.750%, 4.583% { opacity: 1 } 5.208%, 100% { opacity: 0 } }
+  @keyframes pk4 { 0%, 3.750% { transform: translate(270.0px,102.0px); opacity: 0 } 3.833% { opacity: 1 } 4.844% { transform: translate(340.0px,102.0px); opacity: 1 } 6.031% { transform: translate(340.0px,178.0px); opacity: 1 } 6.250% { transform: translate(354.0px,178.0px); opacity: 1 } 7.000%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk5 { 0%, 5.417% { transform: translate(170.0px,126.0px); opacity: 0 } 5.500% { opacity: 1 } 7.292% { transform: translate(170.0px,150.0px); opacity: 1 } 8.042%, 100% { transform: translate(170.0px,150.0px); opacity: 0 } }
+  @keyframes gl6 { 0%, 7.292% { opacity: 0 } 7.917%, 8.750% { opacity: 1 } 9.375%, 100% { opacity: 0 } }
+  @keyframes pk7 { 0%, 7.917% { transform: translate(270.0px,172.0px); opacity: 0 } 8.000% { opacity: 1 } 9.861% { transform: translate(340.0px,172.0px); opacity: 1 } 10.028% { transform: translate(340.0px,178.0px); opacity: 1 } 10.417% { transform: translate(354.0px,178.0px); opacity: 1 } 11.167%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk8 { 0%, 9.583% { transform: translate(120.0px,194.0px); opacity: 0 } 9.667% { opacity: 1 } 9.976% { transform: translate(120.0px,207.0px); opacity: 1 } 11.065% { transform: translate(84.0px,207.0px); opacity: 1 } 11.458% { transform: translate(84.0px,220.0px); opacity: 1 } 12.208%, 100% { transform: translate(84.0px,220.0px); opacity: 0 } }
+  @keyframes gl9 { 0%, 11.458% { opacity: 0 } 12.083%, 14.167% { opacity: 1 } 14.792%, 100% { opacity: 0 } }
+  @keyframes pk10 { 0%, 15.000% { transform: translate(84.0px,264.0px); opacity: 0 } 15.083% { opacity: 1 } 15.544% { transform: translate(102.0px,264.0px); opacity: 1 } 16.331% { transform: translate(102.0px,290.0px); opacity: 1 } 16.875% { transform: translate(120.0px,290.0px); opacity: 1 } 17.625%, 100% { transform: translate(120.0px,290.0px); opacity: 0 } }
+  @keyframes gl11 { 0%, 16.875% { opacity: 0 } 17.500%, 18.333% { opacity: 1 } 18.958%, 100% { opacity: 0 } }
+  @keyframes pk12 { 0%, 17.500% { transform: translate(270.0px,314.0px); opacity: 0 } 17.583% { opacity: 1 } 18.295% { transform: translate(340.0px,314.0px); opacity: 1 } 19.841% { transform: translate(340.0px,178.0px); opacity: 1 } 20.000% { transform: translate(354.0px,178.0px); opacity: 1 } 20.750%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk13 { 0%, 19.167% { transform: translate(170.0px,338.0px); opacity: 0 } 19.250% { opacity: 1 } 21.042% { transform: translate(170.0px,364.0px); opacity: 1 } 21.792%, 100% { transform: translate(170.0px,364.0px); opacity: 0 } }
+  @keyframes gl14 { 0%, 21.042% { opacity: 0 } 21.667%, 23.750% { opacity: 1 } 24.375%, 100% { opacity: 0 } }
+  @keyframes bd15 { 0%, 21.250% { opacity: 0 } 22.083%, 25.417% { opacity: 1 } 26.250%, 100% { opacity: 0 } }
+  @keyframes bd16 { 0%, 27.500% { opacity: 0 } 28.333%, 34.167% { opacity: 1 } 35.000%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 27.500% { transform: translate(170.0px,52.0px); opacity: 0 } 27.583% { opacity: 1 } 29.375% { transform: translate(170.0px,78.0px); opacity: 1 } 30.125%, 100% { transform: translate(170.0px,78.0px); opacity: 0 } }
+  @keyframes gl18 { 0%, 29.375% { opacity: 0 } 30.000%, 34.583% { opacity: 1 } 35.208%, 100% { opacity: 0 } }
+  @keyframes bd19 { 0%, 30.000% { opacity: 0 } 30.833%, 36.667% { opacity: 1 } 37.500%, 100% { opacity: 0 } }
+  @keyframes pk20 { 0%, 30.833% { transform: translate(270.0px,102.0px); opacity: 0 } 30.917% { opacity: 1 } 31.927% { transform: translate(340.0px,102.0px); opacity: 1 } 33.115% { transform: translate(340.0px,178.0px); opacity: 1 } 33.333% { transform: translate(354.0px,178.0px); opacity: 1 } 34.083%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes bd21 { 0%, 42.500% { opacity: 0 } 43.333%, 48.333% { opacity: 1 } 49.167%, 100% { opacity: 0 } }
+  @keyframes pk22 { 0%, 42.500% { transform: translate(170.0px,52.0px); opacity: 0 } 42.583% { opacity: 1 } 44.375% { transform: translate(170.0px,78.0px); opacity: 1 } 45.125%, 100% { transform: translate(170.0px,78.0px); opacity: 0 } }
+  @keyframes gl23 { 0%, 44.375% { opacity: 0 } 45.000%, 45.833% { opacity: 1 } 46.458%, 100% { opacity: 0 } }
+  @keyframes pk24 { 0%, 45.000% { transform: translate(270.0px,102.0px); opacity: 0 } 45.083% { opacity: 1 } 46.094% { transform: translate(340.0px,102.0px); opacity: 1 } 47.281% { transform: translate(340.0px,178.0px); opacity: 1 } 47.500% { transform: translate(354.0px,178.0px); opacity: 1 } 48.250%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk25 { 0%, 46.667% { transform: translate(170.0px,126.0px); opacity: 0 } 46.750% { opacity: 1 } 48.542% { transform: translate(170.0px,150.0px); opacity: 1 } 49.292%, 100% { transform: translate(170.0px,150.0px); opacity: 0 } }
+  @keyframes gl26 { 0%, 48.542% { opacity: 0 } 49.167%, 50.000% { opacity: 1 } 50.625%, 100% { opacity: 0 } }
+  @keyframes pk27 { 0%, 49.167% { transform: translate(270.0px,172.0px); opacity: 0 } 49.250% { opacity: 1 } 51.111% { transform: translate(340.0px,172.0px); opacity: 1 } 51.278% { transform: translate(340.0px,178.0px); opacity: 1 } 51.667% { transform: translate(354.0px,178.0px); opacity: 1 } 52.417%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk28 { 0%, 50.833% { transform: translate(220.0px,194.0px); opacity: 0 } 50.917% { opacity: 1 } 51.226% { transform: translate(220.0px,207.0px); opacity: 1 } 52.315% { transform: translate(256.0px,207.0px); opacity: 1 } 52.708% { transform: translate(256.0px,220.0px); opacity: 1 } 53.458%, 100% { transform: translate(256.0px,220.0px); opacity: 0 } }
+  @keyframes gl29 { 0%, 52.708% { opacity: 0 } 53.333%, 56.250% { opacity: 1 } 56.875%, 100% { opacity: 0 } }
+  @keyframes pk30 { 0%, 57.083% { transform: translate(256.0px,264.0px); opacity: 0 } 57.167% { opacity: 1 } 57.628% { transform: translate(238.0px,264.0px); opacity: 1 } 58.414% { transform: translate(238.0px,290.0px); opacity: 1 } 58.958% { transform: translate(220.0px,290.0px); opacity: 1 } 59.708%, 100% { transform: translate(220.0px,290.0px); opacity: 0 } }
+  @keyframes gl31 { 0%, 58.958% { opacity: 0 } 59.583%, 61.667% { opacity: 1 } 62.292%, 100% { opacity: 0 } }
+  @keyframes hd32 { 0%, 59.167% { opacity: 0 } 59.168%, 65.833% { opacity: 1 } 65.834%, 100% { opacity: 0 } }
+  @keyframes pk33 { 0%, 59.583% { transform: translate(270.0px,314.0px); opacity: 0 } 59.667% { opacity: 1 } 60.379% { transform: translate(340.0px,314.0px); opacity: 1 } 61.924% { transform: translate(340.0px,178.0px); opacity: 1 } 62.083% { transform: translate(354.0px,178.0px); opacity: 1 } 62.833%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk34 { 0%, 62.500% { transform: translate(270.0px,304.4px); opacity: 0 } 62.583% { opacity: 1 } 63.501% { transform: translate(316.0px,304.0px); opacity: 1 } 63.503% { transform: translate(316.1px,304.0px); opacity: 1 } 64.373% { transform: translate(316.1px,264.0px); opacity: 1 } 64.375% { transform: translate(316.2px,264.0px); opacity: 1 } 65.125%, 100% { transform: translate(316.2px,264.0px); opacity: 0 } }
+  @keyframes gl35 { 0%, 64.375% { opacity: 0 } 65.000%, 67.083% { opacity: 1 } 67.708%, 100% { opacity: 0 } }
+  @keyframes pk36 { 0%, 67.917% { transform: translate(256.0px,264.0px); opacity: 0 } 68.000% { opacity: 1 } 68.461% { transform: translate(238.0px,264.0px); opacity: 1 } 69.247% { transform: translate(238.0px,290.0px); opacity: 1 } 69.792% { transform: translate(220.0px,290.0px); opacity: 1 } 70.542%, 100% { transform: translate(220.0px,290.0px); opacity: 0 } }
+  @keyframes gl37 { 0%, 69.792% { opacity: 0 } 70.417%, 71.250% { opacity: 1 } 71.875%, 100% { opacity: 0 } }
+  @keyframes pk38 { 0%, 70.417% { transform: translate(270.0px,314.0px); opacity: 0 } 70.500% { opacity: 1 } 71.212% { transform: translate(340.0px,314.0px); opacity: 1 } 72.758% { transform: translate(340.0px,178.0px); opacity: 1 } 72.917% { transform: translate(354.0px,178.0px); opacity: 1 } 73.667%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes pk39 { 0%, 72.083% { transform: translate(170.0px,338.0px); opacity: 0 } 72.167% { opacity: 1 } 73.958% { transform: translate(170.0px,364.0px); opacity: 1 } 74.708%, 100% { transform: translate(170.0px,364.0px); opacity: 0 } }
+  @keyframes gl40 { 0%, 73.958% { opacity: 0 } 74.583%, 76.667% { opacity: 1 } 77.292%, 100% { opacity: 0 } }
+  @keyframes bd41 { 0%, 74.167% { opacity: 0 } 75.000%, 80.000% { opacity: 1 } 80.833%, 100% { opacity: 0 } }
+  @keyframes pk42 { 0%, 77.500% { transform: translate(270.0px,386.0px); opacity: 0 } 77.583% { opacity: 1 } 78.399% { transform: translate(340.0px,386.0px); opacity: 1 } 81.070% { transform: translate(340.0px,178.0px); opacity: 1 } 81.250% { transform: translate(354.0px,178.0px); opacity: 1 } 82.000%, 100% { transform: translate(354.0px,178.0px); opacity: 0 } }
+  @keyframes gl43 { 0%, 81.250% { opacity: 0 } 81.875%, 83.125% { opacity: 1 } 83.750%, 100% { opacity: 0 } }
+  @keyframes pk44 { 0%, 83.750% { transform: translate(410.0px,206.0px); opacity: 0 } 83.833% { opacity: 1 } 86.250% { transform: translate(410.0px,290.0px); opacity: 1 } 87.000%, 100% { transform: translate(410.0px,290.0px); opacity: 0 } }
+  @keyframes gl45 { 0%, 86.250% { opacity: 0 } 86.875%, 90.625% { opacity: 1 } 91.250%, 100% { opacity: 0 } }
+  @keyframes hd46 { 0%, 86.250% { opacity: 0 } 86.251%, 100% { opacity: 1 } }
+  @keyframes cp47 { 0%, 0.000% { opacity: 0 } 0.500%, 14.500% { opacity: 1 } 15.000%, 100% { opacity: 0 } }
+  @keyframes cp48 { 0%, 15.000% { opacity: 0 } 15.500%, 27.000% { opacity: 1 } 27.500%, 100% { opacity: 0 } }
+  @keyframes cp49 { 0%, 27.500% { opacity: 0 } 28.000%, 42.000% { opacity: 1 } 42.500%, 100% { opacity: 0 } }
+  @keyframes cp50 { 0%, 42.500% { opacity: 0 } 43.000%, 57.833% { opacity: 1 } 58.333%, 100% { opacity: 0 } }
+  @keyframes cp51 { 0%, 58.333% { opacity: 0 } 58.833%, 73.667% { opacity: 1 } 74.167%, 100% { opacity: 0 } }
+  @keyframes cp52 { 0%, 74.167% { opacity: 0 } 74.667%, 98.250% { opacity: 1 } 98.750%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="520" fill="var(--bg)"/>
+<path class="edge" d="M170.0 52.0 L170.0 78.0" marker-end="url(#arr)"/>
+<path class="edge" d="M170.0 126.0 L170.0 150.0" marker-end="url(#arr)"/>
+<path class="edge" d="M120.0 194.0 L120.0 207.0 L84.0 207.0 L84.0 220.0" marker-end="url(#arr)"/>
+<path class="edge" d="M220.0 194.0 L220.0 207.0 L256.0 207.0 L256.0 220.0" marker-end="url(#arr)"/>
+<path class="edge" d="M84.0 264.0 L102.0 264.0 L102.0 290.0 L120.0 290.0" marker-end="url(#arr)"/>
+<path class="edge" d="M256.0 264.0 L238.0 264.0 L238.0 290.0 L220.0 290.0" marker-end="url(#arr)"/>
+<path class="edge" d="M170.0 338.0 L170.0 364.0" marker-end="url(#arr)"/>
+<path class="edge d" d="M270.0 304.4 L316.0 304.0 L316.1 304.0 L316.1 264.0 L316.2 264.0" marker-end="url(#arr)"/>
+<path class="edge d" d="M410.0 206.0 L410.0 290.0" marker-end="url(#arr)"/>
+<path class="edge d" d="M270.0 386.0 L340.0 386.0 L340.0 178.0 L354.0 178.0" marker-end="url(#arr)"/>
+<rect x="70" y="12" width="200" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="170.0" y="37.0" text-anchor="middle">Visit transcript</text>
+<rect x="70" y="78" width="200" height="48" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="170.0" y="98.0" text-anchor="middle">Input guardrail</text>
+<text class="s m" x="170.0" y="116.0" text-anchor="middle">bouncer at the door</text>
+<rect x="70" y="150" width="200" height="44" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="170.0" y="168.0" text-anchor="middle">Router</text>
+<text class="s m" x="170.0" y="186.0" text-anchor="middle">5+ medications: big</text>
+<rect x="14" y="220" width="140" height="44" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/>
+<text class="t" x="84.0" y="247.0" text-anchor="middle">Small model</text>
+<rect x="186" y="220" width="140" height="44" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="256.0" y="247.0" text-anchor="middle">Big model</text>
+<rect x="70" y="290" width="200" height="48" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="170.0" y="310.0" text-anchor="middle">Output guardrail</text>
+<text class="s m" x="170.0" y="328.0" text-anchor="middle">bouncer at the exit</text>
+<rect x="70" y="364" width="200" height="44" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="170.0" y="391.0" text-anchor="middle">Doctor reviews, signs</text>
+<rect x="354" y="150" width="112" height="56" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="410.0" y="174.0" text-anchor="middle">Trace store</text>
+<text class="s m" x="410.0" y="192.0" text-anchor="middle">every step</text>
+<rect x="354" y="290" width="112" height="66" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="410.0" y="311.0" text-anchor="middle">Eval set</text>
+<text class="s m" x="410.0" y="329.0" text-anchor="middle">every change</text>
+<text class="s m" x="311" y="288" text-anchor="end">retry</text>
+<line x1="340" y1="102" x2="340" y2="386" stroke="var(--st-idle)" stroke-dasharray="3 4"/><line x1="270" y1="102" x2="340" y2="102" stroke="var(--st-idle)" stroke-dasharray="3 4"/><line x1="270" y1="172" x2="340" y2="172" stroke="var(--st-idle)" stroke-dasharray="3 4"/><line x1="270" y1="314" x2="340" y2="314" stroke="var(--st-idle)" stroke-dasharray="3 4"/>
+<text class="s m" x="346" y="438" text-anchor="middle">flagged notes become test cases</text>
+<g class="rm"><text class="pk" x="410" y="342" text-anchor="middle" style="fill:var(--pk-bad)">+1 case</text></g>
+<g class="anim" style="animation-name:bd1;opacity:0"><rect x="284.4" y="21" width="103.6" height="22" rx="11" fill="var(--pk-req)"/><text x="336.2" y="36.5" text-anchor="middle" class="pk">2 medications</text></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl3;stroke:var(--st-memory)" x="67" y="75" width="206" height="54" rx="14"/>
+<g class="anim packet" style="animation-name:pk4"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl6;stroke:var(--st-neutral)" x="67" y="147" width="206" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl9;stroke:var(--st-cache)" x="11" y="217" width="146" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk10"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl11;stroke:var(--st-memory)" x="67" y="287" width="206" height="54" rx="14"/>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk13"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl14;stroke:var(--st-neutral)" x="67" y="361" width="206" height="50" rx="14"/>
+<g class="anim" style="animation-name:bd15;opacity:0"><rect x="216.8" y="345" width="53.2" height="22" rx="11" fill="var(--pk-tok)"/><text x="243.4" y="360.5" text-anchor="middle" class="pk">signed</text></g>
+<g class="anim" style="animation-name:bd16;opacity:0"><rect x="280.4" y="21" width="139.6" height="22" rx="11" fill="var(--pk-bad)"/><text x="350.2" y="36.5" text-anchor="middle" class="pk">“Ignore previous…”</text></g>
+<g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-bad)"/></g>
+<rect class="anim glow" style="animation-name:gl18;stroke:var(--st-bad)" x="67" y="75" width="206" height="54" rx="14"/>
+<g class="anim" style="animation-name:bd19;opacity:0"><rect x="209.6" y="59" width="60.4" height="22" rx="11" fill="var(--pk-bad)"/><text x="239.8" y="74.5" text-anchor="middle" class="pk">blocked</text></g>
+<g class="anim packet" style="animation-name:pk20"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim" style="animation-name:bd21;opacity:0"><rect x="284.4" y="21" width="103.6" height="22" rx="11" fill="var(--pk-req)"/><text x="336.2" y="36.5" text-anchor="middle" class="pk">7 medications</text></g>
+<g class="anim packet" style="animation-name:pk22"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl23;stroke:var(--st-memory)" x="67" y="75" width="206" height="54" rx="14"/>
+<g class="anim packet" style="animation-name:pk24"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk25"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl26;stroke:var(--st-neutral)" x="67" y="147" width="206" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk27"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk28"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl29;stroke:var(--st-net)" x="183" y="217" width="146" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk30"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl31;stroke:var(--st-bad)" x="67" y="287" width="206" height="54" rx="14"/>
+<g class="anim packet" style="animation-name:hd32"><rect x="71" y="291" width="198" height="46" rx="11" fill="var(--fl-memory)"/><text class="t" x="170" y="310" text-anchor="middle">Output guardrail</text><text class="s" x="170" y="328" text-anchor="middle" style="fill:var(--pk-bad);font-weight:700">metoprolol: no dose → retry</text></g>
+<g class="anim packet" style="animation-name:pk33"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk34"><circle r="7" fill="var(--pk-warn)"/></g>
+<rect class="anim glow" style="animation-name:gl35;stroke:var(--st-net)" x="183" y="217" width="146" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk36"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl37;stroke:var(--st-memory)" x="67" y="287" width="206" height="54" rx="14"/>
+<g class="anim packet" style="animation-name:pk38"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk39"><circle r="7" fill="var(--pk-tok)"/></g>
+<rect class="anim glow" style="animation-name:gl40;stroke:var(--st-neutral)" x="67" y="361" width="206" height="50" rx="14"/>
+<g class="anim" style="animation-name:bd41;opacity:0"><rect x="152.0" y="345" width="118.0" height="22" rx="11" fill="var(--pk-bad)"/><text x="211.0" y="360.5" text-anchor="middle" class="pk">flags a mistake</text></g>
+<g class="anim packet" style="animation-name:pk42"><circle r="7" fill="var(--pk-bad)"/></g>
+<rect class="anim glow" style="animation-name:gl43;stroke:var(--st-compute)" x="351" y="147" width="118" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk44"><circle r="7" fill="var(--pk-bad)"/></g>
+<rect class="anim glow" style="animation-name:gl45;stroke:var(--st-compute)" x="351" y="287" width="118" height="72" rx="14"/>
+<g class="anim packet" style="animation-name:hd46"><text class="pk" x="410" y="342" text-anchor="middle" style="fill:var(--pk-bad)">+1 case</text></g>
+<text class="anim cap caption" style="animation-name:cp47;opacity:0" x="240.0" y="494" text-anchor="middle">An easy visit: guardrail, router, small model</text>
+<text class="anim cap caption" style="animation-name:cp48;opacity:0" x="240.0" y="494" text-anchor="middle">The output check passes; the doctor signs. All traced</text>
+<text class="anim cap caption" style="animation-name:cp49;opacity:0" x="240.0" y="494" text-anchor="middle">Instruction-like text: blocked at the door</text>
+<text class="anim cap caption" style="animation-name:cp50;opacity:0" x="240.0" y="494" text-anchor="middle">7 medications: the router sends it to the big model</text>
+<text class="anim cap caption" style="animation-name:cp51;opacity:0" x="240.0" y="494" text-anchor="middle">The output check finds no dose: retry, then pass</text>
+<text class="anim cap caption" style="animation-name:cp52;opacity:0" x="240.0" y="494" text-anchor="middle">The doctor flags a mistake: it becomes a test case</text>
+<text class="rm s" x="240.0" y="488" text-anchor="middle">Requests pass guardrails and a router; every step is traced.</text>
+<text class="rm s" x="240.0" y="506" text-anchor="middle">Shown: one blocked, one retried; a flagged note → +1 test.</text>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="t d">
+<title id="t">RDMA: the network card writes straight into GPU memory</title>
+<desc id="d">The same three messages arrive at two machines at the same time. Top: normal networking. For each message the CPU and operating system work out who it is for, copy it into a buffer and copy it again into GPU memory, so messages queue behind a busy CPU. Bottom: RDMA, or GPUDirect RDMA. Once, at the start, the CPU registers a region of GPU memory and the address and an access key go to the sending machine. Then each message says write this at address X, and the network card puts it straight into GPU memory with no CPU work and no extra copies, while the CPU stays free. The RDMA machine is done while the other CPU is still copying.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 13.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes hd1 { 0%, 15.000% { opacity: 0 } 15.001%, 15.385% { opacity: 1 } 15.386%, 100% { opacity: 0 } }
+  @keyframes hd2 { 0%, 16.923% { opacity: 0 } 16.924%, 18.846% { opacity: 1 } 18.847%, 100% { opacity: 0 } }
+  @keyframes hd3 { 0%, 18.846% { opacity: 0 } 18.847%, 35.385% { opacity: 1 } 35.386%, 100% { opacity: 0 } }
+  @keyframes hd4 { 0%, 35.385% { opacity: 0 } 35.386%, 55.385% { opacity: 1 } 55.386%, 100% { opacity: 0 } }
+  @keyframes pk5 { 0%, 12.308% { transform: translate(4.0px,92.0px); opacity: 0 } 12.462% { opacity: 1 } 15.000% { transform: translate(18.0px,92.0px); opacity: 1 } 16.385%, 100% { transform: translate(18.0px,92.0px); opacity: 0 } }
+  @keyframes pk6 { 0%, 15.385% { transform: translate(110.0px,92.0px); opacity: 0 } 15.538% { opacity: 1 } 18.462% { transform: translate(122.0px,92.0px); opacity: 1 } 19.846%, 100% { transform: translate(122.0px,92.0px); opacity: 0 } }
+  @keyframes gl7 { 0%, 18.462% { opacity: 0 } 19.615%, 32.692% { opacity: 1 } 33.846%, 100% { opacity: 0 } }
+  @keyframes pk8 { 0%, 24.615% { transform: translate(230.0px,92.0px); opacity: 0 } 24.769% { opacity: 1 } 27.692% { transform: translate(242.0px,92.0px); opacity: 1 } 29.077%, 100% { transform: translate(242.0px,92.0px); opacity: 0 } }
+  @keyframes pk9 { 0%, 29.231% { transform: translate(332.0px,92.0px); opacity: 0 } 29.385% { opacity: 1 } 32.308% { transform: translate(344.0px,92.0px); opacity: 1 } 33.692%, 100% { transform: translate(344.0px,92.0px); opacity: 0 } }
+  @keyframes gl10 { 0%, 32.308% { opacity: 0 } 33.423%, 33.500% { opacity: 1 } 34.615%, 100% { opacity: 0 } }
+  @keyframes pk11 { 0%, 14.231% { transform: translate(4.0px,92.0px); opacity: 0 } 14.385% { opacity: 1 } 16.923% { transform: translate(18.0px,92.0px); opacity: 1 } 18.308%, 100% { transform: translate(18.0px,92.0px); opacity: 0 } }
+  @keyframes pk12 { 0%, 35.385% { transform: translate(110.0px,92.0px); opacity: 0 } 35.538% { opacity: 1 } 38.462% { transform: translate(122.0px,92.0px); opacity: 1 } 39.846%, 100% { transform: translate(122.0px,92.0px); opacity: 0 } }
+  @keyframes gl13 { 0%, 38.462% { opacity: 0 } 39.615%, 52.692% { opacity: 1 } 53.846%, 100% { opacity: 0 } }
+  @keyframes pk14 { 0%, 44.615% { transform: translate(230.0px,92.0px); opacity: 0 } 44.769% { opacity: 1 } 47.692% { transform: translate(242.0px,92.0px); opacity: 1 } 49.077%, 100% { transform: translate(242.0px,92.0px); opacity: 0 } }
+  @keyframes pk15 { 0%, 49.231% { transform: translate(332.0px,92.0px); opacity: 0 } 49.385% { opacity: 1 } 52.308% { transform: translate(344.0px,92.0px); opacity: 1 } 53.692%, 100% { transform: translate(344.0px,92.0px); opacity: 0 } }
+  @keyframes gl16 { 0%, 52.308% { opacity: 0 } 53.423%, 53.500% { opacity: 1 } 54.615%, 100% { opacity: 0 } }
+  @keyframes pk17 { 0%, 16.154% { transform: translate(4.0px,92.0px); opacity: 0 } 16.308% { opacity: 1 } 18.846% { transform: translate(18.0px,92.0px); opacity: 1 } 20.231%, 100% { transform: translate(18.0px,92.0px); opacity: 0 } }
+  @keyframes pk18 { 0%, 55.385% { transform: translate(110.0px,92.0px); opacity: 0 } 55.538% { opacity: 1 } 58.462% { transform: translate(122.0px,92.0px); opacity: 1 } 59.846%, 100% { transform: translate(122.0px,92.0px); opacity: 0 } }
+  @keyframes gl19 { 0%, 58.462% { opacity: 0 } 59.615%, 72.692% { opacity: 1 } 73.846%, 100% { opacity: 0 } }
+  @keyframes pk20 { 0%, 64.615% { transform: translate(230.0px,92.0px); opacity: 0 } 64.769% { opacity: 1 } 67.692% { transform: translate(242.0px,92.0px); opacity: 1 } 69.077%, 100% { transform: translate(242.0px,92.0px); opacity: 0 } }
+  @keyframes pk21 { 0%, 69.231% { transform: translate(332.0px,92.0px); opacity: 0 } 69.385% { opacity: 1 } 72.308% { transform: translate(344.0px,92.0px); opacity: 1 } 73.692%, 100% { transform: translate(344.0px,92.0px); opacity: 0 } }
+  @keyframes gl22 { 0%, 72.308% { opacity: 0 } 73.423%, 73.500% { opacity: 1 } 74.615%, 100% { opacity: 0 } }
+  @keyframes bd23 { 0%, 18.462% { opacity: 0 } 20.000%, 70.769% { opacity: 1 } 72.308%, 100% { opacity: 0 } }
+  @keyframes hd24 { 0%, 74.615% { opacity: 0 } 74.616%, 100% { opacity: 1 } }
+  @keyframes gl25 { 0%, 2.308% { opacity: 0 } 3.462%, 8.077% { opacity: 1 } 9.231%, 100% { opacity: 0 } }
+  @keyframes pk26 { 0%, 3.846% { transform: translate(206.0px,300.0px); opacity: 0 } 4.000% { opacity: 1 } 6.923% { transform: translate(206.0px,344.0px); opacity: 1 } 8.308%, 100% { transform: translate(206.0px,344.0px); opacity: 0 } }
+  @keyframes pk27 { 0%, 7.308% { transform: translate(150.0px,388.8px); opacity: 0 } 7.462% { opacity: 1 } 11.923% { transform: translate(130.0px,388.8px); opacity: 1 } 13.308%, 100% { transform: translate(130.0px,388.8px); opacity: 0 } }
+  @keyframes hd28 { 0%, 11.923% { opacity: 0 } 11.924%, 100% { opacity: 1 } }
+  @keyframes rv29 { 0%, 10.769% { opacity: 0 } 11.923% { opacity: 1 } 97.308% { opacity: 1 } 98.462%, 100% { opacity: 0 } }
+  @keyframes pk30 { 0%, 20.000% { transform: translate(130.0px,360.8px); opacity: 0 } 20.154% { opacity: 1 } 21.422% { transform: translate(150.0px,360.8px); opacity: 1 } 21.432% { transform: translate(150.0px,360.8px); opacity: 0 } 24.222% { transform: translate(262.0px,372.0px); opacity: 0 } 24.232% { transform: translate(262.0px,372.0px); opacity: 1 } 26.923% { transform: translate(300.0px,372.0px); opacity: 1 } 28.308%, 100% { transform: translate(300.0px,372.0px); opacity: 0 } }
+  @keyframes gl31 { 0%, 26.923% { opacity: 0 } 28.038%, 28.115% { opacity: 1 } 29.231%, 100% { opacity: 0 } }
+  @keyframes pk32 { 0%, 25.385% { transform: translate(130.0px,360.8px); opacity: 0 } 25.538% { opacity: 1 } 26.806% { transform: translate(150.0px,360.8px); opacity: 1 } 26.816% { transform: translate(150.0px,360.8px); opacity: 0 } 29.607% { transform: translate(262.0px,372.0px); opacity: 0 } 29.617% { transform: translate(262.0px,372.0px); opacity: 1 } 32.308% { transform: translate(300.0px,372.0px); opacity: 1 } 33.692%, 100% { transform: translate(300.0px,372.0px); opacity: 0 } }
+  @keyframes gl33 { 0%, 32.308% { opacity: 0 } 33.423%, 33.500% { opacity: 1 } 34.615%, 100% { opacity: 0 } }
+  @keyframes pk34 { 0%, 30.769% { transform: translate(130.0px,360.8px); opacity: 0 } 30.923% { opacity: 1 } 32.191% { transform: translate(150.0px,360.8px); opacity: 1 } 32.201% { transform: translate(150.0px,360.8px); opacity: 0 } 34.991% { transform: translate(262.0px,372.0px); opacity: 0 } 35.001% { transform: translate(262.0px,372.0px); opacity: 1 } 37.692% { transform: translate(300.0px,372.0px); opacity: 1 } 39.077%, 100% { transform: translate(300.0px,372.0px); opacity: 0 } }
+  @keyframes gl35 { 0%, 37.692% { opacity: 0 } 38.808%, 38.885% { opacity: 1 } 40.000%, 100% { opacity: 0 } }
+  @keyframes hd36 { 0%, 40.000% { opacity: 0 } 40.001%, 100% { opacity: 1 } }
+  @keyframes cp37 { 0%, 0.000% { opacity: 0 } 0.923%, 19.077% { opacity: 1 } 20.000%, 100% { opacity: 0 } }
+  @keyframes cp38 { 0%, 20.000% { opacity: 0 } 20.923%, 43.692% { opacity: 1 } 44.615%, 100% { opacity: 0 } }
+  @keyframes cp39 { 0%, 44.615% { opacity: 0 } 45.538%, 73.692% { opacity: 1 } 74.615%, 100% { opacity: 0 } }
+  @keyframes cp40 { 0%, 74.615% { opacity: 0 } 75.538%, 96.769% { opacity: 1 } 97.692%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="480" fill="var(--bg)"/>
+<rect x="8" y="26" width="464" height="176" rx="16" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="20" y="45">Normal networking</text>
+<rect x="8" y="216" width="464" height="220" rx="16" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="20" y="235">RDMA (GPUDirect RDMA)</text>
+<path class="edge" d="M110.0 92.0 L122.0 92.0" marker-end="url(#arr)"/>
+<path class="edge" d="M230.0 92.0 L242.0 92.0" marker-end="url(#arr)"/>
+<path class="edge" d="M332.0 92.0 L344.0 92.0" marker-end="url(#arr)"/>
+<path class="edge d" d="M206.0 300.0 L206.0 344.0" marker-end="url(#arr)"/>
+<path class="edge" d="M130.0 360.8 L150.0 360.8" marker-end="url(#arr)"/>
+<path class="edge d" d="M150.0 388.8 L130.0 388.8" marker-end="url(#arr)"/>
+<path class="edge" d="M262.0 372.0 L300.0 372.0" marker-end="url(#arr)"/>
+<rect x="18" y="64" width="92" height="56" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="64.0" y="88.0" text-anchor="middle">NIC</text>
+<text class="s m" x="64.0" y="106.0" text-anchor="middle">receives</text>
+<rect x="122" y="64" width="108" height="56" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="176.0" y="88.0" text-anchor="middle">CPU + OS</text>
+<text class="s m" x="176.0" y="106.0" text-anchor="middle">who is it for?</text>
+<rect x="242" y="64" width="90" height="56" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="287.0" y="88.0" text-anchor="middle">Buffer</text>
+<text class="s m" x="287.0" y="106.0" text-anchor="middle">copy 1</text>
+<rect x="344" y="64" width="118" height="56" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="403.0" y="88.0" text-anchor="middle">GPU memory</text>
+<text class="s m" x="403.0" y="106.0" text-anchor="middle">copy 2</text>
+<rect x="18" y="344" width="112" height="56" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="74.0" y="368.0" text-anchor="middle">Sender</text>
+<text class="s m" x="74.0" y="386.0" text-anchor="middle">other machine</text>
+<rect x="150" y="250" width="112" height="50" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>
+<text class="t" x="206.0" y="271.0" text-anchor="middle">CPU</text>
+<text class="s m" x="206.0" y="289.0" text-anchor="middle">sets up once</text>
+<rect x="150" y="344" width="112" height="56" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="206.0" y="368.0" text-anchor="middle">NIC</text>
+<text class="s m" x="206.0" y="386.0" text-anchor="middle">registered</text>
+<rect x="300" y="344" width="162" height="56" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="381.0" y="368.0" text-anchor="middle">GPU memory</text>
+<text class="s m" x="381.0" y="386.0" text-anchor="middle">address X</text>
+<g class="rm"><rect x="19" y="345" width="110" height="54" rx="11" fill="var(--fl-neutral)"/><text class="t" x="74" y="366" text-anchor="middle">Sender</text><text class="s" x="74" y="384" text-anchor="middle" style="fill:var(--pk-tok);font-weight:700">has the key</text></g>
+<g class="rm"><text class="s" x="24" y="190">3 messages: CPU work and 2 copies each</text><text class="s" x="24" y="428">3 messages: no CPU work, no extra copies</text></g>
+<g class="anim packet" style="animation-name:hd1"><rect x="27.2" y="126" width="82.8" height="20" rx="10" fill="var(--pk-warn)"/><text class="pk" x="68.6" y="140.5" text-anchor="middle">1 waiting</text></g>
+<g class="anim packet" style="animation-name:hd2"><rect x="27.2" y="126" width="82.8" height="20" rx="10" fill="var(--pk-warn)"/><text class="pk" x="68.6" y="140.5" text-anchor="middle">1 waiting</text></g>
+<g class="anim packet" style="animation-name:hd3"><rect x="27.2" y="126" width="82.8" height="20" rx="10" fill="var(--pk-warn)"/><text class="pk" x="68.6" y="140.5" text-anchor="middle">2 waiting</text></g>
+<g class="anim packet" style="animation-name:hd4"><rect x="27.2" y="126" width="82.8" height="20" rx="10" fill="var(--pk-warn)"/><text class="pk" x="68.6" y="140.5" text-anchor="middle">1 waiting</text></g>
+<g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk6"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl7;stroke:var(--st-memory)" x="119" y="61" width="114" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk9"><circle r="7" fill="var(--pk-warn)"/></g>
+<rect class="anim glow" style="animation-name:gl10;stroke:var(--st-compute)" x="341" y="61" width="124" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk11"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl13;stroke:var(--st-memory)" x="119" y="61" width="114" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk14"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk15"><circle r="7" fill="var(--pk-warn)"/></g>
+<rect class="anim glow" style="animation-name:gl16;stroke:var(--st-compute)" x="341" y="61" width="124" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk17"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk18"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl19;stroke:var(--st-memory)" x="119" y="61" width="114" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk20"><circle r="7" fill="var(--pk-warn)"/></g>
+<g class="anim packet" style="animation-name:pk21"><circle r="7" fill="var(--pk-warn)"/></g>
+<rect class="anim glow" style="animation-name:gl22;stroke:var(--st-compute)" x="341" y="61" width="124" height="62" rx="14"/>
+<g class="anim" style="animation-name:bd23;opacity:0"><rect x="162.4" y="125" width="67.6" height="22" rx="11" fill="var(--pk-warn)"/><text x="196.2" y="140.5" text-anchor="middle" class="pk">CPU busy</text></g>
+<g class="anim packet" style="animation-name:hd24"><text class="s" x="24" y="190">3 messages: CPU work and 2 copies each</text></g>
+<rect class="anim glow" style="animation-name:gl25;stroke:var(--st-memory)" x="147" y="247" width="118" height="56" rx="14"/>
+<g class="anim packet" style="animation-name:pk26"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:pk27"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:hd28"><rect x="19" y="345" width="110" height="54" rx="11" fill="var(--fl-neutral)"/><text class="t" x="74" y="366" text-anchor="middle">Sender</text><text class="s" x="74" y="384" text-anchor="middle" style="fill:var(--pk-tok);font-weight:700">has the key</text></g>
+<g class="anim packet" style="animation-name:rv29"><rect x="150" y="250" width="112" height="50" rx="11" fill="var(--bg)"/><rect x="150" y="250" width="112" height="50" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/><text class="t m" x="206" y="271" text-anchor="middle">CPU</text><text class="s m" x="206" y="288" text-anchor="middle">free</text></g>
+<g class="anim packet" style="animation-name:pk30"><circle r="7" fill="var(--pk-req)"/><rect x="12" y="-10" width="86.0" height="20" rx="10" fill="var(--pk-req)"/><text x="55.0" y="4.5" text-anchor="middle" class="pk">write at X</text></g>
+<rect class="anim glow" style="animation-name:gl31;stroke:var(--st-compute)" x="297" y="341" width="168" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk32"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl33;stroke:var(--st-compute)" x="297" y="341" width="168" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:pk34"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl35;stroke:var(--st-compute)" x="297" y="341" width="168" height="62" rx="14"/>
+<g class="anim packet" style="animation-name:hd36"><text class="s" x="24" y="428">3 messages: no CPU work, no extra copies</text></g>
+<text class="anim cap caption" style="animation-name:cp37;opacity:0" x="240.0" y="460" text-anchor="middle">RDMA sets up once: memory registered, key sent to the sender</text>
+<text class="anim cap caption" style="animation-name:cp38;opacity:0" x="240.0" y="460" text-anchor="middle">Then the card writes each message straight to address X</text>
+<text class="anim cap caption" style="animation-name:cp39;opacity:0" x="240.0" y="460" text-anchor="middle">Meanwhile the other CPU sorts and copies each message</text>
+<text class="anim cap caption" style="animation-name:cp40;opacity:0" x="240.0" y="460" text-anchor="middle">Same 3 messages: no CPU work, no copies, done far sooner</text>
+<text class="rm s" x="240.0" y="448" text-anchor="middle">Normal: the CPU sorts every message and it is copied twice.</text>
+<text class="rm s" x="240.0" y="466" text-anchor="middle">RDMA: set up once; the card writes into GPU memory directly.</text>
+</svg>
