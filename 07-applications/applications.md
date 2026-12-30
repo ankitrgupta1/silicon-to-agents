@@ -10,7 +10,7 @@ Building useful things with models: prompts, retrieval, context management and r
 | [RAG basics](rag.md) | Chunking, keyword and dense search, hybrid search, reranking, evaluation | **draft** |
 | [Context engineering](context-engineering.md) | Ordering for the cache, tool definitions and tool calls, clearing, offloading and compaction | **draft** |
 | Fine-tuning for apps | When to fine-tune vs prompt vs retrieve; serving LoRA adapters | planned |
-| LLMOps | Tracing, guardrails, caching, model routing | planned |
+| [Evals and LLMOps](llmops.md) | Eval sets, LLM judges and checking them, tracing, guardrails, model routing and cascades | **draft** |
 
 ## Start here
 
