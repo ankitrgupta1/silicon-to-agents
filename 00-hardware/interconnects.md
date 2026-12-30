@@ -69,27 +69,7 @@ Each GPU typically gets its own network card at 400 Gb/s (about 50 GB/s) or 800 
 
 2. **RDMA (remote direct memory access).** Normally incoming data goes to the CPU's operating system, which works out who it is for and copies it into place. With RDMA, the receiver registers a region of memory once and shares its address and an access key; each message then says "write this at address X", and the network card puts it there with no CPU work and no extra copies. **GPUDirect RDMA** does this straight into GPU memory.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart TB
-  subgraph N["Normal networking"]
-    direction LR
-    n1["Network card"]:::neutral --> n2["CPU and OS<br/>work out who it's for"]:::memory --> n3["Copy into<br/>a buffer"]:::memory --> n4["Copy to the<br/>destination"]:::memory
-  end
-  subgraph R["RDMA / GPUDirect RDMA"]
-    direction LR
-    r0["Set up once:<br/>register GPU memory,<br/>share address + key"]:::neutral -.-> r1["Network card"]:::net == "writes straight to<br/>address X in GPU memory" ==> r2[("GPU memory")]:::compute
-  end
-  N ~~~ R
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-  style N fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style R fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated, two panels. Top, normal networking: a message reaches the network card, the CPU and operating system work out who it is for, copy it into a buffer, and copy it again into GPU memory: CPU work and two copies per message. Bottom, RDMA: the CPU sets up once, registering a region of GPU memory and passing its address and key to the network card, then stays free; each message is written by the card straight to address X in GPU memory, with no CPU work and no extra copies](images/rdma.svg)
 
 *Why RDMA is fast: the CPU sets things up once, then the network card places each message directly in the receiving GPU's memory, with no CPU work and no extra copies.*
 
@@ -145,6 +125,7 @@ drop_tail(100, buffer=8, drain_per_tick=4, send_per_tick=10)  # packets dropped
 
 ## What changed
 
+- 2026-12-26: the RDMA diagram is now animated: normal networking (CPU work and two copies per message) against RDMA (set up once, then the card writes straight into GPU memory).
 - 2026-12-26: the credit-flow diagram is now animated, with a lossy link below it for contrast (`s2a.diagrams`).
 - 2026-12: First version, written from study sessions filling a gap in *Inference Engineering* (Kiely, 2026).
 

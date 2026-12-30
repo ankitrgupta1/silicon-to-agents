@@ -176,8 +176,10 @@ class Diagram:
         total = sum(weights) or 1
         name = self._name("pk")
         x0, y0 = pts[0]
+        first = dur * weights[0] / total if weights else dur   # a very short first leg: fade in within it
         frames = [f"0%, {self._p(t):.3f}% {{ transform: translate({x0:.1f}px,{y0:.1f}px); opacity: 0 }}",
-                  f"{self._p(t + .02):.3f}% {{ opacity: 1 }}"]
+                  (f"{self._p(t + .02):.3f}% {{ opacity: 1 }}" if first > .025 else
+                   f"{self._p(t + first / 2):.4f}% {{ opacity: 1 }}")]
         acc = 0
         for wgt, (x, y), v, nxt in zip(weights, pts[1:], vis[1:], vis[2:] + [True]):
             acc += wgt
