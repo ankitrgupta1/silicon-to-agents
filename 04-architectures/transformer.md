@@ -79,12 +79,12 @@ One branch (through the smooth SiLU activation) acts as a gate that decides how 
 
 Every open model ships a `config.json` with its shape. These are the lines worth finding first, from Llama 3 8B ([a public copy by NousResearch](https://huggingface.co/NousResearch/Meta-Llama-3-8B/blob/main/config.json)) and [DeepSeek-V3](https://huggingface.co/deepseek-ai/DeepSeek-V3/raw/52af7fb234cc798f0f08a1f573e315488d77ce66/config.json) (checked 2026-12-30). A dash means the field isn't there:
 
-| Field | What it tells you | Llama 3 8B / DeepSeek-V3 |
+| Field | What it tells you | Llama / DeepSeek |
 |---|---|---|
 | `num_hidden_layers` | How many blocks | 32 / 61 |
 | `hidden_size` | Width of the residual stream | 4,096 / 7,168 |
 | `num_attention_heads` | Query heads | 32 / 128 |
-| `num_key_value_heads` | Fewer than query heads: GQA. Exactly 1: MQA. The same: usually MHA | 8 / 128 |
+| `num_key_value_heads` | Fewer than query heads: GQA. 1: MQA. Same: usually MHA | 8 / 128 |
 | `kv_lora_rank` | Present: MLA, whatever the line above says | – / 512 |
 | `n_routed_experts` | Present: a [mixture of experts](moe.md) | – / 256 |
 | `num_experts_per_tok` | Experts each token uses | – / 8 |
