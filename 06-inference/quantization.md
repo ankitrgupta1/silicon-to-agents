@@ -57,7 +57,7 @@ The block size is fixed by the format, not learned: **NVFP4 uses 16 values per b
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   R["Row of BF16 weights<br/>e.g. 4,096 values"]:::neutral --> B["Split into blocks<br/>of 16 (NVFP4) or 32 (MX)"]:::neutral
   B --> S["Per block:<br/>scale = max |w| ÷ 6<br/>(6 = FP4's top value)"]:::compute
   S --> Q["Divide by scale,<br/>round to nearest of<br/>±0, 0.5, 1, 1.5, 2, 3, 4, 6"]:::compute
@@ -68,7 +68,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *Block scaling in NVFP4. Each block's largest value lands on the grid's top value, so small blocks keep their small values distinct.*
@@ -104,7 +104,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style MEM fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
 

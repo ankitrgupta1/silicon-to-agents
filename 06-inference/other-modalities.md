@@ -28,7 +28,7 @@ An image is cut into small square **patches** (the original Vision Transformer u
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   IMG["Image<br/>e.g. 336 × 336 px"]:::neutral --> P["Cut into patches<br/>14 × 14 px each"]:::neutral --> VE["Vision encoder<br/>one vector per patch"]:::compute --> PR["Projector<br/>into the LLM's<br/>token space"]:::compute --> IT["~576 image tokens"]:::memory
   TXT["Text prompt"]:::neutral --> TT["Text tokens"]:::memory
   IT --> LLM["Language model<br/>one sequence, as if<br/>image tokens were words"]:::compute
@@ -39,7 +39,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *A vision language model turns an image into tokens, then the language model reads them alongside the text. Images make prefill heavier and take KV-cache space.*
@@ -62,7 +62,7 @@ For inference it is the easy case: **no decode**, just one prefill-like pass per
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   A["Audio"]:::neutral --> C["30-second chunks"]:::neutral --> S["Log-Mel spectrogram<br/>a picture of which<br/>pitches are loud when"]:::memory
   S --> E["Encoder<br/>reads the whole chunk at once<br/><i>like prefill</i>"]:::compute
   E -- "cross-attention" --> D["Decoder<br/>writes text token by token<br/><i>like decode</i>"]:::compute
@@ -72,7 +72,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *Whisper is an encoder-decoder transformer: the encoder reads a 30-second spectrogram in one pass, and the decoder writes the text while attending back to it.*
@@ -131,7 +131,7 @@ flowchart TB
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style CAS fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style S2S fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
@@ -155,7 +155,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *Latent diffusion: start from noise in a small latent space, let the denoiser clean it a little each step, guided by the prompt, then decode to pixels. Cost ≈ steps × cost per step.*
@@ -199,7 +199,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style NODE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
 

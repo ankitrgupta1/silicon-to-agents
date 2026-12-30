@@ -37,6 +37,8 @@ html.dark body { background: #0b1120; }
 /* Mermaid measures its labels before they're placed in the article, so the
    taller text spacing above would push every label out of its box. */
 .article foreignObject p, .article foreignObject li { line-height: inherit; }
+/* Narrow diagrams sit in the middle of the column. */
+.article svg[id^="mermaid-"] { display: block; margin-inline: auto; }
 /* On a phone a wide diagram would shrink until its text can't be read. Keep it
    near full size (its own max-width still applies) and let it scroll sideways;
    the soft shadow shows which side has more. */

@@ -90,7 +90,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style HOST fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style GPUS fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
@@ -107,7 +107,7 @@ One cluster usually mixes a **CPU node pool** (router, monitoring, small service
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   subgraph ONE["Model fits in one node"]
     direction TB
     S1["Pod spec asks for<br/>nvidia.com/gpu: 8"]:::neutral --> K1["Scheduler finds a node<br/>with 8 free GPUs"]:::net --> V1["vLLM pod starts,<br/>loads weights into HBM,<br/>opens a port"]:::compute
@@ -122,7 +122,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style ONE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style MULTI fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
@@ -146,7 +146,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *The scheduler loop that runs every step (tens of milliseconds). The batch is rebuilt each time, which is what makes batching continuous.*
@@ -195,7 +195,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *Attaching a file: the app turns it into prompt text. The first question pays for prefill; follow-ups reuse the cached prefix.*

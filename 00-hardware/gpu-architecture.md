@@ -45,7 +45,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *The H100's memory hierarchy, from tiny and fast to big and slow. Fast kernels keep data as far left as they can.*
@@ -66,7 +66,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *NVIDIA data-centre generations used for LLM serving. Each step adds lower-precision tensor cores, more and faster memory, and faster links between GPUs.*
@@ -90,14 +90,14 @@ A tensor core is fixed hardware built for particular number formats. Hopper's su
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   subgraph WHOLE["One whole H100 · one 5 GB model"]
-    direction TB
+    direction LR
     U["5 GB used"]:::compute
     I["~75 GB idle"]:::idle
   end
   subgraph SPLIT["Same H100 with MIG · 7 isolated slices"]
-    direction TB
+    direction LR
     s1["slice 1 · embedding model"]:::compute
     s2["slice 2 · embedding model"]:::compute
     s3["slice 3 · speech model"]:::compute
@@ -109,7 +109,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style WHOLE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style SPLIT fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
