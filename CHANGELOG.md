@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Website redesign: a new landing page (`index.md`) with the stack, pathways and widgets as cards, a site stylesheet (`_static/custom.css`) with an accent colour, softer tables and code blocks and dark-mode support, and a logo and favicon. The GitHub README is unchanged.
 - Animated diagrams, batch 5: [RDMA](00-hardware/interconnects.md) (normal copies against the card writing straight into GPU memory), plus one tool call and the agent loop, built ready for their pages (in #41 and #14).
 - Animated diagrams, batch 4: [InfiniBand credit flow](00-hardware/interconnects.md) (with a lossy link for contrast), [kernel fusion](01-systems/kernels-and-compilers.md) (memory trips and time) and [cache-aware routing](06-inference/kv-cache.md) (miss, hit, recompute when swamped). New helpers `s2a.kv_cache.pick_replica` and `s2a.roofline.prefill_lower_bound`, with tests.
 - Animated diagrams, batch 3: [prefill then decode and batching](06-inference/fundamentals.md) (one weight read for the whole prompt vs one per token; one read shared by a batch, users joining and leaving) and [speculative decoding](06-inference/speculative-decoding.md) (two rounds: a mismatch, then all kept plus a bonus), with numbers from `s2a.roofline` and `s2a.speculative`.
