@@ -36,39 +36,106 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "color": "#c026d3",
    "restsOn": "An agent is an app that loops: prompt the model, call a tool, read the result, repeat.",
    "url": "agents",
-   "topics": [],
+   "topics": [
+    {
+     "title": "The Agent Loop",
+     "url": "agent-loop",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-22",
+     "widgets": [
+      {
+       "name": "Agent loop, lap by lap",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/agent-loop.html"
+      }
+     ]
+    },
+    {
+     "title": "MCP: the Model Context Protocol",
+     "url": "mcp",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-22",
+     "widgets": [
+      {
+       "name": "MCP message by message",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/mcp-flow.html"
+      }
+     ]
+    },
+    {
+     "title": "Agent memory across sessions",
+     "url": "memory",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-24",
+     "widgets": [
+      {
+       "name": "Memory notebook",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/memory-notebook.html"
+      }
+     ]
+    },
+    {
+     "title": "Agent Skills",
+     "url": "agent-skills",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-24",
+     "widgets": [
+      {
+       "name": "Skill shelf",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/skill-shelf.html"
+      }
+     ]
+    },
+    {
+     "title": "Multi-agent systems and A2A",
+     "url": "multi-agent",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-24",
+     "widgets": []
+    },
+    {
+     "title": "Agent evals",
+     "url": "agent-evals",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-24",
+     "widgets": [
+      {
+       "name": "Grade the path",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/agent-eval-runs.html"
+      }
+     ]
+    },
+    {
+     "title": "Agent security",
+     "url": "agent-security",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-24",
+     "widgets": [
+      {
+       "name": "Stop a prompt injection",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/injection-defences.html"
+      }
+     ]
+    }
+   ],
    "coming": [
     {
-     "title": "The agent loop",
-     "covers": "ReAct, tool calling, planning, reflection"
-    },
-    {
-     "title": "Memory",
-     "covers": "Short-term context, episodic and semantic memory"
-    },
-    {
-     "title": "Protocols",
-     "covers": "MCP, A2A, AGENTS.md, Agent Skills (pin spec versions)"
+     "title": "Other protocols",
+     "covers": "AGENTS.md (pin spec versions)"
     },
     {
      "title": "Agent types",
      "covers": "Coding, deep research, computer-use and browser, voice"
     },
     {
-     "title": "Multi-agent systems",
-     "covers": "Orchestrator-worker, handoffs, when one agent is better"
-    },
-    {
      "title": "Frameworks",
      "covers": "Patterns first, then frameworks (Agents SDKs, LangGraph, smolagents, others)"
-    },
-    {
-     "title": "Agent evals",
-     "covers": "Task success, trajectories, cost per task"
-    },
-    {
-     "title": "Agent security",
-     "covers": "Prompt injection, permissions, sandboxing, human in the loop"
     }
    ]
   },
@@ -95,20 +162,46 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "level": "intro",
      "reviewed": "2026-11-12",
      "widgets": []
+    },
+    {
+     "title": "Context engineering",
+     "url": "context-engineering",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-18",
+     "widgets": [
+      {
+       "name": "Tool call flow",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/tool-call-flow.html"
+      },
+      {
+       "name": "Context budget",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/context-budget.html"
+      }
+     ]
+    },
+    {
+     "title": "Evals and LLMOps",
+     "url": "llmops",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-22",
+     "widgets": [
+      {
+       "name": "LLM judge check",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/judge-check.html"
+      },
+      {
+       "name": "Model routing",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/model-routing.html"
+      }
+     ]
     }
    ],
    "coming": [
     {
-     "title": "Context engineering",
-     "covers": "Budgeting the context window, compaction, retrieval on demand, Agent Skills"
-    },
-    {
      "title": "Fine-tuning for apps",
      "covers": "When to fine-tune vs prompt vs retrieve; serving LoRA adapters"
-    },
-    {
-     "title": "LLMOps",
-     "covers": "Tracing, guardrails, caching, model routing"
     }
    ]
   },
@@ -125,7 +218,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "fundamentals-1",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-26",
      "widgets": [
       {
        "name": "Roofline",
@@ -138,7 +231,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "kv-cache",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-26",
      "widgets": [
       {
        "name": "KV-cache calculator",
@@ -164,11 +257,28 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "request-lifecycle",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-15",
+     "reviewed": "2026-12-24",
      "widgets": [
       {
        "name": "Continuous batching",
        "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html"
+      }
+     ]
+    },
+    {
+     "title": "Running Inference in Production: Autoscaling, Cold Starts and Observability",
+     "url": "production",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-16",
+     "widgets": [
+      {
+       "name": "Autoscaling",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/autoscaling.html"
+      },
+      {
+       "name": "Self-hosted stack",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/self-hosted-stack.html"
       }
      ]
     },
@@ -198,7 +308,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "disaggregation",
      "status": "evolving",
      "level": "advanced",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-25",
      "widgets": []
     },
     {
@@ -206,7 +316,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "speculative-decoding",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-26",
      "widgets": [
       {
        "name": "Speculative decoding",
@@ -299,23 +409,32 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "moe",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-25",
      "widgets": [
       {
        "name": "MoE routing",
        "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html"
       }
      ]
+    },
+    {
+     "title": "Efficient Attention: Sliding Window, Linear, Gated, Compressed and MLA",
+     "url": "efficient-attention",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-16",
+     "widgets": [
+      {
+       "name": "Efficient attention",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/efficient-attention.html"
+      }
+     ]
     }
    ],
    "coming": [
     {
-     "title": "State-space & linear attention",
-     "covers": "Mamba, RWKV, DeltaNet and Gated DeltaNet"
-    },
-    {
-     "title": "Hybrid models",
-     "covers": "Mixing linear and full attention layers"
+     "title": "State-space models",
+     "covers": "Mamba, RWKV and other recurrent alternatives in depth (linear attention, Gated DeltaNet and hybrids are in Efficient attention)"
     },
     {
      "title": "Other directions",
@@ -356,7 +475,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "attention",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-06",
+     "reviewed": "2026-12-16",
      "widgets": []
     },
     {
@@ -383,7 +502,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "parallelism",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-25",
      "widgets": [
       {
        "name": "MoE routing",
@@ -432,7 +551,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "kernels-and-compilers",
      "status": "evolving",
      "level": "intro",
-     "reviewed": "2026-12-07",
+     "reviewed": "2026-12-26",
      "widgets": []
     }
    ],
@@ -476,7 +595,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "interconnects",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-14",
+     "reviewed": "2026-12-26",
      "widgets": []
     },
     {
@@ -713,36 +832,36 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "n": 3,
      "title": "The agent loop & tool calling",
      "layer": "08",
-     "url": "agents",
-     "state": "planned"
+     "url": "agent-loop",
+     "state": "ready"
     },
     {
      "n": 4,
      "title": "Protocols: MCP & A2A",
      "layer": "08",
-     "url": "agents",
-     "state": "planned"
+     "url": "mcp",
+     "state": "ready"
     },
     {
      "n": 5,
-     "title": "Memory & multi-agent patterns",
+     "title": "Memory, skills & multi-agent patterns",
      "layer": "08",
-     "url": "agents",
-     "state": "planned"
+     "url": "memory",
+     "state": "ready"
     },
     {
      "n": 6,
      "title": "Evals for apps and agents",
-     "layer": "x",
-     "url": "cross-cutting",
-     "state": "planned"
+     "layer": "07",
+     "url": "llmops",
+     "state": "ready"
     },
     {
      "n": 7,
      "title": "Agent security",
      "layer": "08",
-     "url": "agents",
-     "state": "planned"
+     "url": "agent-security",
+     "state": "ready"
     },
     {
      "n": 8,
@@ -762,15 +881,15 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "n": 10,
      "title": "Quantization & serving engines",
      "layer": "06",
-     "url": "inference",
-     "state": "planned"
+     "url": "quantization",
+     "state": "ready"
     },
     {
      "n": 11,
-     "title": "Cost per agent task",
-     "layer": "x",
-     "url": "cross-cutting",
-     "state": "planned"
+     "title": "Cost per token & per agent task",
+     "layer": "06",
+     "url": "inference-cost",
+     "state": "ready"
     }
    ]
   },
@@ -799,8 +918,8 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "n": 3,
      "title": "MoE, state-space & hybrid models",
      "layer": "04",
-     "url": "architectures",
-     "state": "planned"
+     "url": "moe",
+     "state": "ready"
     },
     {
      "n": 4,
@@ -820,29 +939,29 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "n": 6,
      "title": "GPU architecture & rooflines",
      "layer": "00",
-     "url": "hardware",
-     "state": "planned"
+     "url": "gpu-architecture",
+     "state": "ready"
     },
     {
      "n": 7,
      "title": "CUDA & Triton kernels",
      "layer": "01",
-     "url": "systems",
-     "state": "planned"
+     "url": "kernels-and-compilers",
+     "state": "ready"
     },
     {
      "n": 8,
      "title": "FlashAttention",
      "layer": "01",
-     "url": "systems",
-     "state": "planned"
+     "url": "kernels-and-compilers",
+     "state": "ready"
     },
     {
      "n": 9,
      "title": "Collectives & parallelism",
      "layer": "02",
-     "url": "distributed",
-     "state": "planned"
+     "url": "parallelism",
+     "state": "ready"
     },
     {
      "n": 10,
@@ -855,15 +974,15 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "n": 11,
      "title": "Serving at scale",
      "layer": "06",
-     "url": "inference",
-     "state": "planned"
+     "url": "serving-engines",
+     "state": "ready"
     },
     {
      "n": 12,
      "title": "Wrap your model in an agent",
      "layer": "08",
-     "url": "agents",
-     "state": "planned"
+     "url": "agent-loop",
+     "state": "ready"
     }
    ]
   }

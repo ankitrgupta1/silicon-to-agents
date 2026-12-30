@@ -38,6 +38,14 @@ WIDGET_NAMES = {
     "efficient-attention": "Efficient attention",
     "tool-call-flow": "Tool call flow",
     "context-budget": "Context budget",
+    "judge-check": "LLM judge check",
+    "model-routing": "Model routing",
+    "agent-loop": "Agent loop, lap by lap",
+    "mcp-flow": "MCP message by message",
+    "memory-notebook": "Memory notebook",
+    "skill-shelf": "Skill shelf",
+    "agent-eval-runs": "Grade the path",
+    "injection-defences": "Stop a prompt injection",
 }
 
 # Layers from the top of the stack down. `hub` is the layer's landing page.
@@ -151,7 +159,8 @@ def planned_topics(hub: Path) -> list[dict]:
     out = []
     for row in table_rows(hub.read_text(encoding="utf-8")):
         if len(row) >= 3 and "planned" in row[-1].lower() and "](" not in row[0]:
-            out.append({"title": row[0], "covers": row[1]})
+            covers = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", row[1])   # plain text: the explorer shows it as is
+            out.append({"title": row[0], "covers": covers})
     return out
 
 

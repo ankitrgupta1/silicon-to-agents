@@ -73,6 +73,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Changed
 
+- [Builder](pathways/builder.md) and [Practitioner](pathways/practitioner.md) paths link to the pages that now exist; only data and scaling laws, post-training and state-space models are still marked planned.
 - AGENTS.md: after fixing what a design reviewer found, the same reviewer checks the fixes before the pull request.
 - [KV cache](06-inference/kv-cache.md): new section on prefix caching in practice (exact matching, prompt layout, pricing, preemption, cache-aware routing, long contexts) and two more *Check yourself* questions.
 - Layer overview pages are named after their layer (e.g. `00-hardware/hardware.md`) so site URLs are readable, like `/hardware`.
