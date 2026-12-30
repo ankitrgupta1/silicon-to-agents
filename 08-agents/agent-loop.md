@@ -6,7 +6,7 @@ pathways: [builder]
 level: intro
 prereqs: [applications.prompting, applications.rag]
 status: evolving
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 review_every_days: 120
 ---
 
@@ -43,28 +43,9 @@ loop (at most N model calls):                       # lap cap, in your code
     messages += [one message saying exactly what failed and what to do]
 ```
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart TB
-  S["Request + tool menu"]:::neutral --> M["Call the model"]:::net
-  M --> F{"finish_reason?"}:::neutral
-  F -->|"tool_calls"| T["Your code runs the tools<br/>(retries blips, reports failures specifically)"]:::compute
-  T --> M
-  F -->|"stop"| C{"Exit check<br/>code rules, judge, tests"}:::memory
-  C -->|"pass"| D["Return the answer"]:::cache
-  C -->|"fail"| FB["Add one specific message:<br/>what failed, what to do"]:::memory
-  FB --> M
-  C -->|"fail, fix laps used up"| FL["Return it flagged<br/>for a human"]:::memory
-  M -.->|"lap cap hit"| X["Stop"]:::warn
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef warn fill:#ffebe9,stroke:#cf222e,stroke-width:1px,rx:12,ry:12,color:#4c0b0e
-```
+![Animated: two runs of the loop. Run 1: the model asks for the transcript, then the medications, and your code runs each tool and calls again. On call 3 it stops with a note, but the exit check finds azithromycin has no dose, so one message goes back: add dose, 500 mg. On call 4 the fixed note passes and is returned. Run 2: the same two tool laps, then notes missing both the dose and the allergy. Two fix laps don't help, so the third failure goes straight from the check to a human, flagged, after 5 model calls. Counters show model calls out of 6 and fix laps out of 2](images/agent-loop.svg)
 
-*Purple: the model decides. Everything else is your code: it runs the tools, checks the answer and enforces both caps.*
+*Purple: the model decides. Everything else is your code: it runs the tools, checks the answer and enforces both caps. Neither run hits the cap on model calls (6 here); if one did, your code would stop the loop there. The runs are `clinical_demo("fix")` and `clinical_demo("flag")` in `s2a.agent`.*
 
 ### Tool calling
 
@@ -201,6 +182,7 @@ The gap widens with every step. This is why prompt caching matters more for agen
 
 - 2026-11: First version of this page.
 - 2026-12: Added when the loop stops, exit checks with specific feedback and a fix-lap cap, tool failures (retry in code, specific errors, standing rule in the system prompt), clinical notes as a workflow, two diagrams and an interactive widget, from a voice study session.
+- 2026-12-30: the loop diagram is now animated: the two runs of `s2a.agent.clinical_demo` that end in a fix and in a flag.
 
 ## Open questions
 

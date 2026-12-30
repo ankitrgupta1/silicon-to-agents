@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [agents.agent-loop, applications.context-engineering]
 status: evolving
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 review_every_days: 90
 spec_versions: {mcp: "2026-07-28"}
 ---
@@ -65,21 +65,9 @@ Then you tell your app about it in a small config file: a name, and either the c
 
 ### What goes over the wire
 
-```mermaid
-sequenceDiagram
-  participant M as Model
-  participant A as Your app
-  participant S as MCP server
-  A->>S: server/discover (optional): versions, capabilities, name
-  S-->>A: supported versions, capabilities, server name
-  A->>S: tools/list
-  S-->>A: [get_patient_notes: description, inputSchema] (+ ttlMs, cacheScope)
-  A->>M: tool menu + "Summarise patient 42's last visit"
-  M-->>A: tool call get_patient_notes(42)
-  A->>S: tools/call {name, arguments}
-  S-->>A: content: notes text (isError: false)
-  A->>M: tool message (same call id)
-```
+![Animated sequence diagram with three lanes: model, your app, MCP server. The app may first call server/discover, with no handshake and no session, and gets versions, capabilities and a name. It calls tools/list, with the protocol version 2026-07-28 in _meta, and gets get_patient_notes with its schema, plus ttlMs and cacheScope. It gives the model the menu and the request; the model asks for get_patient_notes(42), id call_1. The app sends tools/call, again with the version in _meta, gets the notes back with isError false, and passes them to the model as a tool message with the same id](images/mcp-wire.svg)
+
+*Gold: MCP, between your app and the server. Blue and purple: the model API. The model never talks to the server; your app sits in between.*
 
 Two changes in the current spec (**2026-07-28**) are worth knowing ([changelog](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/changelog.mdx)):
 
@@ -163,6 +151,7 @@ trifecta({"get_patient_notes": {"private_data"}, "read_email": {"untrusted_conte
 ## What changed
 
 - 2026-12: First version of this page, from a voice study session, with a widget and a lab.
+- 2026-12-30: the wire diagram is now animated, and shows the version travelling in `_meta`.
 
 ## Open questions
 

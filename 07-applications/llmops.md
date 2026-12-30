@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [applications.prompting, applications.context-engineering]
 status: evolving
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 review_every_days: 90
 spec_versions: {}
 ---
@@ -34,31 +34,9 @@ They feed each other: traces of real failures become eval cases, evals tell you 
 
 Take a clinical-notes app: a doctor's visit is transcribed, a model writes the note, the doctor reviews and signs it.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart TB
-  subgraph LIVE["Live request (every step is recorded)"]
-    direction LR
-    R["Visit transcript"]:::neutral --> GI["Input guardrail<br/>(bouncer at the door)"]:::memory
-    GI --> RT{"Router<br/>(front desk)"}:::neutral
-    RT -->|"easy"| SM["Small model"]:::cache
-    RT -->|"hard"| BM["Big model"]:::net
-    SM --> GO["Output guardrail<br/>(bouncer at the exit)"]:::memory
-    BM --> GO
-    GO --> D["Doctor reviews<br/>and signs"]:::neutral
-  end
-  LIVE -.->|"traces"| TR[("Trace store")]:::compute
-  D -.->|"flags a bad note"| TR
-  TR -.->|"real failures become test cases"| EV["Eval set, run on every change<br/>(sets the routing line, checks judges and guardrails)"]:::compute
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  style LIVE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated: three visit transcripts go through a notes app. The first, with 2 medications, passes the input guardrail, goes to the small model, passes the output guardrail and is signed. The second says to ignore previous instructions and is blocked at the input guardrail. The third has 7 medications, so the router picks the big model; the output guardrail finds metoprolol has no dose and retries, the note passes, but the doctor flags a mistake. Each step is recorded in a trace store, and the flagged note becomes a new case in the eval set, which runs on every change](images/llmops-path.svg)
 
-*Solid arrows: the live request. Dotted: what gets recorded, and how real failures come back as tests.*
+*Solid arrows: the live request. Dashed: retries, what gets recorded, and how real failures come back as tests. The eval set also sets the routing line and checks the judges and guardrails.*
 
 ## How it works
 
@@ -256,6 +234,7 @@ Rule + cascade gets close to all-big's quality at 45% of its cost. Move the rule
 ## What changed
 
 - 2026-12: First version of this page, from a voice study session, with two interactive widgets and a lab.
+- 2026-12-30: the live-path diagram is now animated: one visit signed, one blocked, one retried and then flagged into the eval set.
 
 ## Open questions
 

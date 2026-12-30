@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [applications.context-engineering]
 status: evolving
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-30
 review_every_days: 90
 spec_versions: {a2a: "1.0"}
 ---
@@ -113,17 +113,9 @@ The toy in `s2a.multi_agent` shows the helper side with every helper reading exa
 
 How a request flows:
 
-```{mermaid}
-sequenceDiagram
-  participant C as Clinic agent
-  participant I as Insurer's agent
-  C->>I: GET /.well-known/agent-card.json
-  I-->>C: Agent Card: skills, endpoint, auth, protocolVersion 1.0
-  C->>I: SendMessage "prior auth for a cardiac MRI" + member id
-  I-->>C: Task task-1 · TASK_STATE_INPUT_REQUIRED "Which diagnosis code?"
-  C->>I: SendMessage (same taskId) + diagnosis code
-  I-->>C: Task task-1 · TASK_STATE_COMPLETED + artifact {decision: approved}
-```
+![Animated sequence diagram between a clinic agent and an insurer's agent, which keeps its prompts, tools and data private. The clinic reads the Agent Card at /.well-known/agent-card.json, then sends a message asking for prior authorisation for a cardiac MRI with a member id. Task-1 comes back INPUT_REQUIRED: which diagnosis code supports this? The clinic replies on the same task with the code, and task-1 comes back COMPLETED with an artifact: approved, PA-55120. Below, the task's states light up in turn: SUBMITTED, WORKING, INPUT_REQUIRED, WORKING, COMPLETED](images/a2a.svg)
+
+*One task, paused and resumed. The row at the bottom is what the insurer's agent records inside; the clinic only sees the states that come back in replies, `INPUT_REQUIRED` and `COMPLETED` (`s2a.multi_agent.a2a_walkthrough`).*
 
 The pieces:
 
@@ -170,6 +162,7 @@ state_log(a2a_walkthrough())          # ['TASK_STATE_INPUT_REQUIRED', 'TASK_STAT
 ## What changed
 
 - 2026-12: First version of this page, from a voice study session, with an animated figure and a lab.
+- 2026-12-30: the A2A request diagram is now animated, with the task's states lighting up as the insurer's agent sets them.
 
 ## Open questions
 

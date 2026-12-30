@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Animated diagrams, batch 6, and the last five placed on their pages: [one tool call](07-applications/context-engineering.md), [the LLMOps request path](07-applications/llmops.md), [the agent loop](08-agents/agent-loop.md), [MCP over the wire](08-agents/mcp.md) and [A2A](08-agents/multi-agent.md).
 - Interactive stack explorer on the home page (`widgets/stack-explorer.mjs`): click a layer to see its topics, level, status and widgets. Its data is generated from `myst.yml` and page front matter by `tools/stack_data.py`, and a test keeps it in sync.
 - Website redesign: a new landing page (`index.md`) with the stack, pathways and widgets as cards, a site stylesheet (`_static/custom.css`) with an accent colour, softer tables and code blocks and dark-mode support, and a logo and favicon. The GitHub README is unchanged.
 - Animated diagrams, batch 5: [RDMA](00-hardware/interconnects.md) (normal copies against the card writing straight into GPU memory), plus one tool call and the agent loop, built ready for their pages (in #41 and #14).
