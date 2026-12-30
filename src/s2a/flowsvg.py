@@ -156,10 +156,14 @@ class Diagram:
                 return list(reversed(e["pts"]))
         return self.route(a, b)
 
-    def packet(self, a, b, t, dur, label="", color="req", via_boxes=()):
-        """A packet travels a→b (or along several hops a→via…→b) starting at t, taking dur seconds."""
-        hops = [a, *via_boxes, b]
-        pts, vis = [], []            # vis[i]: is the packet visible on the way to point i (hidden while inside a box)
+    def packet(self, a, b, t, dur, label="", color="req", via_boxes=(), pts=None):
+        """A packet travels a→b (or along several hops a→via…→b) starting at t, taking dur seconds.
+        pts: an explicit path instead (for a packet that leaves the arrows, e.g. one dropped on the way)."""
+        hops = [a, *via_boxes, b] if pts is None else []
+        if pts is not None:
+            pts, vis = list(pts), [True] * len(pts)
+        else:
+            pts, vis = [], []        # vis[i]: is the packet visible on the way to point i (hidden while inside a box)
         for x, y in zip(hops, hops[1:]):
             seg = self._path(x, y)
             if pts:
@@ -196,7 +200,8 @@ class Diagram:
         b = self.boxes[k]
         name = self._name("gl")
         a, z = self._p(t), self._p(t + dur)
-        self.kf.append(f"@keyframes {name} {{ 0%, {a:.3f}% {{ opacity: 0 }} {self._p(t + .15):.3f}%, {self._p(t + dur - .15):.3f}% "
+        fade = min(.15, dur / 2 - .005)         # a short glow peaks once instead of naming one stop twice
+        self.kf.append(f"@keyframes {name} {{ 0%, {a:.3f}% {{ opacity: 0 }} {self._p(t + fade):.3f}%, {self._p(t + dur - fade):.3f}% "
                        f"{{ opacity: 1 }} {z:.3f}%, 100% {{ opacity: 0 }} }}")
         stroke = f"var(--st-{color or b['kind']})"
         self.anims.append(f'<rect class="anim glow" style="animation-name:{name};stroke:{stroke}" x="{b["x"] - 3}" y="{b["y"] - 3}" '
