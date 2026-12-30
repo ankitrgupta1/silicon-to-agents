@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does this word look at? · silicon-to-agents</title>
+<style>
+  :root { --bg:#ffffff; --card:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#2f6feb; --rgb:47,111,235; --good:#1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#4493f8; --rgb:68,147,248; --good:#3fb950; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .words { display:flex; flex-wrap:wrap; gap:6px; }
+  button { font:inherit; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:10px; padding:8px 12px; min-height:42px; cursor:pointer; }
+  button[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); font-weight:650; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .two { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:760px) { .two { grid-template-columns:1fr 1fr; } }
+  label { display:block; font-size:14px; margin-bottom:10px; }
+  label b { font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); height:28px; }
+  .check { display:flex; gap:10px; align-items:center; margin:4px 0 0; min-height:36px; }
+  .check input { width:18px; height:18px; accent-color:var(--accent); }
+  .row { display:grid; grid-template-columns:68px 40px 1fr 54px; gap:8px; align-items:center; margin-bottom:6px; font-variant-numeric:tabular-nums; }
+  .row .bar { height:20px; border-radius:6px; background:var(--line); overflow:hidden; }
+  .row .bar div { height:100%; background:var(--accent); border-radius:6px; }
+  .row.top .bar div { background:var(--good); }
+  .row .s { text-align:right; color:var(--muted); font-size:13.5px; }
+  .row .p { text-align:right; font-weight:650; }
+  .row.off { color:var(--muted); }
+  .head { color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns:62px repeat(7,1fr); gap:3px; font-size:12px; max-width:520px; }
+  .grid .c { aspect-ratio:1; border-radius:5px; display:grid; place-items:center; font-variant-numeric:tabular-nums; border:1px solid transparent; }
+  .grid .c.hid { border:1px dashed var(--line); color:var(--muted); }
+  .grid .lab { align-self:center; color:var(--muted); overflow:hidden; white-space:nowrap; }
+  .grid .lab.on { color:var(--ink); font-weight:700; }
+  .grid .top { writing-mode:vertical-rl; transform:rotate(180deg); justify-self:center; align-self:end; color:var(--muted); }
+  .grid .c.on { border-color:var(--accent); }
+  .say { font-size:16px; margin:0; }
+  .note { color:var(--muted); font-size:13.5px; margin:10px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What does this word look at?</h1>
+  <p class="sub">Pick a word. It compares what it is looking for (its query) with what each other word offers (its key), and shares out 100% of its attention.</p>
+
+  <section class="card">
+    <div class="words" id="words" role="group" aria-label="Pick a word"></div>
+  </section>
+
+  <section class="card" aria-live="polite"><p class="say" id="say"></p></section>
+
+  <div class="two">
+    <section class="card">
+      <h2 id="qh"></h2>
+      <label>a noun: <b id="v0"></b><input id="q0" type="range" min="0" max="5" step="0.1"></label>
+      <label>an action or state: <b id="v1"></b><input id="q1" type="range" min="0" max="5" step="0.1"></label>
+      <button id="reset" type="button">Put its own query back</button>
+      <label class="check"><input id="mask" type="checkbox" checked> Hide later words (causal mask)</label>
+      <p class="note">Bigger numbers make bigger scores, and bigger scores make the shares more lopsided. Set both to 0 and it looks at everything equally.</p>
+    </section>
+    <section class="card">
+      <h2>Where its attention goes</h2>
+      <div class="row head"><span>word</span><span class="s">score</span><span></span><span class="p">share</span></div>
+      <div id="rows"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Every word at once</h2>
+    <div class="grid" id="grid" role="img" aria-label="Attention shares for every pair of words"></div>
+    <p class="note">Each row is one word's attention, in percent, and adds up to 100 (give or take rounding). A model computes the whole square in one go. With later words hidden, only the lower triangle is used: that's what lets it train on every position at the same time.</p>
+  </section>
+  <p class="note">A toy: seven words with two hand-picked numbers each. Real models learn these vectors, with dozens of numbers per head and many heads per layer. The maths is the same as in the <a href="https://ankitrgupta1.github.io/silicon-to-agents/attention/" style="color:var(--accent)">attention page</a> and matches <code>s2a.attention</code>.</p>
+</main>
+<script>
+const T = ["The","cat","sat","because","it","was","tired"];
+const Q = [[0.2,0.1],[0.3,1.6],[2.0,0.4],[0.4,1.8],[2.6,0.6],[1.8,0.4],[2.4,0.8]];
+const K = [[0.1,0.0],[1.9,0.2],[0.2,1.7],[0.0,0.5],[0.98,0.1],[0.1,0.9],[0.4,1.6]];
+const state = { i: 4, q: Q[4].slice(), causal: true };
+const $ = (id) => document.getElementById(id);
+
+function scores(q) { return K.map((k) => (q[0]*k[0] + q[1]*k[1]) / Math.sqrt(2)); }
+function weights(q, i, causal) {
+  const s = scores(q).map((x, j) => (causal && j > i ? -Infinity : x));
+  const m = Math.max(...s), e = s.map((x) => Math.exp(x - m)), t = e.reduce((a, b) => a + b, 0);
+  return e.map((x) => x / t);
+}
+window.s2aWeights = weights;   // compared with the Python in the page's checks
+
+T.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = t;
+  b.onclick = () => { state.i = i; state.q = Q[i].slice(); draw(); };
+  $("words").append(b);
+});
+[0, 1].forEach((n) => $("q" + n).addEventListener("input", (e) => { state.q[n] = +e.target.value; draw(); }));
+$("mask").addEventListener("change", (e) => { state.causal = e.target.checked; draw(); });
+$("reset").onclick = () => { state.q = Q[state.i].slice(); draw(); };
+
+function draw() {
+  const { i, q, causal } = state, s = scores(q), w = weights(q, i, causal);
+  [...$("words").children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  $("qh").textContent = `What “${T[i]}” is looking for`;
+  [0, 1].forEach((n) => { $("q" + n).value = q[n]; $("v" + n).textContent = q[n].toFixed(1); });
+  const best = w.indexOf(Math.max(...w)), seen = causal ? i + 1 : T.length;
+  const flat = q[0] === 0 && q[1] === 0;
+  $("say").innerHTML = seen === 1 ? `“${T[i]}” is first, so with later words hidden it can only look at <b>itself</b>.`
+    : flat ? `“${T[i]}” isn't looking for anything in particular, so its attention is spread <b>evenly</b> over ${seen} words.`
+    : `“${T[i]}” takes most from <b>${best === i ? "itself" : "“" + T[best] + "”"}</b>: ${Math.round(100 * w[best])}% of its new vector comes from there.`;
+  $("rows").innerHTML = T.map((t, j) => {
+    const hid = causal && j > i;
+    return `<div class="row${hid ? " off" : ""}${j === best && !flat ? " top" : ""}"><span>${t}</span><span class="s">${hid ? "–" : s[j].toFixed(2)}</span>` +
+      `<span class="bar"><div style="width:${(100 * w[j]).toFixed(1)}%"></div></span><span class="p">${hid ? "hidden" : Math.round(100 * w[j]) + "%"}</span></div>`;
+  }).join("");
+  let g = `<span></span>` + T.map((t) => `<span class="top">${t}</span>`).join("");
+  T.forEach((t, r) => {
+    const wr = weights(r === i ? q : Q[r], r, causal);
+    g += `<span class="lab${r === i ? " on" : ""}">${t}</span>` + wr.map((x, c) => causal && c > r ? `<span class="c hid"></span>`
+      : `<span class="c${r === i ? " on" : ""}" style="background:rgba(var(--rgb),${(0.06 + 0.74 * x).toFixed(2)})">${Math.round(100 * x)}</span>`).join("");
+  });
+  $("grid").innerHTML = g;
+}
+draw();
+</script>
+</body>
+</html>

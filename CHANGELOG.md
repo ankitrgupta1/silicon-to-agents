@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Pictures for the four Foundations pages: [tokenization](03-foundations/tokenization.md) (a tokenizer learning its merges), [embeddings and positions](03-foundations/embeddings-positions.md) (RoPE dials and the embedding lookup), [attention](03-foundations/attention.md) (one word's scores, shares and blend) and the [objective](03-foundations/lm-objective.md) (guess, see, pay), plus `s2a.attention` and an [attention widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html).
 - Animated diagrams, batch 6, and the last five placed on their pages: [one tool call](07-applications/context-engineering.md), [the LLMOps request path](07-applications/llmops.md), [the agent loop](08-agents/agent-loop.md), [MCP over the wire](08-agents/mcp.md) and [A2A](08-agents/multi-agent.md).
 - Interactive stack explorer on the home page (`widgets/stack-explorer.mjs`): click a layer to see its topics, level, status and widgets. Its data is generated from `myst.yml` and page front matter by `tools/stack_data.py`, and a test keeps it in sync.
 - Website redesign: a new landing page (`index.md`) with the stack, pathways and widgets as cards, a site stylesheet (`_static/custom.css`) with an accent colour, softer tables and code blocks and dark-mode support, and a logo and favicon. The GitHub README is unchanged.

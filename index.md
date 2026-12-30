@@ -468,7 +468,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "tokenization",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-06",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -476,7 +476,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "embeddings-positions",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-07",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -484,15 +484,20 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "attention",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-12-16",
-     "widgets": []
+     "reviewed": "2026-12-30",
+     "widgets": [
+      {
+       "name": "Attention",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html"
+      }
+     ]
     },
     {
      "title": "The Language-Modeling Objective",
      "url": "lm-objective",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-07",
+     "reviewed": "2026-12-30",
      "widgets": []
     }
    ],
@@ -1000,6 +1005,11 @@ Interactive widgets for the core concepts. They run in your browser, no install 
 
 ::::{grid} 1 2 3 3
 :class: s2a-widgets
+
+:::{card} Attention
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html
+Pick a word and see which other words it looks at, and why.
+:::
 
 :::{card} Roofline
 :link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/roofline.html

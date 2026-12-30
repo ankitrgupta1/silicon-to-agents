@@ -26,7 +26,7 @@ flowchart BT
 2. **[Embeddings and positions](embeddings-positions.md)**\
    How do words become numbers that keep their meaning and order? Try it: [lab](../labs/positions.ipynb).
 3. **[Attention](attention.md)**\
-   How does a token find the other tokens that matter to it? Try it: [lab](../labs/transformer-block.ipynb).
+   How does a token find the other tokens that matter to it? Try it: [pick a word](https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html) · [lab](../labs/transformer-block.ipynb).
 4. **[The language-modeling objective](lm-objective.md)**\
    What is the model trained to do, and how is it scored? Try it: [lab](../labs/lm-objective.ipynb).
 

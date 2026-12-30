@@ -25,6 +25,7 @@ END = ":::"
 
 WIDGET_BASE = "https://ankitrgupta1.github.io/silicon-to-agents/widgets/"
 WIDGET_NAMES = {
+    "attention": "Attention",
     "roofline": "Roofline",
     "kv-cache": "KV-cache calculator",
     "continuous-batching": "Continuous batching",
