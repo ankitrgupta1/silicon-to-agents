@@ -91,7 +91,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style NODE fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style GPUS fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
 ```
@@ -110,7 +110,7 @@ A **node** is one server, typically 8 GPUs joined by NVLink. Eight 80 GB H100s g
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   subgraph N1["Server 1 · pipeline stage 1"]
     direction TB
     a["4 GPUs<br/>tensor parallel"]:::compute
@@ -131,7 +131,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
   style N1 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style N2 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
   style N3 fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16

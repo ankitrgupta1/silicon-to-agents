@@ -32,7 +32,7 @@ The book frames the goal as always having enough capacity to meet latency target
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   V["vLLM pods<br/>expose /metrics:<br/>waiting requests,<br/>KV-cache usage, TTFT"]:::compute --> P["Prometheus<br/>scrapes every<br/>few seconds"]:::memory --> K["KEDA<br/>turns a query into<br/>a replica count"]:::net --> H["Kubernetes HPA<br/>scales the<br/>Deployment"]:::net
   H -- "add pods" --> N["New pod<br/>cold start:<br/>node → image →<br/>weights → engine"]:::idle --> V
   H -. "remove pods after<br/>the scale-down delay" .-> V
@@ -41,7 +41,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *The autoscaling loop. The signal is engine-level (queue length, KV usage, latency), never CPU load: the GPUs can be saturated while the CPU looks idle.*
@@ -60,14 +60,14 @@ A new replica isn't useful until four things happen. The book lists them as GPU 
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   A["1 · Get a GPU node<br/>minutes if none is free<br/><i>keep warm spares</i>"]:::idle --> B["2 · Pull the image<br/>~10 GB<br/><i>cache it on the node</i>"]:::memory --> C["3 · Load the weights<br/>tens to hundreds of GB<br/><i>usually the slowest;<br/>load from a nearby cache</i>"]:::compute --> D["4 · Start the engine<br/>(and compile)<br/><i>cache compiled engines</i>"]:::net --> E["Ready to serve"]:::cache
   classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
   classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *The four stages of a cold start (book section 7.2.2) and the usual fix for each.*
@@ -104,7 +104,7 @@ flowchart TB
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *Multi-region (and multi-cloud) serving: route to the nearest healthy region, fail over when one is down, and pool GPU capacity wherever it exists.*
@@ -130,7 +130,7 @@ flowchart LR
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
   classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
+  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#59636e,stroke-dasharray:4 3
 ```
 
 *Canary deployment: cheaper than blue-green for GPUs, because you don't need a second full fleet before switching.*
