@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Three more animated diagrams: [expert parallelism](02-distributed/parallelism.md) (a hot GPU makes the others wait; EPLB evens it), [one MoE layer](04-architectures/moe.md) (top-2 routing, routed afresh each layer) and [disaggregated serving](06-inference/disaggregation.md) (who prefills where, the KV hand-off, the planner resizing pools), with numbers from `s2a.parallel`, `s2a.moe` and `s2a.disagg`.
 - Animated architecture diagrams: `s2a.flowsvg` draws diagrams where packets travel along the arrows (one SVG each, plays on GitHub and the site, light and dark, a still diagram with numbered steps when motion is off), with specs in `s2a.diagrams`. First three: the [request path](06-inference/request-lifecycle.md) and [tensor and pipeline parallelism](02-distributed/parallelism.md).
 - Repo rule in `AGENTS.md`: pictures first. Every page gets diagrams, and core ideas get an animated SVG at the top that plays on GitHub and the site.
 - Topic page: [Agent security](08-agents/agent-security.md): prompt injection, the lethal trifecta, soft vs code defences, least access, sandboxing and approval fatigue, with an animated figure, `s2a.agent_security`, a [lab](labs/agent-security.ipynb) and an interactive widget, [stop a prompt injection](https://ankitrgupta1.github.io/silicon-to-agents/widgets/injection-defences.html).

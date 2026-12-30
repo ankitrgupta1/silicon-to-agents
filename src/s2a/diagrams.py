@@ -228,10 +228,286 @@ def pipeline_parallel() -> Diagram:
     return d
 
 
+
+# ----------------------------------------------------------------------------- expert parallelism
+
+def expert_parallel() -> Diagram:
+    """Tokens travel to the GPUs holding their experts and back; the layer waits for the busiest GPU.
+    Which GPU gets which token comes from s2a.parallel (round-robin placement of 256 experts on 8 GPUs)."""
+    import numpy as np
+    from s2a.parallel import place_experts, tokens_per_gpu
+
+    placement = place_experts(256, 8)            # GPU g holds experts g, g+8, g+16, ...
+    owner = {e: g for g, ex in enumerate(placement) for e in ex}
+    names = "ABCD"
+    rounds = [                                   # each token's top-2 experts
+        ("balanced", {"A": [0, 9], "B": [17, 2], "C": [10, 3], "D": [24, 11]}),
+        ("hot", {"A": [0, 9], "B": [8, 2], "C": [16, 3], "D": [0, 10]}),
+    ]
+    loads = [tokens_per_gpu(np.array(list(r.values())), placement)[:GPUS] for _, r in rounds]
+    assert loads == [[2, 2, 2, 2], [4, 1, 2, 1]]
+    # EPLB: copies of the busy experts 0 and 8 sit on GPUs 3 and 1, so D's and B's jobs move there
+    eplb = {"A": [0, 1], "B": [1, 2], "C": [0, 3], "D": [3, 2]}
+
+    d = Diagram(480, 470, loop=17.7,
+                title="Expert parallelism: tokens travel to their experts",
+                desc=("A mixture-of-experts layer with 256 experts spread over 8 GPUs (4 shown), 32 whole experts on "
+                      "each. The router picks two experts per token; an all-to-all sends each token to the GPUs that "
+                      "hold its experts, and a second all-to-all brings the results back to be combined. When the "
+                      "jobs are spread evenly, all GPUs finish together. When popular experts sit on one GPU, it gets "
+                      "four jobs and the others wait for it, because the layer ends only when the busiest GPU does. "
+                      "A load balancer such as EPLB copies busy experts onto quieter GPUs to even it out."))
+    xs = _xs()
+    d.box("rt", 90, 12, 300, 56, "Router (runs on every GPU)", "each token picks its top-2 experts", kind="net")
+    for g, x in enumerate(xs):
+        ex = ", ".join(str(e) for e in placement[g][:3])
+        d.box(f"g{g}", x, 134, 100, 100, f"GPU {g}", f"{ex} …", kind="compute", top=True)
+    d.text(232, 88, "all-to-all: send out", "s m", anchor="end")
+    d.text(467, 88, "4 of 8 GPUs, 32 experts each", "s m", anchor="end")
+    d.box("cb", 13, 312, 454, 50, "All-to-all back to each token's GPU", "combine: weighted sum of its 2 experts", kind="neutral")
+    for g, x in enumerate(xs):
+        d.edge("rt", f"g{g}", sa="bottom", sb="top")
+        d.edge(f"g{g}", "cb", sa="bottom", sb=("top", (x + 50 - 13) / 454))
+    colour = dict(zip(names, COLORS))
+    job = 0.7                                     # seconds per token-expert job, for teaching
+
+    def run(t0, gpus_of):
+        """gpus_of: token -> [gpu, gpu]. Returns the time the layer finishes."""
+        queues = {g: [] for g in range(GPUS)}
+        for k, tok in enumerate(names):          # one token at a time, so you see each split in two
+            for g in gpus_of[tok]:
+                d.packet("rt", f"g{g}", t=t0 + 0.3 * k, dur=0.6, color=colour[tok])
+                queues[g].append(tok)
+        t0 += 0.9
+        start = t0 + 0.7
+        end = start + job * max(len(q) for q in queues.values())
+        for g, q in queues.items():
+            x = xs[g]
+            for i, tok in enumerate(q):
+                d.reveal(f'<rect x="{x + 8 + i * 22}" y="{134 + 66}" width="18" height="22" rx="6" fill="var(--pk-{colour[tok]})"/>'
+                         f'<text class="pk" x="{x + 17 + i * 22}" y="{134 + 81.5}" text-anchor="middle">{tok}</text>',
+                         t0 + 0.6, start + job * (i + 1) - (t0 + 0.6))
+            done = start + job * len(q)
+            d.glow(f"g{g}", start, done - start)
+            if end - done > 0.5:
+                d.badge(f"g{g}", done, end - done, "waiting", color="warn", dx=-8, dy=86)
+            for tok in q:
+                d.packet(f"g{g}", "cb", t=done, dur=0.6, color=colour[tok])
+        d.glow("cb", end + 0.6, 0.9)
+        return end
+
+    gpus = [{tok: [owner[e] for e in ex] for tok, ex in r.items()} for _, r in rounds]
+    e1 = run(0.3, gpus[0])
+    d.caption(0.0, 2.2, "Each token goes to the 2 GPUs holding its experts", y=400)
+    d.caption(2.2, e1 + 1.6, "Even spread: 2 jobs each, the layer ends together", y=400)
+    t2 = e1 + 1.9
+    e2 = run(t2, gpus[1])
+    d.caption(t2 - 0.2, t2 + 1.6, "Popular experts all on GPU 0: it gets 4 jobs", y=400)
+    d.caption(t2 + 1.6, e2 + 1.6, "The rest wait: the layer ends when GPU 0 does", y=400)
+    t3 = e2 + 1.9
+    # EPLB: copy expert 0 to GPU 3 and expert 8 to GPU 1, then run the same tokens again
+    for g, x in enumerate(xs):                   # anchors in the empty chip row, so copies don't cover the labels
+        d.box(f"row{g}", x + 10, 200, 80, 22, "", "", kind="hidden")
+    d.packet("row0", "row3", t=t3, dur=1.0, label="copy E0", color="warn", via_boxes=("row1", "row2"))
+    d.packet("row0", "row1", t=t3 + 0.15, dur=0.5, label="copy E8", color="warn")
+    for g, tag in ((3, "+E0"), (1, "+E8")):
+        d.reveal(f'<text class="s" x="{xs[g] + 50}" y="{134 + 57}" text-anchor="middle" style="font-weight:700">'
+                 f'{tag} copy</text>', t3 + 1.0, d.loop - t3 - 1.2)
+    e3 = run(t3 + 1.3, eplb)
+    d.caption(t3 - 0.2, t3 + 1.6, "EPLB copies busy experts 0 and 8 to GPUs 3 and 1", y=400)
+    d.caption(t3 + 1.6, e3 + 1.6, "Same tokens, 2 jobs per GPU again", y=400)
+    d.ticker(24, 430, [(0, t2 - 0.3, f"busiest GPU: {max(loads[0])} jobs"),
+                       (t2 - 0.3, t3 - 0.3, f"busiest GPU: {max(loads[1])} jobs, so 2× slower"),
+                       (t3 - 0.3, d.loop, "busiest GPU: 2 jobs")], cls="s")
+    assert abs(d.loop - (e3 + 1.9)) < 0.15, e3 + 1.9
+    d.still("1. Even spread: 2 jobs per GPU; the layer ends together.")
+    d.still("2. Popular experts on GPU 0: 4 jobs there, layer 2× slower.")
+    d.still("3. EPLB copies busy experts to quieter GPUs: 2 each again.")
+    return d
+
+
+# ----------------------------------------------------------------------------- one MoE layer
+
+def moe_layer() -> Diagram:
+    """One token through one MoE layer, twice: layer 1 and layer 2 pick different experts.
+    The mixing weights come from s2a.moe.top_k_route."""
+    import numpy as np
+    from s2a.moe import top_k_route
+
+    logits = np.array([[0.2, 1.5, 0.1, 1.1, -0.3, 0.4],     # layer 1
+                       [1.6, 0.0, 0.9, 0.2, 0.3, -0.1]])    # layer 2
+    idx, w = top_k_route(logits, k=2)
+    picks = [[(int(e), round(float(p), 2)) for e, p in zip(i, ww)] for i, ww in zip(idx, w)]
+    assert picks == [[(1, 0.6), (3, 0.4)], [(0, 0.67), (2, 0.33)]]
+
+    d = Diagram(480, 528, loop=14.4,
+                title="Inside one MoE layer: the router picks 2 experts per token",
+                desc=("A token's hidden state goes through attention, which every token shares. The router gives each "
+                      "of the experts a score and keeps the top two: in layer 1, expert 2 with weight 0.6 and expert 4 "
+                      "with weight 0.4. Only those two run, plus a shared expert that some models always use; the "
+                      "other experts do no work for this token but are still stored. Their outputs are added with the "
+                      "weights. In layer 2 the same token is routed afresh and picks experts 1 and 3."))
+    cx = 188
+    d.box("tok", cx - 100, 12, 200, 40, "Token “sky”", "", kind="neutral")
+    d.box("att", cx - 130, 78, 260, 44, "Attention", "shared by every token", kind="compute")
+    d.box("rt", cx - 130, 150, 260, 50, "Router", "a score for every expert", kind="net")
+    ex_x = [12 + i * 60 for i in range(6)]
+    for i, x in enumerate(ex_x):
+        d.box(f"e{i}", x, 240, 52, 64, f"E{i + 1}", "", kind="idle", top=True)
+    d.box("sh", 380, 240, 88, 64, "Shared", "always on", kind="cache", top=True)
+    d.box("sum", cx - 90, 346, 180, 44, "Σ weighted + shared", "", kind="neutral")
+    d.box("nx", cx - 100, 416, 200, 40, "Next layer", "", kind="neutral")
+    d.edge("tok", "att")
+    d.edge("att", "rt")
+    for i in range(6):
+        d.edge("rt", f"e{i}", sa="bottom", sb="top")
+        d.edge(f"e{i}", "sum", sa="bottom", sb="top")
+    d.edge("att", "sh", sa="right", sb="top", via=[(424, 100)])
+    d.edge("sh", "sum", sa="bottom", sb="right", via=[(424, 368)])
+    d.edge("sum", "nx")
+
+    def layer(t0, n, chosen, scores):
+        d.ticker(cx + 108, 37, [(t0, t0 + 6.9, f"layer {n}")], cls="s")
+        d.packet("tok", "att", t=t0, dur=0.45, color="req")
+        d.glow("att", t0 + 0.45, 0.9)
+        d.packet("att", "rt", t=t0 + 1.35, dur=0.4, color="req")
+        d.glow("rt", t0 + 1.75, 1.1)
+        for i, sc in enumerate(scores):              # the router's raw score for every expert
+            d.reveal(f'<text class="s" x="{ex_x[i] + 26}" y="{240 + 48}" text-anchor="middle">{sc:g}</text>',
+                     t0 + 1.9, 1.45)
+        for e, wt in chosen:
+            x = ex_x[e]
+            d.packet("rt", f"e{e}", t=t0 + 2.85, dur=0.5, color="req")
+            d.glow(f"e{e}", t0 + 3.35, 1.3, color="compute")
+            d.reveal(f'<rect x="{x + 6}" y="{240 + 32}" width="40" height="22" rx="7" fill="var(--pk-req)"/>'
+                     f'<text class="pk" x="{x + 26}" y="{240 + 47.5}" text-anchor="middle">{wt:.2f}'.rstrip("0") + '</text>',
+                     t0 + 3.35, 2.6)
+            d.packet(f"e{e}", "sum", t=t0 + 4.65, dur=0.5, color="req")
+        d.packet("att", "sh", t=t0 + 1.35, dur=0.9, color="tok")
+        d.glow("sh", t0 + 3.35, 1.3)
+        d.packet("sh", "sum", t=t0 + 4.65, dur=0.5, color="tok")
+        d.glow("sum", t0 + 5.15, 0.8)
+        d.packet("sum", "nx", t=t0 + 5.95, dur=0.4, color="req")
+
+    (a1, w1), (b1, w2) = picks[0]
+    layer(0.3, 1, picks[0], logits[0])
+    d.caption(0.2, 1.75, "Every token goes through the same attention", y=490)
+    d.caption(1.75, 3.35, "Router: a score per expert; softmax over the top 2", y=490)
+    d.caption(3.35, 5.9, f"Only E{a1 + 1} ({w1}), E{b1 + 1} ({w2}) and the shared expert run", y=490)
+    d.caption(5.9, 7.2, "The other four stay idle; the outputs are added", y=490)
+    (a2, _), (b2, _) = picks[1]
+    layer(7.2, 2, picks[1], logits[1])
+    d.caption(7.2, 10.5, "Next layer: the same token is routed afresh", y=490)
+    d.caption(10.5, 14.1, f"This time E{a2 + 1} and E{b2 + 1}. Every expert is still stored", y=490)
+    d.still("1. Attention, then the router: softmax over its top 2 scores.")
+    d.still(f"2. E{a1 + 1} ({w1}), E{b1 + 1} ({w2}) and the shared expert run; the rest idle.")
+    d.still(f"3. Each layer routes afresh: layer 2 picks E{a2 + 1} and E{b2 + 1}.")
+    return d
+
+
+# ----------------------------------------------------------------------------- disaggregation
+
+def disaggregation() -> Diagram:
+    """Conditional disaggregation: who prefills where, the KV hand-off, and the planner resizing pools.
+    Routing decisions come from s2a.disagg.route; layout names from s2a.disagg.xpyd."""
+    from s2a.disagg import route, xpyd
+
+    reqs = [("long prompt", 8000, 0, "req"), ("short prompt", 300, 0, "warn"), ("cached prompt", 6000, 5800, "net")]
+    where = [route(n, c) for _, n, c, _ in reqs]
+    assert where == ["remote", "local", "local"]
+    before, after = xpyd(5, 3), xpyd(4, 4)
+
+    d = Diagram(480, 566, loop=19.2,
+                title="Disaggregated serving: prefill and decode on separate GPUs",
+                desc=("A router sends a long prompt with nothing cached to the prefill pool, which builds its KV cache "
+                      "and first token and ships both GPU to GPU (with NIXL) to the decode pool, which streams the rest "
+                      "of the reply in big batches. A short prompt, or one whose prefix is already cached, goes straight "
+                      "to the decode pool, which prefills it itself, since shipping a cache isn't free. When prompts get "
+                      "shorter, the planner moves an engine from prefill to decode: 5P3D becomes 4P4D."))
+    d.box("in", 140, 12, 200, 40, "New requests", "", kind="neutral")
+    d.box("rt", 60, 78, 360, 56, "Router", "prefill elsewhere only if long and uncached", kind="net")
+    d.box("pre", 14, 170, 214, 170, "Prefill pool", "compute-bound", kind="neutral", top=True)
+    d.box("dec", 252, 170, 214, 170, "Decode pool", "memory-bound, big batches", kind="neutral", top=True)
+    slots = [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)]
+    for i, (c, r) in enumerate(slots):
+        d.box(f"p{i}", 24 + c * 68, 226 + r * 50, 58, 40, f"P{i + 1}", "", kind="compute")
+    for i, (c, r) in enumerate(slots[:3]):
+        d.box(f"d{i}", 262 + c * 68, 226 + r * 50, 58, 40, f"D{i + 1}", "", kind="memory")
+    d.box("slot", 262, 276, 58, 40, "", "", kind="hidden")
+    d.box("out", 252, 412, 214, 40, "Streamed reply", "", kind="neutral")
+    d.box("pl", 14, 412, 214, 56, "Planner", "resizes the pools", kind="cache")
+    d.edge("in", "rt")
+    d.edge("rt", "pre", sa=("bottom", (132 - 60) / 360), sb=("top", (132 - 14) / 214))
+    d.edge("rt", "dec", sa=("bottom", (348 - 60) / 360), sb=("top", (348 - 252) / 214))
+    d.edge("pre", "dec", sa="bottom", sb=("bottom", (305 - 252) / 214), via=[(121, 374), (305, 374)])
+    d.edge("dec", "out", sa=("bottom", 0.75), sb=("top", 0.75))
+    d.edge("pl", "pre", sa=("top", 0.2), sb=("bottom", 0.2), dashed=True)
+    d.text(124, 157, "long, uncached", "s m", anchor="end")
+    d.text(356, 157, "short or cached", "s m")
+    d.text(213, 401, "KV cache + first token (NIXL)", "s m", anchor="middle")
+
+    def stream(t, n=4):
+        for k in range(n):
+            d.packet("dec", "out", t=t + k * 0.45, dur=0.4, color="tok")
+
+    # 1. long, uncached: prefill pool, then the KV hand-off
+    def name(lab, col, t):
+        d.badge("in", t, 1.6, lab, color=col, dx=12 + 10 + 7.2 * len(lab), dy=20)
+
+    lab, _, _, col = reqs[0]
+    name(lab, col, 0.1)
+    d.packet("in", "rt", t=0.3, dur=0.45, color=col)
+    d.glow("rt", 0.75, 0.9)
+    d.packet("rt", "pre", t=1.65, dur=0.45, color=col)
+    d.glow("p2", 2.1, 1.6)
+    d.badge("p2", 2.2, 1.4, "prefill", color=col, dx=0, dy=64)
+    d.packet("pre", "dec", t=3.7, dur=1.2, label="KV + token 1", color="net")
+    d.glow("d0", 4.9, 2.4)
+    stream(5.0)
+    d.caption(0.2, 1.65, "A long prompt with nothing cached…", y=500)
+    d.caption(1.65, 3.7, "…is prefilled in the prefill pool", y=500)
+    d.caption(3.7, 5.0, "Its KV cache and first token go GPU to GPU", y=500)
+    d.caption(5.0, 7.0, "The decode pool streams the rest of the reply", y=500)
+    # 2 and 3. short, or mostly cached: straight to decode, which prefills it itself
+    for (lab, _, _, col), t0, eng, busy in ((reqs[1], 7.2, "d1", 1.2), (reqs[2], 10.0, "d2", 1.8)):
+        name(lab, col, t0 if eng == "d2" else t0 - 0.2)
+        d.packet("in", "rt", t=t0, dur=0.45, color=col)
+        d.glow("rt", t0 + 0.45, 0.7)
+        d.packet("rt", "dec", t=t0 + 1.15, dur=0.45, color=col)
+        d.glow(eng, t0 + 1.6, busy)
+        stream(t0 + 1.9, 3)
+    d.badge("d1", 8.85, 1.0, "prefills here", color="warn", dx=20, dy=64)
+    d.badge("d2", 11.7, 1.2, "prefix cached", color="net", dx=0, dy=64)
+    d.caption(7.0, 10.0, "A short prompt goes straight to decode: no copy", y=500)
+    d.caption(10.0, 12.9, "So does one whose prefix is already cached", y=500)
+    # 4. the planner resizes the pools
+    d.glow("pl", 12.9, 1.4)
+    d.packet("pl", "pre", t=13.1, dur=0.5, color="tok")       # the planner acts on the pools
+    d.reveal('<rect x="262" y="276" width="58" height="40" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>',
+             13.6, 1.4)
+    d.packet("p4", "slot", t=14.0, dur=1.0, label="engine", color="warn")
+    d.reveal('<rect x="92" y="276" width="58" height="40" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>',
+             14.0, d.loop - 14.0 - 0.1)
+    d.reveal('<rect x="262" y="276" width="58" height="40" rx="11" fill="var(--fl-memory)" stroke="var(--st-memory)"/>'
+             '<text class="t" x="291" y="301" text-anchor="middle">D4</text>', 15.0, d.loop - 15.0 - 0.1)
+    end = d.loop - 0.25                        # counts reset with the boxes, not after them
+    d.ticker(24, 330, [(0, 14.0, "5 engines"), (14.0, end, "4 engines")], cls="s")
+    d.ticker(262, 330, [(0, 15.0, "3 engines"), (15.0, end, "4 engines")], cls="s")
+    d.ticker(240, 534, [(0, 15.0, f"layout: {before}"), (15.0, end, f"layout: {after}")], cls="s", anchor="middle")
+    d.caption(12.9, 14.0, "Prompts got shorter: the planner sees it", y=500)
+    d.caption(14.0, d.loop - 0.2, f"It moves an engine to decode: {before} → {after}", y=500)
+    d.still("1. Long, uncached: prefill pool, then KV copied to decode.")
+    d.still("2. Short or cached: straight to decode, which prefills it.")
+    d.still(f"3. The planner resizes the pools: {before} → {after}.")
+    return d
+
 TARGETS = {
     "06-inference/images/request-path.svg": request_path,
     "02-distributed/images/tensor-parallel.svg": tensor_parallel,
     "02-distributed/images/pipeline-parallel.svg": pipeline_parallel,
+    "02-distributed/images/expert-parallel.svg": expert_parallel,
+    "04-architectures/images/moe-layer.svg": moe_layer,
+    "06-inference/images/disaggregation.svg": disaggregation,
 }
 
 

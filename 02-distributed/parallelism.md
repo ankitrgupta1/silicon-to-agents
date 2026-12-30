@@ -6,7 +6,7 @@ pathways: [practitioner]
 level: intermediate
 prereqs: [architectures.transformer, inference.fundamentals]
 status: evolving
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 review_every_days: 120
 ---
 
@@ -56,28 +56,9 @@ In a mixture-of-experts (see [04 · Architectures](../04-architectures/architect
 
 **Hot experts.** If the router keeps choosing experts that happen to sit on one GPU, that GPU becomes the bottleneck and every other GPU waits for it before the layer can finish. Besides training-time load balancing (see the MoE topic in [04 · Architectures](../04-architectures/architectures.md)), serving systems replicate the busiest experts onto other GPUs. DeepSeek's open-source [Expert Parallelism Load Balancer (EPLB)](https://github.com/deepseek-ai/eplb) duplicates heavily loaded experts and packs the copies across GPUs, and tries to keep experts of the same group on the same node to cut inter-node traffic.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  T["Tokens after<br/>shared attention"]:::neutral --> RT{"Router<br/>top-k per token"}:::net
-  RT == "all-to-all: send out" ==> P0 & P1 & P2 & P3
-  subgraph EP["256 experts on 8 GPUs (4 shown)"]
-    P0["GPU 0<br/>experts 0, 8, 16 …<br/>32 whole experts"]:::compute
-    P1["GPU 1<br/>experts 1, 9, 17 …"]:::compute
-    P2["GPU 2<br/>experts 2, 10, 18 …"]:::compute
-    P3["GPU 3 … 7"]:::compute
-  end
-  P0 & P1 & P2 & P3 == "all-to-all: send back" ==> C["Combine weighted<br/>expert outputs"]:::neutral
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-  style EP fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated: a router sends four tokens, A to D, each to the two GPUs that hold its chosen experts (an all-to-all); the GPUs run their jobs and send the results back to be combined. First the jobs are spread evenly, two per GPU, and all GPUs finish together. Then popular experts all sit on GPU 0, which gets four jobs while the other GPUs wait, so the layer takes twice as long. Finally copies of the busy experts on quieter GPUs (as EPLB does) even it out again](images/expert-parallel.svg)
 
-*Expert parallelism: whole experts live on different GPUs, and every MoE layer does two all-to-alls. The layer finishes only when the busiest GPU does.*
+*Expert parallelism: whole experts live on different GPUs, and every MoE layer does two all-to-alls. The layer finishes only when the busiest GPU does, which is why hot experts hurt and why EPLB copies them.*
 
 > **Try it:** [MoE routing and expert parallelism](https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html) — turn up the router's preference for GPU 0's experts and watch one GPU become the bottleneck.
 
@@ -189,6 +170,7 @@ Lab notebook: planned.
 
 ## What changed
 
+- 2026-12-25: the expert-parallelism diagram is now animated: tokens travel to their experts' GPUs and back, a hot GPU makes the others wait, and EPLB-style copies even the load (`s2a.diagrams`, numbers from `s2a.parallel`).
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with pipeline parallelism added.
 - 2026-12: Added why EP suits throughput, hot experts and EPLB replication, interconnect numbers for multi-node, and NVL72.
 - 2026-12: Added diagrams.
