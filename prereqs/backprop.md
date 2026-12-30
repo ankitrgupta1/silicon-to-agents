@@ -6,7 +6,7 @@ pathways: [fundamentals]
 level: intro
 prereqs: []
 status: stable
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-30
 review_every_days: 365
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 365
 ## TL;DR
 
 A **gradient** says, for every weight in a model, which way and how strongly to change it to reduce the loss. **Backpropagation** computes all of those at once: run the model forward while recording each operation, then walk the record backward applying the chain rule. One backward pass costs about as much as one forward pass, no matter how many weights there are. That efficiency is what makes training neural networks possible.
+
+![Animated: the graph for L = (a·b + c)·a with a = 2, b = −3 and c = 10. Values flow down: d = −6, e = 4, L = 8. Then gradients flow back up: 1 at L, 2 at e, 2 at d and c, 4 at b. Two gradients reach a, 4 and −6, and add up to −2.](images/backprop.svg)
+
+*The worked example from below. Values go forward, then gradients come back along the same arrows. `a` is used twice, so its two gradients add.*
 
 ## Intuition
 
@@ -101,6 +105,7 @@ From the lab, training a 17-weight network on XOR for 300 steps:
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of the worked example, checked against `s2a.autograd`.
 
 ## Open questions
 

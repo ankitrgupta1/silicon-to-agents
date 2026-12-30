@@ -6,7 +6,7 @@ pathways: [fundamentals]
 level: intro
 prereqs: []
 status: stable
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-30
 review_every_days: 365
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 365
 ## TL;DR
 
 An LLM is mostly matrix multiplication. You need four ideas: a **vector** is a list of numbers that represents something; the **dot product** measures how much two vectors agree; a **matrix** transforms vectors, and multiplying matrices chains transformations; and many big matrices are secretly **low rank**, meaning they can be replaced by two much thinner ones. That last idea is what makes LoRA fine-tuning cheap.
+
+![Animated: a 2 by 3 matrix A and a 3 by 2 matrix B. One row of A and one column of B light up at a time and make one answer: row 1 with column 1 is 1×2 + 2×0 + 0×1 = 2. The four answers are 2, 7, 8 and 8.](images/matmul.svg)
+
+*A matrix product is a grid of dot products. Follow one: line up a row with a column, multiply pair by pair, add up.*
 
 ## Intuition
 
@@ -70,6 +74,10 @@ $$
 W' = W + BA, \qquad B: (d, r), \quad A: (r, k)
 $$
 
+![A big square labelled W, 4,096 by 4,096, 16.8 million numbers, frozen. Beside it two thin strips, B and A, 131,072 numbers together, 0.78% of the square.](images/lora.svg)
+
+*What LoRA trains at rank 16: two strips instead of the whole square.*
+
 Only $A$ and $B$ are trained. $B$ starts at zero, so training begins from exactly the original model. Afterward the update can be merged into $W$, so it adds no cost at inference.
 
 ## Code
@@ -116,6 +124,7 @@ Compression only works when there's structure to find. Random noise has none.
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated matrix product and a picture of LoRA's two strips.
 
 ## Open questions
 

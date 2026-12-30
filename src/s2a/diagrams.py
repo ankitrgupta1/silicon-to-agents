@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from s2a.diagrams_foundations import TARGETS as FOUNDATIONS
+from s2a.diagrams_prereqs import TARGETS as PREREQS
 from s2a.flowsvg import Diagram, _esc
 
 GPUS = 4
@@ -1584,6 +1585,7 @@ TARGETS = {
     "08-agents/images/a2a.svg": a2a_flow,
     "07-applications/images/llmops-path.svg": llmops_path,
     **FOUNDATIONS,
+    **PREREQS,
 }
 
 

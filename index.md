@@ -667,7 +667,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "linear-algebra",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-10",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -675,7 +675,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "probability",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-10",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -683,7 +683,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "backprop",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-10",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -691,7 +691,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "pytorch",
      "status": "stable",
      "level": "intro",
-     "reviewed": "2026-11-10",
+     "reviewed": "2026-12-30",
      "widgets": []
     }
    ],

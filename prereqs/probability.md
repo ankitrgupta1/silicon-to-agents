@@ -6,7 +6,7 @@ pathways: [fundamentals]
 level: intro
 prereqs: []
 status: stable
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-30
 review_every_days: 365
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 365
 ## TL;DR
 
 A language model's output is a **probability distribution** over the next token. Four numbers describe how good it is: **surprise** ($-\log p$, the cost of one outcome), **entropy** (how unpredictable the truth is), **cross-entropy** (how surprised the model is on average, which is the training loss), and **KL divergence** (the gap between the two, which is how far the model is from the truth). Training an LLM means pushing cross-entropy down toward the entropy floor.
+
+![Animated: three outcomes really happen 70%, 20% and 10% of the time. Four models are compared. Perfect: loss 0.802, all of it entropy. Close: 0.829. Uniform guess: 1.099. Confident and wrong: 2.707, most of it KL.](images/cross-entropy.svg)
+
+*The loss has two parts: a floor set by the world (entropy, green) and an excess set by the model (KL, gold). Training can only shrink the gold.*
 
 ## Intuition
 
@@ -110,6 +114,7 @@ Being confidently wrong is far worse than admitting ignorance.
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of cross-entropy as entropy plus KL.
 
 ## Open questions
 

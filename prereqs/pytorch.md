@@ -6,7 +6,7 @@ pathways: [fundamentals]
 level: intro
 prereqs: [prereqs.calculus-backprop]
 status: stable
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 PyTorch is the library almost all LLM research and training code is written in. You need five ideas to read that code: **tensors** (arrays with a shape), **broadcasting** (how shapes combine), **autograd** (automatic gradients), **modules** (weights plus a forward function), and the **training loop**. Everything else in this repo builds on these.
+
+![Animated: the five lines of a training loop, highlighted one at a time, with the numbers each one changes. The model has one weight, 1.00, and should output 6. After three laps the weight is 2.57 and the loss has fallen from 16 to 5.76 to 2.07.](images/training-loop.svg)
+
+*The five lines every training script shares, on the smallest model there is: one weight. Watch which number each line changes.*
 
 ## Intuition
 
@@ -109,6 +113,7 @@ Things you'll meet in real training code, covered where they come up:
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of the training loop.
 
 ## Open questions
 
