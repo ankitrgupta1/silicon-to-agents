@@ -156,6 +156,10 @@ function siteBase() {
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wide = () => window.matchMedia("(min-width: 900px)").matches;
 
+// Kept outside render: the site redraws the widget when the theme changes, and
+// the reader should stay on the layer or path they had open.
+const state = { mode: "explore", layer: "06" };
+
 function render({ model, el }) {
   const layers = model.get("layers") || [];
   const side = model.get("side") || [];
@@ -166,8 +170,6 @@ function render({ model, el }) {
   const byId = Object.fromEntries(all.map((l) => [l.id, l]));
   const base = siteBase();
   const href = (slug) => base + slug;
-
-  const state = { mode: "explore", layer: "06" };
 
   const root = h("div", { class: "sx" });
   const syncTheme = () => root.classList.toggle("dark", document.documentElement.classList.contains("dark"));
