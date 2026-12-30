@@ -14,6 +14,7 @@ Running a trained model fast and cheaply: from a single forward pass to serving 
 | [Disaggregated serving](disaggregation.md) | Splitting prefill and decode, KV transfer, conditional disaggregation, xPyD, chunked prefill | **draft** |
 | [Inference cost and product decisions](inference-cost.md) | API vs self-hosting, knowing your app, model selection and small eval sets, cost per token and utilization, pricing models, latency percentiles, SLOs and goodput | **draft** |
 | [Life of a request](request-lifecycle.md) | End to end from app to GPU: gateway, router, Kubernetes pods and nodes, the engine queue, continuous batching and chunked prefill, streaming | **draft** |
+| [Running inference in production](production.md) | Autoscaling on engine metrics, cold starts, scale to zero, multi-region capacity and failover, canary deploys, observability, what managed APIs expose, client code | **draft** |
 | [Other modalities](other-modalities.md) | Vision language models, embeddings, speech recognition, text to speech, image and video generation: what changes for inference | **draft** |
 
 ## Try it

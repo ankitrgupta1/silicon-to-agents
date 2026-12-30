@@ -32,6 +32,23 @@ Widget rules:
 - Pages must still read well as plain text; interactivity adds to the explanation, never replaces it.
 - GPU-heavy work (training, kernels, serving) stays in Colab notebooks or recorded results, since it can't run in a browser.
 
+## Design and UX review
+
+For any change to how the site or a widget looks or behaves, "it works" is not the bar. Before showing it to anyone or opening a pull request:
+
+1. **Restate the goal** in one line, in the requester's terms (for example "make the flow through the material interactive"), and judge the result against that, not against "no errors".
+2. **Look at it** in a real browser: desktop, phone width (about 390 px) and dark mode. Use the requester's local preview too when one is running.
+3. **Write a short, honest critique** before presenting. Check at least:
+   - Does it change what the reader can *do* (find where to start, see what's next, see how topics connect), or is it a restyled list of links?
+   - Text that is cut off, wraps badly or overflows.
+   - Numbers or labels that contradict each other.
+   - Empty states and planned sections: do they still give the reader something useful?
+   - Wasted space, crowded areas and unclear icons or dots without a legend.
+   - Motion that doesn't mean anything; respect `prefers-reduced-motion`.
+   - Keyboard use, focus states and contrast.
+4. **Fix what the critique finds**, or list what's still weak when presenting. Never present a first draft as finished.
+5. For bigger changes (a new page layout or interaction), have a reviewer that didn't build it, such as a fresh agent, critique the screenshots against the goal.
+
 ## Branches and pull requests
 
 - Never commit directly to `main`. `main` is what the website publishes.
