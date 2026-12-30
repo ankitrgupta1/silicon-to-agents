@@ -6,7 +6,7 @@ pathways: [fundamentals, builder, practitioner]
 level: intro
 prereqs: [prereqs.linear-algebra, prereqs.probability-information]
 status: stable
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-16
 review_every_days: 180
 ---
 
@@ -54,6 +54,8 @@ When generating, the model reuses the keys and values of all previous tokens ins
 | GQA | Groups of query heads share a K/V head | Middle ground; standard in most open models |
 | MLA | Compress K and V into a small shared latent vector, expand when needed | Very small while keeping quality |
 
+MLA and the other ways to make attention cheaper (sliding windows, linear and compressed attention) are covered in [Efficient attention](../04-architectures/efficient-attention.md).
+
 ## Code
 
 A minimal causal attention head in NumPy:
@@ -95,13 +97,14 @@ Attention compute grows with the square of sequence length, which is why long co
 ## Current consensus (as of 2026-11)
 
 - GQA is the default in dense open models. DeepSeek's MLA is the main alternative where KV-cache size matters most.
-- Many 2025–26 models are **hybrids**: most layers use cheaper linear attention or state-space blocks, with full softmax attention every few layers. See [04 Architectures](../04-architectures/architectures.md).
+- Many 2025–26 models are **hybrids**: most layers use cheaper linear attention or state-space blocks, with full softmax attention every few layers. See [Efficient attention](../04-architectures/efficient-attention.md) for sliding-window, linear, gated, compressed and multi-latent attention and which models use them.
 - RoPE is the standard way to give attention position information (see Foundations: embeddings & positions, planned).
 
 ## What changed
 
 - 2026-11: First version of this page.
 - 2026-11: Added hidden answers to *Check yourself*.
+- 2026-12: Linked the new [Efficient attention](../04-architectures/efficient-attention.md) page for MLA and hybrids.
 
 ## Open questions
 
