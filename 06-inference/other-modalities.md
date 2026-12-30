@@ -95,7 +95,7 @@ Tone and stress are mostly learned from data: question marks lift the pitch at t
 For inference the key is **streaming**: play the first clip as soon as it's ready and keep generation ahead of playback.
 
 ```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
+%%{init: {'sequence': {'wrap': true, 'width': 170, 'actorMargin': 40, 'messageFontSize': 15, 'noteFontSize': 14, 'actorFontSize': 15}}}%%
 sequenceDiagram
   participant M as TTS model
   participant C as Codec decoder
@@ -116,13 +116,13 @@ sequenceDiagram
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart TB
+flowchart LR
   subgraph CAS["Cascade (most voice apps today)"]
-    direction LR
+    direction TB
     u1["User speaks"]:::neutral --> v1["VAD<br/>detects speech"]:::idle --> a1["ASR<br/>speech → text"]:::compute --> l1["LLM<br/>thinks"]:::compute --> t1["TTS<br/>text → speech"]:::compute --> r1["Reply plays"]:::neutral
   end
   subgraph S2S["Speech-to-speech (emerging)"]
-    direction LR
+    direction TB
     u2["User speaks"]:::neutral --> m2["One model<br/>audio in, audio out"]:::compute --> r2["Reply plays"]:::neutral
   end
   CAS ~~~ S2S
@@ -144,7 +144,7 @@ flowchart TB
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   PR["Prompt"]:::neutral --> TE["Text encoder<br/>prompt → numbers"]:::compute
   N["Pure noise<br/>in latent space"]:::idle --> DN["Denoiser<br/>remove a little noise"]:::compute
   TE --> DN

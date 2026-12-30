@@ -27,7 +27,7 @@ What actually runs on a GPU, and why does joining steps together help?
 ## You've got it when you can
 
 - explain kernel fusion without using the word "kernel"
-- say what `torch.compile` can and can't do for you
+- say what `torch.compile` generates itself and what it leaves to library kernels
 - describe what FlashAttention avoids writing to memory
 
 ## Not covered yet

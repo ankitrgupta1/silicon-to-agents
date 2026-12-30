@@ -36,6 +36,7 @@
   .row.off { color:var(--muted); }
   .head { color:var(--muted); font-size:13px; }
   .grid { display:grid; grid-template-columns:62px repeat(7,1fr); gap:3px; font-size:12px; max-width:520px; }
+  .grid .tr { display:contents; }
   .grid .c { aspect-ratio:1; border-radius:5px; display:grid; place-items:center; font-variant-numeric:tabular-nums; border:1px solid transparent; }
   .grid .c.hid { border:1px dashed var(--line); color:var(--muted); }
   .grid .lab { align-self:center; color:var(--muted); overflow:hidden; white-space:nowrap; }
@@ -49,7 +50,7 @@
 <body>
 <main>
   <h1>What does this word look at?</h1>
-  <p class="sub">Pick a word. It compares what it is looking for (its query) with what each other word offers (its key), and shares out 100% of its attention.</p>
+  <p class="sub">Pick a word. It compares what it is looking for (its query) with what every word offers (its key), itself included, and shares out 100% of its attention.</p>
 
   <section class="card">
     <div class="words" id="words" role="group" aria-label="Pick a word"></div>
@@ -75,7 +76,7 @@
 
   <section class="card">
     <h2>Every word at once</h2>
-    <div class="grid" id="grid" role="img" aria-label="Attention shares for every pair of words"></div>
+    <div class="grid" id="grid" role="table" aria-label="Attention shares in percent: one row per word, one column per word it looks at"></div>
     <p class="note">Each row is one word's attention, in percent, and adds up to 100 (give or take rounding). A model computes the whole square in one go. With later words hidden, only the lower triangle is used: that's what lets it train on every position at the same time.</p>
   </section>
   <p class="note">A toy: seven words with two hand-picked numbers each. Real models learn these vectors, with dozens of numbers per head and many heads per layer. The maths is the same as in the <a href="https://ankitrgupta1.github.io/silicon-to-agents/attention/" style="color:var(--accent)">attention page</a> and matches <code>s2a.attention</code>.</p>
@@ -114,17 +115,17 @@ function draw() {
   const flat = q[0] === 0 && q[1] === 0;
   $("say").innerHTML = seen === 1 ? `“${T[i]}” is first, so with later words hidden it can only look at <b>itself</b>.`
     : flat ? `“${T[i]}” isn't looking for anything in particular, so its attention is spread <b>evenly</b> over ${seen} words.`
-    : `“${T[i]}” takes most from <b>${best === i ? "itself" : "“" + T[best] + "”"}</b>: ${Math.round(100 * w[best])}% of its new vector comes from there.`;
+    : `“${T[i]}” takes most from <b>${best === i ? "itself" : "“" + T[best] + "”"}</b>: ${Math.round(100 * w[best])}% of what attention adds to it comes from there.`;
   $("rows").innerHTML = T.map((t, j) => {
     const hid = causal && j > i;
     return `<div class="row${hid ? " off" : ""}${j === best && !flat ? " top" : ""}"><span>${t}</span><span class="s">${hid ? "–" : s[j].toFixed(2)}</span>` +
       `<span class="bar"><div style="width:${(100 * w[j]).toFixed(1)}%"></div></span><span class="p">${hid ? "hidden" : Math.round(100 * w[j]) + "%"}</span></div>`;
   }).join("");
-  let g = `<span></span>` + T.map((t) => `<span class="top">${t}</span>`).join("");
+  let g = `<div class="tr" role="row"><span role="cell"></span>` + T.map((t) => `<span class="top" role="columnheader">${t}</span>`).join("") + `</div>`;
   T.forEach((t, r) => {
     const wr = weights(r === i ? q : Q[r], r, causal);
-    g += `<span class="lab${r === i ? " on" : ""}">${t}</span>` + wr.map((x, c) => causal && c > r ? `<span class="c hid"></span>`
-      : `<span class="c${r === i ? " on" : ""}" style="background:rgba(var(--rgb),${(0.06 + 0.74 * x).toFixed(2)})">${Math.round(100 * x)}</span>`).join("");
+    g += `<div class="tr" role="row"><span class="lab${r === i ? " on" : ""}" role="rowheader">${t}</span>` + wr.map((x, c) => causal && c > r ? `<span class="c hid" role="cell" aria-label="hidden"></span>`
+      : `<span class="c${r === i ? " on" : ""}" role="cell" style="background:rgba(var(--rgb),${(0.06 + 0.74 * x).toFixed(2)})">${Math.round(100 * x)}</span>`).join("") + `</div>`;
   });
   $("grid").innerHTML = g;
 }

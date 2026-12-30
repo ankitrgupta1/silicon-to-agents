@@ -11,7 +11,7 @@ review_every_days: 90
 spec_versions: {}
 ---
 
-# Evals and LLMOps: evals, tracing, guardrails and routing
+# Evals and LLMOps
 
 ## TL;DR
 
@@ -50,7 +50,7 @@ With normal code, a test is the same input, the same output, pass or fail. A mod
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   C["Code checks<br/>4 sections present?<br/>every drug has a dose?<br/><i>free, exact</i>"]:::cache --> J["LLM judge<br/>anything not in the transcript?<br/>anything important missed?<br/><i>cheap, needs checking</i>"]:::memory --> H["Doctor review<br/>a sample each week<br/><i>slow, gold standard</i>"]:::net
   classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
@@ -87,6 +87,7 @@ The lazy judge "agrees" more, and misses most of the failures you care about. (N
 A **trace** records every step of one request: each model call (exact prompt, response, tokens, time, cost), each tool call, each guardrail decision, grouped under one request id.
 
 ```mermaid
+%%{init: {'gantt': {'useWidth': 700, 'fontSize': 15, 'sectionFontSize': 15, 'barHeight': 30, 'barGap': 8, 'leftPadding': 70, 'topPadding': 56, 'rightPadding': 20}}}%%
 gantt
   title One doctor's request as a trace (seconds)
   dateFormat x
@@ -111,7 +112,7 @@ gantt
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   A["Live traffic"]:::neutral --> B["Traces recorded"]:::compute --> C["Doctor flags<br/>a bad note"]:::warn --> D["Case added<br/>to eval set"]:::cache --> E["Fix prompt /<br/>model / code"]:::memory --> F["Run evals:<br/>better, nothing broke?"]:::cache --> A
   classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
   classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
@@ -159,7 +160,7 @@ Like a hospital front desk: a cough goes to a nurse, chest pain straight to a sp
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   Q["Request"]:::neutral --> H{"Obviously hard?<br/>(rule: 5+ meds)"}:::neutral
   H -->|"yes"| BM["Big model"]:::net
   H -->|"no"| SM["Small model"]:::cache --> CK{"Check passes?"}:::memory

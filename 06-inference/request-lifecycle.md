@@ -41,7 +41,7 @@ Picture a bus that never stops, just slows at every corner. At each corner (a st
 Azure's gateway can enforce per-key token rates and quotas: over the rate limit callers get HTTP 429, over the quota HTTP 403 ([Microsoft Learn](https://learn.microsoft.com/azure/api-management/llm-token-limit-policy)). A plain round-robin load balancer works badly for LLMs because replicas differ in what they have cached; llm-d adds an endpoint picker that checks which pods already hold the request's prefix and how loaded they are ([Red Hat, 2026](https://developers.redhat.com/articles/2026/06/04/intelligent-inference-scheduling-llm-d-red-hat-ai)). This is the [cache-aware routing](kv-cache.md) idea in practice.
 
 ```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
+%%{init: {'sequence': {'wrap': true, 'width': 118, 'actorMargin': 14, 'messageFontSize': 15, 'noteFontSize': 14, 'actorFontSize': 15}}}%%
 sequenceDiagram
   participant A as App backend
   participant G as Gateway
@@ -75,13 +75,13 @@ A GPU like the H100 is just the GPU chip with its HBM next to it on the same pac
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   subgraph HOST["Host side"]
-    direction TB
+    direction LR
     C["CPUs · 96 cores<br/>HTTP, tokenizer,<br/>scheduler and queue"]:::neutral ~~~ RAM["System memory<br/>~1.9 TB"]:::memory ~~~ NIC["8 network cards<br/>InfiniBand to other nodes"]:::net
   end
   subgraph GPUS["8 × H100, linked by NVLink / NVSwitch"]
-    direction TB
+    direction LR
     G1["H100 + 80 GB HBM"]:::compute ~~~ G2["H100 + 80 GB HBM"]:::compute ~~~ G3["… 4 more …"]:::idle ~~~ G8["H100 + 80 GB HBM"]:::compute
   end
   HOST <== "PCIe" ==> GPUS
@@ -135,7 +135,7 @@ The queue is **local to each engine pod**: vLLM's scheduler runs on the node's C
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   A["1 · Remove finished<br/>requests, free their<br/>KV cache"]:::cache --> B["2 · Running requests<br/>take their share:<br/>1 token each in decode,<br/>next chunk if prefilling"]:::memory
   B --> C{"3 · Seat, token budget<br/>and KV memory left?"}:::net
   C -- "yes" --> D["Admit the next<br/>queued request<br/>(its prefill, or a chunk)"]:::compute --> C
@@ -185,7 +185,7 @@ Each chunk attends to the KV cache saved by the earlier chunks, so nothing is re
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   F["Your file<br/>(e.g. a Word doc)"]:::neutral --> X["App extracts<br/>the text"]:::neutral
   X --> P["One long prompt:<br/>system instructions<br/>+ file text<br/>+ your question<br/>≈ 30,000 tokens"]:::memory
   P --> CH["Chunked prefill<br/>over ~4 steps"]:::compute --> T1["First answer<br/>(slower to start)"]:::neutral

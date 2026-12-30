@@ -18,7 +18,7 @@ Training is a loop: show the model a batch of text, measure how badly it predict
 
 ![Animated: the held-out loss of a tiny GPT falls from 4.20 to 1.58 over 2,000 training steps while its samples change. At step 0 it writes random symbols. At 100, word-like strings. At 250, short real words. At 500 and 1,000, a character's name, a colon and a line of speech. At 2,000, verse-like lines that still don't mean much.](images/tiny-gpt.svg)
 
-*A real run of the lab below, recorded with [`tools/record_tiny_run.py`](../tools/record_tiny_run.py): 742,784 parameters, Shakespeare, about four minutes on two CPU cores. Your samples will differ in the details.*
+*A real run of the lab below, recorded with [`tools/record_tiny_run.py`](../tools/record_tiny_run.py): 742,784 parameters, Shakespeare, about four minutes on two CPU cores. The samples are short excerpts, and yours will differ in the details.*
 
 ## Intuition
 
@@ -53,7 +53,7 @@ for step in range(steps):
 - Loss that explodes or turns into `NaN` usually means the learning rate is too high. Loss that barely moves means it's too low.
 - **Gradient clipping** (capping the gradient's overall size) guards against the occasional huge step.
 
-**Generating text** uses the trained model in a loop: predict, sample one token, append, repeat. The simple version here recomputes the whole context every time; real systems avoid that with a [KV cache](../06-inference/kv-cache.md).
+**Generating text** uses the trained model in a loop: predict, sample one token, append, repeat. It needs only the forward pass: there's no right answer to compare with and no weight to change, so there's no loss and no gradient. The simple version here recomputes the whole context every time; real systems avoid that with a [KV cache](../06-inference/kv-cache.md).
 
 ## Code
 

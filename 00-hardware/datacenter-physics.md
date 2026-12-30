@@ -87,6 +87,7 @@ Big deployments therefore assume failure and design for it:
 **A worked example.** A model is served on 10 servers of 8 GPUs, one tensor-parallel replica each. One GPU on server 4 starts throwing memory errors; since all 8 GPUs work on every token, the whole server stalls.
 
 ```mermaid
+%%{init: {'sequence': {'wrap': true, 'width': 118, 'actorMargin': 14}}}%%
 sequenceDiagram
   autonumber
   participant H as Health checks

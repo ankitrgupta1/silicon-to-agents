@@ -56,7 +56,7 @@ Fast kernels such as FlashAttention keep tiles in registers and shared memory an
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   A["<b>Ampere · 2020</b><br/>A100<br/>BF16 tensor cores<br/>MIG introduced"]:::neutral --> H["<b>Hopper · 2022</b><br/>H100 · 80 GB<br/>FP8 tensor cores"]:::compute
   H --> H2["<b>H200</b><br/>same compute<br/>141 GB · 4.8 TB/s"]:::memory
   H2 --> B["<b>Blackwell · 2024</b><br/>B200 · 180 GB · 8 TB/s<br/>FP4 tensor cores<br/>NVL72 racks"]:::compute

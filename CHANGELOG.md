@@ -77,6 +77,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Changed
 
+- After an independent review: seventeen more diagrams redrawn so none has tiny text on a laptop, corrections to the new pictures, how to read a model's `config.json` on the [transformer page](04-architectures/transformer.md), and self-test questions that match what the pages teach.
 - On phones and small tablets, the contents list shows only a page's main sections, in two columns, so the first sentence is on the first screen.
 - Layer overview pages rewritten: why the layer matters, what it takes from the layer below and gives to the one above, a reading order with the question each page answers, a self-test, and what isn't covered yet. The cross-cutting page now follows one question (cost, quality, safety, speed) through the stack. Pages and labs in the sidebar are in reading order, and two missing labs (context engineering, evals and LLMOps) are on the site.
 - Thirteen wide diagrams redrawn top to bottom so their text is readable on the page (it was 6.7–9 px), and the pale grey labels on dashed boxes are darker everywhere.

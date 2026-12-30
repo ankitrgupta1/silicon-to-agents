@@ -161,7 +161,7 @@ flowchart TB
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   A["system + tools"]:::cache --> B["question"]:::cache --> C["call 1"]:::cache --> D["result 1<br/>→ stub"]:::warn --> E["call 2"]:::warn --> F["result 2"]:::warn --> G["… everything after"]:::warn
   classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
   classDef warn fill:#ffebe9,stroke:#cf222e,stroke-width:1px,rx:12,ry:12,color:#4c0b0e

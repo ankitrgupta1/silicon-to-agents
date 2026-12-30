@@ -32,7 +32,7 @@ flowchart BT
 
 ## You've got it when you can
 
-- say when to use a prompt, retrieval or fine-tuning
+- say what retrieval fixes that a better prompt can't
 - order a prompt so the prefix cache keeps hitting
 - design a 20-question eval set for an app you know
 

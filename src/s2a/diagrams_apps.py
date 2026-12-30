@@ -43,7 +43,7 @@ def transformer_block() -> Diagram:
     def chip(x, w, text, kind):
         return (f'<rect x="{x}" y="404" width="{w}" height="34" rx="9" fill="var(--fl-{kind})" stroke="var(--st-{kind})"/>'
                 f'<text class="s" x="{x + w / 2}" y="426" text-anchor="middle">{text}</text>')
-    c0, c1, c2 = chip(16, 62, "“it”", "neutral"), chip(84, 166, "+ refers to the cat", "net"), chip(256, 208, "+ so: an animal, sitting", "compute")
+    c0, c1, c2 = chip(16, 62, "“it”", "neutral"), chip(84, 166, "+ refers to the cat", "net"), chip(256, 208, "+ so: an animal, a pet", "compute")
     d.show(c0, 0, d.loop)
     d.packet("", "", t=.4, dur=1.0, color="req", pts=[(sx, 50), (sx, 120)])
     d.packet("", "", t=1.5, dur=1.7, color="net", pts=[(sx, 120), (335, 120)])
@@ -81,7 +81,7 @@ TINY_RUN = [  # recorded 2026-12-30 with tools/record_tiny_run.py (PyTorch 2.16,
     (0, 4.199, ["Cuw;suqW", ".&!TmCuuOgl,',tKavjeX;ZyKf .QK.ms?qMK'XD"]),
     (100, 2.248, ["Anders loses the uspl, heretie on am come sow", "theane freeare cowe motir."]),
     (250, 1.982, ["Case the sentle usil, that me look all his", "with a vif that in herm,"]),
-    (500, 1.797, ["KING HENRY VI:", "I was that not h"]),
+    (500, 1.797, ["KING HENRY VI:", "I was that not h…"]),
     (1000, 1.686, ["CLARENCE:", "We wish your crifts are comes me reveround,"]),
     (2000, 1.577, ["Cares the senselus leave and honour comes", "To true a freel and her of this."]),
 ]
@@ -252,6 +252,8 @@ def rag_flow() -> Diagram:
     d.packet("q", "de", t=.8, dur=.9, color="net")
     d.glow("kw", 1.7, .8)
     d.glow("de", 1.7, .8)
+    d.raw("".join(f'<rect x="{x}" y="{y0 + i * 32}" width="216" height="27" rx="7" fill="none" stroke="var(--st-idle)" stroke-dasharray="4 3"/>'
+                  for x in (16, 248) for i in range(3)))                       # empty slots until the results arrive
     d.show(lists(16, top["bm25"], "req") + lists(248, top["dense"], "net"), 2.5, d.loop)
     d.packet("", "", t=5.2, dur=1.1, pts=[(37.6, 246), (37.6, 299), (126, 299)])
     d.packet("", "", t=5.2, dur=1.1, color="net", pts=[(442.4, 246), (442.4, 299), (354, 299)])

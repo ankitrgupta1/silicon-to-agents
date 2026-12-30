@@ -18,7 +18,7 @@ Models don't read characters or words. They read **tokens**: chunks of text from
 
 ![Animated: the sentence “the cat sat on the mat” starts as 22 single characters. One pair of neighbours at a time is glued together, most common first: at, th, the, ␣the, ␣c, ␣cat and so on. After 12 merges the sentence is six tokens: the, ␣cat, ␣sat, ␣on, ␣the, ␣mat. An unseen word, “cats”, splits into ␣cat and s.](images/bpe-merges.svg)
 
-*A tokenizer learning. These are the real merges `s2a.bpe` makes on three short sentences, with how often it found each pair.*
+*A tokenizer learning. These are the real merges `s2a.bpe` makes on three short sentences, with how often it found each pair. Pairs are counted inside words, never across a space.*
 
 ## Intuition
 

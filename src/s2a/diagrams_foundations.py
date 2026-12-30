@@ -205,7 +205,7 @@ def attention_flow() -> Diagram:
                       "earlier token; 'was' and 'tired' come later and are hidden by the causal mask. Each key gives a score: "
                       + ", ".join(f"{t} {s:.2f}" for t, s in zip(toks[:me + 1], scores)) + ". Softmax turns the scores into "
                       "shares that add to 100%: " + ", ".join(f"{t} {p}%" for t, p in zip(toks, pct[:me + 1])) +
-                      ". The new vector for 'it' is a blend of the values in those shares, so it is mostly 'cat'."))
+                      ". What attention adds to 'it' is a blend of the values in those shares, so it is mostly 'cat'."))
     n = len(toks)
     gap = 5
     free = 448 - gap * (n - 1) - sum(8.6 * len(t) for t in toks)      # share the spare width evenly
@@ -222,7 +222,7 @@ def attention_flow() -> Diagram:
     d.text(464, 212, "← score", "s m", anchor="end")
     d.text(464, 350, "← share", "s m", anchor="end")
     d.raw(f'<line x1="16" x2="464" y1="{base_y}" y2="{base_y}" stroke="var(--gline)" stroke-width="1.5"/>')
-    d.box("out", 116, 420, 248, 46, "new vector for “it”", "", kind="cache")
+    d.box("out", 116, 420, 248, 46, "what attention adds to “it”", "", kind="cache")
 
     def score_txt(i):
         return f'<text class="t" x="{mid[i]:.1f}" y="212" text-anchor="middle">{scores[i]:.2f}</text>'
@@ -245,10 +245,10 @@ def attention_flow() -> Diagram:
     d.glow("out", t_mix + 2.5, 1.4)
     mix = '<text class="s m" x="240" y="484" text-anchor="middle">mostly “cat”, with a little of everything else</text>'
     d.reveal(mix, t_mix + 2.6)
-    d.caption(0, t_soft, "1 · “it” compares its query with each earlier key", y=508)
+    d.caption(0, t_soft, "1 · “it” compares its query with every key up to itself", y=508)
     d.caption(t_soft, t_mix, "2 · Softmax turns scores into shares that add to 100%", y=508)
     d.caption(t_mix, d.loop - .1, "3 · Blend the values in those shares", y=508)
-    d.still("“it” scores each earlier token; shares of 100% blend the values.")
+    d.still("“it” scores itself and earlier words, then blends their values.")
     return d
 
 
