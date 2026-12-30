@@ -64,8 +64,8 @@ project:
           children:
             - file: 07-applications/prompting.md
             - file: 07-applications/rag.md
-            - file: 07-applications/llmops.md
             - file: 07-applications/context-engineering.md
+            - file: 07-applications/llmops.md
         - file: 08-agents/agents.md
         - file: cross-cutting/cross-cutting.md
     - title: Calculators & labs
