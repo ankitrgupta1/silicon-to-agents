@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Repo rule in `AGENTS.md`: pictures first. Every page gets diagrams, and core ideas get an animated SVG at the top that plays on GitHub and the site.
 - Topic page: [Agent security](08-agents/agent-security.md): prompt injection, the lethal trifecta, soft vs code defences, least access, sandboxing and approval fatigue, with an animated figure, `s2a.agent_security`, a [lab](labs/agent-security.ipynb) and an interactive widget, [stop a prompt injection](https://ankitrgupta1.github.io/silicon-to-agents/widgets/injection-defences.html).
 - Topic page: [Agent evals](08-agents/agent-evals.md): grading the result and the path, running each case several times, pass@k vs pass^k, with an animated figure, `s2a.agent_evals`, a [lab](labs/agent-evals.ipynb) and an interactive widget, [grade the path, run it again](https://ankitrgupta1.github.io/silicon-to-agents/widgets/agent-eval-runs.html).
 - Topic page: [Multi-agent systems and A2A](08-agents/multi-agent.md): when to use helper agents, briefs and short findings, one writer, costs, and A2A v1.0 (Agent Cards, tasks and their states), with an animated figure, `s2a.multi_agent` and a [lab](labs/multi-agent.ipynb).

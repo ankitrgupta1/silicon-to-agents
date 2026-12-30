@@ -24,6 +24,19 @@ Learning here should be hands-on wherever that builds intuition. Every topic pag
 2. **A lab or calculator notebook** when the topic has code: `labs/` for hands-on exploration, `calculators/` for sizing tools. Notebooks run on CPU, start with an *Open in Colab* badge, and import from `s2a` with a fallback `%pip install` from GitHub.
 3. **An interactive widget** only for core ideas where moving a slider or stepping through something teaches more than text (aim for the 10–15 most important concepts, not every page).
 
+## Pictures first
+
+Readers should be able to learn a page from its pictures, not only its words. Every topic page gets:
+
+- **At least one diagram** (Mermaid, render-checked in light and dark) for each main idea: a flow, a structure, or a before and after.
+- **An animated picture at the top for core ideas**, right under the TL;DR: an SVG with its CSS animation inside (`<style>` and `@keyframes`), saved next to the page in `images/` and embedded with `![alt text](images/name.svg)`, so it plays on GitHub and on the site. Rules:
+  - It tells one story in order (what happens first, next, last) and teaches it without the text around it. Motion must mean something; no decoration.
+  - The element styles are the final state, so with `prefers-reduced-motion: reduce` (turn the animations off) it still reads as a complete still picture.
+  - Light and dark colours via `prefers-color-scheme` inside the SVG; text at least 12 px at full size, and still readable at about 390 px wide.
+  - Its numbers and labels match the tested code in `src/s2a/`. Check frames by pausing the animations at chosen times in a headless browser.
+  - A caption in italics under it says what to watch, and the alt text describes the whole story.
+- **Widgets animate the step that matters** (a search ring, a binder being pulled, a meter growing), honouring `prefers-reduced-motion`.
+
 Widget rules:
 
 - One self-contained HTML file per widget in `widgets/`: inline CSS and JS, no external libraries or network requests, light and dark mode via `prefers-color-scheme`, mobile-first layout.
