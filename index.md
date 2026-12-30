@@ -124,6 +124,8 @@ GPT from scratch → kernels → distributed → serving at scale
 
 Interactive widgets for the core concepts. They run in your browser, no install needed.
 
+### Models and inference
+
 ::::{grid} 1 2 3 3
 :class: s2a-widgets
 
@@ -137,6 +139,26 @@ Why prefill is compute-bound and decode is memory-bound.
 How much memory each user's context really costs.
 :::
 
+:::{card} Quantization
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html
+Block scaling and what precision you lose.
+:::
+
+:::{card} Efficient attention
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/efficient-attention.html
+What each attention design keeps, and what it skips.
+:::
+
+:::{card} MoE routing
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html
+Routers, top-k experts and hot experts.
+:::
+
+:::{card} Speculative decoding
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html
+Draft, verify, accept, step by step.
+:::
+
 :::{card} Continuous batching
 :link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html
 Step through a serving engine's scheduler.
@@ -147,24 +169,75 @@ Step through a serving engine's scheduler.
 Reserved vs paged KV memory.
 :::
 
-:::{card} Quantization
-:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html
-Block scaling and what precision you lose.
+:::{card} Autoscaling
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/autoscaling.html
+Traffic, replicas and cold starts.
 :::
 
-:::{card} Speculative decoding
-:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html
-Draft, verify, accept, step by step.
-:::
-
-:::{card} MoE routing
-:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/moe-routing.html
-Routers, top-k experts and hot experts.
+:::{card} A self-hosted stack
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/self-hosted-stack.html
+Follow a request through your own LLM service.
 :::
 
 :::{card} Cost per token
 :link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/cost-per-token.html
 Which GPU is really cheaper per million tokens.
+:::
+::::
+
+### Apps and agents
+
+::::{grid} 1 2 3 3
+:class: s2a-widgets
+
+:::{card} A tool call
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/tool-call-flow.html
+Message by message, from question to answer.
+:::
+
+:::{card} Context budget
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/context-budget.html
+Keep an agent's context small without killing the cache.
+:::
+
+:::{card} LLM judge check
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/judge-check.html
+Can you trust your judge? Test it against a doctor.
+:::
+
+:::{card} Model routing
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/model-routing.html
+Which model gets the request, and what it costs you.
+:::
+
+:::{card} The agent loop
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/agent-loop.html
+Lap by lap: tools, exit checks and caps.
+:::
+
+:::{card} MCP
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/mcp-flow.html
+What your app and the server say to each other.
+:::
+
+:::{card} Agent memory
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/memory-notebook.html
+Switch off the safeguards and see what goes wrong.
+:::
+
+:::{card} Agent Skills
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/skill-shelf.html
+What gets loaded, and when.
+:::
+
+:::{card} Agent evals
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/agent-eval-runs.html
+Grade the path, then run it again.
+:::
+
+:::{card} Prompt injection
+:link: https://ankitrgupta1.github.io/silicon-to-agents/widgets/injection-defences.html
+Stack the defences and see which attacks still leak.
 :::
 ::::
 
