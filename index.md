@@ -42,7 +42,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "agent-loop",
      "status": "evolving",
      "level": "intro",
-     "reviewed": "2026-12-22",
+     "reviewed": "2026-12-30",
      "widgets": [
       {
        "name": "Agent loop, lap by lap",
@@ -55,7 +55,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "mcp",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-22",
+     "reviewed": "2026-12-30",
      "widgets": [
       {
        "name": "MCP message by message",
@@ -94,7 +94,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "multi-agent",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-24",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -168,7 +168,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "context-engineering",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-18",
+     "reviewed": "2026-12-30",
      "widgets": [
       {
        "name": "Tool call flow",
@@ -185,7 +185,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "llmops",
      "status": "evolving",
      "level": "intermediate",
-     "reviewed": "2026-12-22",
+     "reviewed": "2026-12-30",
      "widgets": [
       {
        "name": "LLM judge check",
