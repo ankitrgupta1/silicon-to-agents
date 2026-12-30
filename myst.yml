@@ -73,6 +73,7 @@ project:
             - file: 08-agents/memory.md
             - file: 08-agents/agent-skills.md
             - file: 08-agents/multi-agent.md
+            - file: 08-agents/agent-evals.md
         - file: cross-cutting/cross-cutting.md
     - title: Calculators & labs
       children:
@@ -88,6 +89,7 @@ project:
         - file: labs/tiny-gpt.ipynb
         - file: labs/prompting.ipynb
         - file: labs/rag.ipynb
+        - file: labs/agent-evals.ipynb
         - file: labs/multi-agent.ipynb
         - file: labs/agent-skills.ipynb
         - file: labs/memory.ipynb
