@@ -53,6 +53,7 @@ project:
             - file: 06-inference/kv-cache.md
             - file: 06-inference/inference-cost.md
             - file: 06-inference/request-lifecycle.md
+            - file: 06-inference/production.md
             - file: 06-inference/other-modalities.md
             - file: 06-inference/serving-engines.md
             - file: 06-inference/disaggregation.md
