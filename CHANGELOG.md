@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Animated architecture diagrams: `s2a.flowsvg` draws diagrams where packets travel along the arrows (one SVG each, plays on GitHub and the site, light and dark, a still diagram with numbered steps when motion is off), with specs in `s2a.diagrams`. First three: the [request path](06-inference/request-lifecycle.md) and [tensor and pipeline parallelism](02-distributed/parallelism.md).
 - Repo rule in `AGENTS.md`: pictures first. Every page gets diagrams, and core ideas get an animated SVG at the top that plays on GitHub and the site.
 - Topic page: [Agent security](08-agents/agent-security.md): prompt injection, the lethal trifecta, soft vs code defences, least access, sandboxing and approval fatigue, with an animated figure, `s2a.agent_security`, a [lab](labs/agent-security.ipynb) and an interactive widget, [stop a prompt injection](https://ankitrgupta1.github.io/silicon-to-agents/widgets/injection-defences.html).
 - Topic page: [Agent evals](08-agents/agent-evals.md): grading the result and the path, running each case several times, pass@k vs pass^k, with an animated figure, `s2a.agent_evals`, a [lab](labs/agent-evals.ipynb) and an interactive widget, [grade the path, run it again](https://ankitrgupta1.github.io/silicon-to-agents/widgets/agent-eval-runs.html).

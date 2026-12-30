@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intermediate
 prereqs: [inference.fundamentals, inference.kv-cache]
 status: evolving
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-24
 review_every_days: 90
 ---
 
@@ -26,38 +26,9 @@ Picture a bus that never stops, just slows at every corner. At each corner (a st
 
 ### 1. The path: which machines your request touches
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  U["You<br/>type and hit send"]:::neutral --> APP["App backend<br/>the product's own<br/>web servers"]:::neutral
-  APP --> EDGE["Edge<br/>e.g. Azure Front Door"]:::net --> GW["API gateway<br/>keys, rate and token limits<br/>e.g. Azure API Management"]:::net
-  subgraph K8S["Kubernetes cluster (e.g. AKS)"]
-    direction LR
-    subgraph CPUP["CPU node pool"]
-      RT["Router<br/>picks a model copy:<br/>load + cached prefix<br/>e.g. llm-d, Dynamo"]:::net
-    end
-    subgraph GPUP["GPU node pool"]
-      P1["vLLM pod · node 1<br/>8 GPUs · copy 1"]:::compute
-      P2["vLLM pod · node 2<br/>8 GPUs · copy 2"]:::compute
-      P3["… more copies"]:::idle
-    end
-    RT --> P1
-    RT -.-> P2
-    RT -.-> P3
-  end
-  GW --> RT
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-  style K8S fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style CPUP fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-  style GPUP fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
-```
+![Animated: a prompt travels from you through the app backend, the edge and the API gateway to a router in a Kubernetes cluster, which picks the model copy with room and the prefix cached. The vLLM pod queues it, its GPUs run prefill, and tokens stream back up the same path one at a time while the reply fills in](images/request-path.svg)
 
-*The whole path. Everything is ordinary CPU software until the last hop, a vLLM pod on a GPU node. Tokens stream back along the same path.*
+*The whole path, packet by packet. Everything is ordinary CPU software until the last hop, a vLLM pod on a GPU node. Tokens stream back along the same path. Numbers on the arrows give the order (with reduced motion you see the still diagram).*
 
 | Stop | What it does | Runs on | Examples |
 |---|---|---|---|
@@ -265,6 +236,7 @@ first_token_step(steps, "you")   # 4
 ## What changed
 
 - 2026-12: First version, written from a voice study session tracing a request end to end (a lead-in to book chapter 7), with an interactive continuous-batching widget.
+- 2026-12-24: The path diagram is now animated: the prompt travels out and tokens stream back.
 
 ## Open questions
 
