@@ -81,6 +81,14 @@ html.dark .myst-top-nav { background: rgba(11, 17, 32, 0.97) !important; }
 /* The theme's dark contents panel is brown; match the page instead. */
 html.dark .myst-outline { background: rgba(11, 17, 32, 0.95) !important; }
 
+/* On phones the contents list comes before the first sentence and can fill the
+   screen: keep the main sections only, in two columns. */
+@media (max-width: 1023px) {
+  .myst-outline .myst-outline-list { columns: 2; column-gap: 1rem; font-size: 0.82rem; line-height: 1.35; }
+  .myst-outline .myst-outline-item { break-inside: avoid; }
+  .myst-outline .myst-outline-item:not(:has(> a.pl-2)) { display: none; }
+}
+
 /* ---------- Tables ---------- */
 .article table {
   border-collapse: separate;

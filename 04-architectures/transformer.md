@@ -22,7 +22,7 @@ A language model is a stack of identical **blocks**. Each block does two things:
 
 ## Intuition
 
-Picture one vector per token flowing up through the model like a shared notepad. This is the residual stream.
+Picture one vector per token passing through the model, block after block, like a shared notepad. This is the residual stream.
 
 - **Attention is communication.** Each token looks back at earlier tokens and copies over what's relevant ("which noun does *it* refer to?"). See [Attention](../03-foundations/attention.md).
 - **The MLP is computation.** Each token, alone, transforms what it has gathered ("given these facts, what follows?").
