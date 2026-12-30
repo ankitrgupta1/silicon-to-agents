@@ -6,7 +6,7 @@ pathways: [builder, practitioner]
 level: intro
 prereqs: [foundations.tokenization, architectures.transformer]
 status: stable
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-26
 review_every_days: 180
 ---
 
@@ -65,26 +65,9 @@ flowchart TB
 
 On the next turn of a chat, the new message is prefilled too. If the earlier turns are still cached, only the new part needs processing (prefix caching; see [KV cache](kv-cache.md)).
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  A["Prompt text"]:::neutral --> B["Tokenizer<br/>text → tokens"]:::neutral
-  B --> C["<b>Prefill</b><br/>all prompt tokens<br/>in one parallel pass<br/><i>compute-bound</i>"]:::compute
-  C -- "builds, layer by layer" --> KV[("KV cache<br/>in GPU memory")]:::cache
-  C --> D["First token<br/><i>time to first token</i>"]:::neutral
-  D --> E["<b>Decode step</b><br/>one new token per sequence<br/><i>memory-bound</i>"]:::memory
-  KV <-- "read all · append one" --> E
-  E -- "repeat until done" --> E
-  E --> F["Streamed reply<br/><i>tokens per second</i>"]:::neutral
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-```
+![Animated: a six-token prompt goes through the tokenizer and into the model in one pass, with one read of the weights; the KV cache fills with six entries and the first reply token comes out (time to first token). Then decode: each new token goes back into the model, which reads all the weights and the whole KV cache, adds one entry, and produces the next token, one per pass, while the reply builds up word by word](images/prefill-decode.svg)
 
-*From send to reply: prefill builds the KV cache and the first token; decode then reads the whole cache and appends one entry per new token.*
+*From send to reply: prefill pushes the whole prompt through in one pass and builds the KV cache; decode then makes one token per pass, each pass reading all the weights and the whole cache and adding one entry.*
 
 ### Compute-bound versus memory-bound: the roofline
 
@@ -118,22 +101,9 @@ Batching runs many users' sequences through the same step. One trip through the 
 
 Modern engines use **continuous batching** (introduced by [Orca](https://www.usenix.org/conference/osdi22/presentation/yu)): requests join and leave the running batch at every step instead of waiting for a group to form. The real cost of a bigger batch is that each step gets slower (more math, and more KV cache to read), so each user's tokens arrive a little more slowly, and every user's cache takes memory. Choosing the batch size trades total throughput against per-user speed.
 
-```mermaid
-%%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
-  W[("Weights in HBM<br/>read once per step")]:::memory --> S{{"One decode step<br/>batch of 64"}}:::compute
-  U["Users 1 … 64<br/>each needs its next token"]:::neutral --> S
-  KV[("64 KV caches<br/>one per sequence")]:::cache --> S
-  S --> O["64 new tokens<br/>for one weight read"]:::compute
-  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
-  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
-  classDef cache fill:#d8f5df,stroke:#1a7f37,stroke-width:1px,rx:12,ry:12,color:#0b2e16
-  classDef net fill:#ece2ff,stroke:#8250df,stroke-width:1px,rx:12,ry:12,color:#2a124f
-  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
-  classDef idle fill:#f6f8fa,stroke:#c1c8cf,stroke-width:1px,rx:12,ry:12,color:#8c959f,stroke-dasharray:4 3
-```
+![Animated: one decode step on one GPU. With one user, each step reads the 16 GB of weights to make one token: about 4.9 ms a step and 203 tokens a second on an H100. With four users the same weight read makes four tokens: about 5.4 ms a step and 744 tokens a second. Then user 2 finishes and user 5, who was waiting, joins at the next step (continuous batching). Times are the memory floor](images/batching.svg)
 
-*Batching: every sequence in the batch shares one read of the weights, so total throughput rises while decode is memory-bound. Each sequence's own KV cache is still read separately.*
+*Batching: every sequence in the batch shares one read of the weights, so total throughput rises while decode is memory-bound. Each step gets a little slower because each sequence's own KV cache is still read separately. Numbers are the memory floor for an 8B model in BF16 on one H100 (`s2a.roofline`).*
 
 ### The two ceilings on context
 
@@ -185,6 +155,7 @@ Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-t
 
 ## What changed
 
+- 2026-12-26: the send-to-reply and batching diagrams are now animated (`s2a.diagrams`): prefill in one pass vs decode one token per pass, and one weight read shared by a batch, with users joining and leaving between steps.
 - 2026-12: First version, written from study sessions on *Inference Engineering* (Kiely, 2026), with gaps filled in.
 - 2026-12: Added diagrams and an interactive widget.
 - 2026-12: Added an architecture diagram and restyled the diagrams.
