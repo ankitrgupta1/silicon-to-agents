@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 474" width="480" height="474" role="img" aria-labelledby="t d">
+<title id="t">The training loop, one line at a time</title>
+<desc id="d">A model with one weight, pred = w × 2, should output 6. Lap 1: w 1.00, pred 2.00, loss 16.00, gradient -16.00, so w becomes 1.80. Lap 2: w 1.80, pred 3.60, loss 5.76, gradient -9.60, so w becomes 2.28. Lap 3: w 2.28, pred 4.56, loss 2.07, gradient -5.76, so w becomes 2.57.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 18.1s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes hd1 { 0%, 9.392% { opacity: 1 } 9.393%, 100% { opacity: 0 } }
+  @keyframes hd2 { 0%, 1.934% { opacity: 0 } 1.935%, 9.392% { opacity: 1 } 9.393%, 100% { opacity: 0 } }
+  @keyframes cp3 { 0%, 0.000% { opacity: 0 } 0.663%, 8.729% { opacity: 1 } 9.392%, 100% { opacity: 0 } }
+  @keyframes hd4 { 0%, 9.392% { opacity: 0 } 9.393%, 18.785% { opacity: 1 } 18.786%, 100% { opacity: 0 } }
+  @keyframes hd5 { 0%, 11.326% { opacity: 0 } 11.327%, 18.785% { opacity: 1 } 18.786%, 100% { opacity: 0 } }
+  @keyframes cp6 { 0%, 9.392% { opacity: 0 } 10.055%, 18.122% { opacity: 1 } 18.785%, 100% { opacity: 0 } }
+  @keyframes hd7 { 0%, 18.785% { opacity: 0 } 18.786%, 28.177% { opacity: 1 } 28.178%, 100% { opacity: 0 } }
+  @keyframes hd8 { 0%, 20.718% { opacity: 0 } 20.719%, 28.177% { opacity: 1 } 28.178%, 100% { opacity: 0 } }
+  @keyframes cp9 { 0%, 18.785% { opacity: 0 } 19.448%, 27.514% { opacity: 1 } 28.177%, 100% { opacity: 0 } }
+  @keyframes hd10 { 0%, 28.177% { opacity: 0 } 28.178%, 37.569% { opacity: 1 } 37.570%, 100% { opacity: 0 } }
+  @keyframes hd11 { 0%, 30.110% { opacity: 0 } 30.111%, 37.569% { opacity: 1 } 37.570%, 100% { opacity: 0 } }
+  @keyframes cp12 { 0%, 28.177% { opacity: 0 } 28.840%, 36.906% { opacity: 1 } 37.569%, 100% { opacity: 0 } }
+  @keyframes hd13 { 0%, 37.569% { opacity: 0 } 37.570%, 46.961% { opacity: 1 } 46.962%, 100% { opacity: 0 } }
+  @keyframes hd14 { 0%, 39.503% { opacity: 0 } 39.504%, 46.961% { opacity: 1 } 46.962%, 100% { opacity: 0 } }
+  @keyframes cp15 { 0%, 37.569% { opacity: 0 } 38.232%, 46.298% { opacity: 1 } 46.961%, 100% { opacity: 0 } }
+  @keyframes tk16 { 0%, 0.000% { opacity: 0 } 0.001%, 46.961% { opacity: 1 } 46.962%, 100% { opacity: 0 } }
+  @keyframes hd17 { 0%, 46.961% { opacity: 0 } 46.962%, 50.939% { opacity: 1 } 50.940%, 100% { opacity: 0 } }
+  @keyframes hd18 { 0%, 48.287% { opacity: 0 } 48.288%, 50.939% { opacity: 1 } 50.940%, 100% { opacity: 0 } }
+  @keyframes hd19 { 0%, 50.939% { opacity: 0 } 50.940%, 54.917% { opacity: 1 } 54.918%, 100% { opacity: 0 } }
+  @keyframes hd20 { 0%, 52.265% { opacity: 0 } 52.266%, 54.917% { opacity: 1 } 54.918%, 100% { opacity: 0 } }
+  @keyframes hd21 { 0%, 54.917% { opacity: 0 } 54.918%, 58.895% { opacity: 1 } 58.896%, 100% { opacity: 0 } }
+  @keyframes hd22 { 0%, 56.243% { opacity: 0 } 56.244%, 58.895% { opacity: 1 } 58.896%, 100% { opacity: 0 } }
+  @keyframes hd23 { 0%, 58.895% { opacity: 0 } 58.896%, 62.873% { opacity: 1 } 62.874%, 100% { opacity: 0 } }
+  @keyframes hd24 { 0%, 60.221% { opacity: 0 } 60.222%, 62.873% { opacity: 1 } 62.874%, 100% { opacity: 0 } }
+  @keyframes hd25 { 0%, 62.873% { opacity: 0 } 62.874%, 66.851% { opacity: 1 } 66.852%, 100% { opacity: 0 } }
+  @keyframes hd26 { 0%, 64.199% { opacity: 0 } 64.200%, 66.851% { opacity: 1 } 66.852%, 100% { opacity: 0 } }
+  @keyframes tk27 { 0%, 46.961% { opacity: 0 } 46.962%, 66.851% { opacity: 1 } 66.852%, 100% { opacity: 0 } }
+  @keyframes hd28 { 0%, 66.851% { opacity: 0 } 66.852%, 70.166% { opacity: 1 } 70.167%, 100% { opacity: 0 } }
+  @keyframes hd29 { 0%, 67.956% { opacity: 0 } 67.957%, 70.166% { opacity: 1 } 70.167%, 100% { opacity: 0 } }
+  @keyframes hd30 { 0%, 70.166% { opacity: 0 } 70.167%, 73.481% { opacity: 1 } 73.482%, 100% { opacity: 0 } }
+  @keyframes hd31 { 0%, 71.271% { opacity: 0 } 71.272%, 73.481% { opacity: 1 } 73.482%, 100% { opacity: 0 } }
+  @keyframes hd32 { 0%, 73.481% { opacity: 0 } 73.482%, 76.796% { opacity: 1 } 76.797%, 100% { opacity: 0 } }
+  @keyframes hd33 { 0%, 74.586% { opacity: 0 } 74.587%, 76.796% { opacity: 1 } 76.797%, 100% { opacity: 0 } }
+  @keyframes hd34 { 0%, 76.796% { opacity: 0 } 76.797%, 80.110% { opacity: 1 } 80.111%, 100% { opacity: 0 } }
+  @keyframes hd35 { 0%, 77.901% { opacity: 0 } 77.902%, 80.110% { opacity: 1 } 80.111%, 100% { opacity: 0 } }
+  @keyframes hd36 { 0%, 80.110% { opacity: 0 } 80.111%, 83.425% { opacity: 1 } 83.426%, 100% { opacity: 0 } }
+  @keyframes hd37 { 0%, 81.215% { opacity: 0 } 81.216%, 83.425% { opacity: 1 } 83.426%, 100% { opacity: 0 } }
+  @keyframes tk38 { 0%, 66.851% { opacity: 0 } 66.852%, 83.425% { opacity: 1 } 83.426%, 100% { opacity: 0 } }
+  @keyframes hd39 { 0%, 39.503% { opacity: 1 } 39.504%, 100% { opacity: 0 } }
+  @keyframes hd40 { 0%, 39.503% { opacity: 0 } 39.504%, 64.199% { opacity: 1 } 64.200%, 100% { opacity: 0 } }
+  @keyframes hd41 { 0%, 64.199% { opacity: 0 } 64.200%, 81.215% { opacity: 1 } 81.216%, 100% { opacity: 0 } }
+  @keyframes hd42 { 0%, 81.215% { opacity: 0 } 81.216%, 100% { opacity: 1 } }
+  @keyframes hd43 { 0%, 1.934% { opacity: 1 } 1.935%, 100% { opacity: 0 } }
+  @keyframes hd44 { 0%, 1.934% { opacity: 0 } 1.935%, 48.287% { opacity: 1 } 48.288%, 100% { opacity: 0 } }
+  @keyframes hd45 { 0%, 48.287% { opacity: 0 } 48.288%, 67.956% { opacity: 1 } 67.957%, 100% { opacity: 0 } }
+  @keyframes hd46 { 0%, 67.956% { opacity: 0 } 67.957%, 100% { opacity: 1 } }
+  @keyframes hd47 { 0%, 11.326% { opacity: 1 } 11.327%, 100% { opacity: 0 } }
+  @keyframes hd48 { 0%, 11.326% { opacity: 0 } 11.327%, 52.265% { opacity: 1 } 52.266%, 100% { opacity: 0 } }
+  @keyframes hd49 { 0%, 52.265% { opacity: 0 } 52.266%, 71.271% { opacity: 1 } 71.272%, 100% { opacity: 0 } }
+  @keyframes hd50 { 0%, 71.271% { opacity: 0 } 71.272%, 100% { opacity: 1 } }
+  @keyframes hd51 { 0%, 20.718% { opacity: 1 } 20.719%, 100% { opacity: 0 } }
+  @keyframes hd52 { 0%, 20.718% { opacity: 0 } 20.719%, 30.110% { opacity: 1 } 30.111%, 100% { opacity: 0 } }
+  @keyframes hd53 { 0%, 30.110% { opacity: 0 } 30.111%, 56.243% { opacity: 1 } 56.244%, 100% { opacity: 0 } }
+  @keyframes hd54 { 0%, 56.243% { opacity: 0 } 56.244%, 60.221% { opacity: 1 } 60.222%, 100% { opacity: 0 } }
+  @keyframes hd55 { 0%, 60.221% { opacity: 0 } 60.222%, 74.586% { opacity: 1 } 74.587%, 100% { opacity: 0 } }
+  @keyframes hd56 { 0%, 74.586% { opacity: 0 } 74.587%, 77.901% { opacity: 1 } 77.902%, 100% { opacity: 0 } }
+  @keyframes hd57 { 0%, 77.901% { opacity: 0 } 77.902%, 100% { opacity: 1 } }
+  @keyframes hd58 { 0%, 14.088% { opacity: 0 } 14.089%, 100% { opacity: 1 } }
+  @keyframes hd59 { 0%, 52.928% { opacity: 0 } 52.929%, 100% { opacity: 1 } }
+  @keyframes hd60 { 0%, 71.823% { opacity: 0 } 71.824%, 100% { opacity: 1 } }
+  @keyframes cp61 { 0%, 46.961% { opacity: 0 } 47.624%, 82.762% { opacity: 1 } 83.425%, 100% { opacity: 0 } }
+  @keyframes cp62 { 0%, 83.425% { opacity: 0 } 84.088%, 98.785% { opacity: 1 } 99.448%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="474" fill="var(--bg)"/>
+<text class="s m" x="16" y="26" text-anchor="start">one weight: pred = w × 2, and it should be 6</text>
+<text class="s" x="30" y="66" style="font-family:ui-monospace,Menlo,Consolas,monospace">pred = model(x)</text>
+<text class="s" x="30" y="104" style="font-family:ui-monospace,Menlo,Consolas,monospace">loss = loss_fn(pred, y)</text>
+<text class="s" x="30" y="142" style="font-family:ui-monospace,Menlo,Consolas,monospace">optimizer.zero_grad()</text>
+<text class="s" x="30" y="180" style="font-family:ui-monospace,Menlo,Consolas,monospace">loss.backward()</text>
+<text class="s" x="30" y="218" style="font-family:ui-monospace,Menlo,Consolas,monospace">optimizer.step()</text>
+<rect x="16" y="42" width="448" height="192" rx="12" fill="none" stroke="var(--gline)" stroke-width="1.5"/>
+<rect x="16" y="250" width="106" height="66" rx="11" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="69" y="270" text-anchor="middle">weight w</text>
+<rect x="130" y="250" width="106" height="66" rx="11" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="183" y="270" text-anchor="middle">pred</text>
+<rect x="244" y="250" width="106" height="66" rx="11" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="297" y="270" text-anchor="middle">loss</text>
+<rect x="358" y="250" width="106" height="66" rx="11" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="411" y="270" text-anchor="middle">gradient</text>
+<g class="rm"><text class="h" x="69" y="301" text-anchor="middle">2.57</text><text class="h" x="183" y="301" text-anchor="middle">4.56</text><text class="h" x="297" y="301" text-anchor="middle">2.07</text><text class="h" x="411" y="301" text-anchor="middle">−5.76</text><text class="s m" x="16" y="348">lap 1 loss</text><rect x="92" y="332" width="300.0" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="400.0" y="348">16.00</text><text class="s m" x="16" y="378">lap 2 loss</text><rect x="92" y="362" width="108.0" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="208.0" y="378">5.76</text><text class="s m" x="16" y="408">lap 3 loss</text><rect x="92" y="392" width="38.9" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="138.9" y="408">2.07</text></g>
+<g class="anim packet" style="animation-name:hd1"><rect x="20" y="46" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="46" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd2"><rect x="130" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<text class="anim cap caption" style="animation-name:cp3;opacity:0" x="240.0" y="452" text-anchor="middle">Forward: guess, with the current weight</text>
+<g class="anim packet" style="animation-name:hd4"><rect x="20" y="84" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="84" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd5"><rect x="244" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<text class="anim cap caption" style="animation-name:cp6;opacity:0" x="240.0" y="452" text-anchor="middle">How wrong was the guess?</text>
+<g class="anim packet" style="animation-name:hd7"><rect x="20" y="122" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="122" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd8"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<text class="anim cap caption" style="animation-name:cp9;opacity:0" x="240.0" y="452" text-anchor="middle">Clear the last lap’s gradient</text>
+<g class="anim packet" style="animation-name:hd10"><rect x="20" y="160" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="160" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd11"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<text class="anim cap caption" style="animation-name:cp12;opacity:0" x="240.0" y="452" text-anchor="middle">Backward: which way should the weight move?</text>
+<g class="anim packet" style="animation-name:hd13"><rect x="20" y="198" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="198" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd14"><rect x="16" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-tok)" stroke-width="3"/></g>
+<text class="anim cap caption" style="animation-name:cp15;opacity:0" x="240.0" y="452" text-anchor="middle">Move the weight a small step that way</text>
+<text class="anim packet t" style="animation-name:tk16;opacity:0" x="464" y="26" text-anchor="end">lap 1</text>
+<g class="anim packet" style="animation-name:hd17"><rect x="20" y="46" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="46" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd18"><rect x="130" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd19"><rect x="20" y="84" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="84" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd20"><rect x="244" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd21"><rect x="20" y="122" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="122" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd22"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd23"><rect x="20" y="160" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="160" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd24"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd25"><rect x="20" y="198" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="198" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd26"><rect x="16" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-tok)" stroke-width="3"/></g>
+<text class="anim packet t" style="animation-name:tk27;opacity:0" x="464" y="26" text-anchor="end">lap 2</text>
+<g class="anim packet" style="animation-name:hd28"><rect x="20" y="46" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="46" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd29"><rect x="130" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd30"><rect x="20" y="84" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="84" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd31"><rect x="244" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd32"><rect x="20" y="122" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="122" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd33"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd34"><rect x="20" y="160" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="160" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd35"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
+<g class="anim packet" style="animation-name:hd36"><rect x="20" y="198" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="198" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd37"><rect x="16" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-tok)" stroke-width="3"/></g>
+<text class="anim packet t" style="animation-name:tk38;opacity:0" x="464" y="26" text-anchor="end">lap 3</text>
+<g class="anim packet" style="animation-name:hd39"><text class="h" x="69" y="301" text-anchor="middle">1.00</text></g>
+<g class="anim packet" style="animation-name:hd40"><text class="h" x="69" y="301" text-anchor="middle">1.80</text></g>
+<g class="anim packet" style="animation-name:hd41"><text class="h" x="69" y="301" text-anchor="middle">2.28</text></g>
+<g class="anim packet" style="animation-name:hd42"><text class="h" x="69" y="301" text-anchor="middle">2.57</text></g>
+<g class="anim packet" style="animation-name:hd43"><text class="h" x="183" y="301" text-anchor="middle">–</text></g>
+<g class="anim packet" style="animation-name:hd44"><text class="h" x="183" y="301" text-anchor="middle">2.00</text></g>
+<g class="anim packet" style="animation-name:hd45"><text class="h" x="183" y="301" text-anchor="middle">3.60</text></g>
+<g class="anim packet" style="animation-name:hd46"><text class="h" x="183" y="301" text-anchor="middle">4.56</text></g>
+<g class="anim packet" style="animation-name:hd47"><text class="h" x="297" y="301" text-anchor="middle">–</text></g>
+<g class="anim packet" style="animation-name:hd48"><text class="h" x="297" y="301" text-anchor="middle">16.00</text></g>
+<g class="anim packet" style="animation-name:hd49"><text class="h" x="297" y="301" text-anchor="middle">5.76</text></g>
+<g class="anim packet" style="animation-name:hd50"><text class="h" x="297" y="301" text-anchor="middle">2.07</text></g>
+<g class="anim packet" style="animation-name:hd51"><text class="h" x="411" y="301" text-anchor="middle">–</text></g>
+<g class="anim packet" style="animation-name:hd52"><text class="h" x="411" y="301" text-anchor="middle">0</text></g>
+<g class="anim packet" style="animation-name:hd53"><text class="h" x="411" y="301" text-anchor="middle">−16.00</text></g>
+<g class="anim packet" style="animation-name:hd54"><text class="h" x="411" y="301" text-anchor="middle">0</text></g>
+<g class="anim packet" style="animation-name:hd55"><text class="h" x="411" y="301" text-anchor="middle">−9.60</text></g>
+<g class="anim packet" style="animation-name:hd56"><text class="h" x="411" y="301" text-anchor="middle">0</text></g>
+<g class="anim packet" style="animation-name:hd57"><text class="h" x="411" y="301" text-anchor="middle">−5.76</text></g>
+<g class="anim packet" style="animation-name:hd58"><text class="s m" x="16" y="348">lap 1 loss</text><rect x="92" y="332" width="300.0" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="400.0" y="348">16.00</text></g>
+<g class="anim packet" style="animation-name:hd59"><text class="s m" x="16" y="378">lap 2 loss</text><rect x="92" y="362" width="108.0" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="208.0" y="378">5.76</text></g>
+<g class="anim packet" style="animation-name:hd60"><text class="s m" x="16" y="408">lap 3 loss</text><rect x="92" y="392" width="38.9" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="138.9" y="408">2.07</text></g>
+<text class="anim cap caption" style="animation-name:cp61;opacity:0" x="240.0" y="452" text-anchor="middle">Same five lines again, and again</text>
+<text class="anim cap caption" style="animation-name:cp62;opacity:0" x="240.0" y="452" text-anchor="middle">The weight heads for 3 and the loss falls</text>
+<text class="rm s" x="240.0" y="460" text-anchor="middle">Three laps of the same five lines: the loss falls 16 → 5.76 → 2.07.</text>
+</svg>
