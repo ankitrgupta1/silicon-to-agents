@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which model gets the request? · silicon-to-agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --small: #1a7f37; --small-soft: #d8f5df; --big: #8250df; --big-soft: #ece2ff;
+    --casc: #bf8700; --casc-soft: #fff1c2; --warn: #cf222e; --accent: #2f6feb; --hyb: #bf3989;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --small: #3fb950; --small-soft: #0f2d18; --big: #ab7df8; --big-soft: #2a1a4a;
+      --casc: #d29922; --casc-soft: #3a2a07; --warn: #f85149; --accent: #4493f8; --hyb: #db61a2;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; }
+  main > * { min-width: 0; }
+  .o-controls { order: 1; } .o-stats { order: 2; } .o-verdict { order: 3; } .o-charts { order: 4; } .o-table { order: 5; } .o-note { order: 6; }
+  .mini { display: none; }
+  @media (max-width: 679px) {
+    .o-charts { order: 2; } .o-stats { order: 3; } .o-verdict { order: 4; }
+    .two .curve-card { order: -1; }
+    .mini { display: flex; position: sticky; bottom: 0; order: 7; gap: 12px; justify-content: space-between; margin: 0 -16px -40px; padding: 10px 16px; background: var(--card); border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; z-index: 2; }
+    .mini b { color: var(--ink); font-size: 15px; }
+    th:nth-child(6), td:nth-child(6) { display: none; }
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
+  .card .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .strategies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (min-width: 680px) { .strategies { grid-template-columns: repeat(5, 1fr); } }
+  .strategies button { font: inherit; font-size: 14px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+                       border-radius: 12px; padding: 8px 10px; cursor: pointer; line-height: 1.3; }
+  .strategies button small { display: block; color: var(--muted); font-size: 12px; }
+  .strategies button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .strategies button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  @media (min-width: 680px) { .controls { grid-template-columns: repeat(2, 1fr); } }
+  label { display: block; font-size: 13px; color: var(--muted); }
+  label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  label.off { opacity: .4; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .two { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  @media (max-width: 500px) { svg text { font-size: 14px; } }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 680px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .stat .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .verdict { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: normal; }
+  tr.on td { background: var(--bg); font-weight: 600; }
+  tr { cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="o-controls"><h1>Which model gets the request?</h1>
+  <p class="sub">A clinical-notes app has a small, cheap, fast model and a big, slow, careful one. Visits with more medications are harder. Pick how requests are routed and see what it does to cost, waiting time and wrong notes.</p>
+
+  <section class="card">
+    <h2>Routing strategy</h2>
+    <div class="strategies" id="strategies">
+      <button data-s="small">All small<small>cheapest</small></button>
+      <button data-s="big">All big<small>"safest"</small></button>
+      <button data-s="rule">Rule<small>hard visits → big</small></button>
+      <button data-s="cascade">Cascade<small>small, check, escalate</small></button>
+      <button data-s="hybrid">Rule + cascade<small>hard → big, rest cascade</small></button>
+    </div>
+    <div class="controls">
+      <label id="thrL">Rule: visits with <b id="thrV"></b> or more medications go straight to the big model<input id="thr" type="range" min="1" max="11" step="1" value="5"></label>
+      <label id="recL">The check catches <b id="recV"></b> of wrong small-model notes<input id="rec" type="range" min="0" max="95" step="5" value="70"></label>
+      <label id="faL">…and wrongly escalates <b id="faV"></b> of good ones<input id="fa" type="range" min="0" max="50" step="1" value="5"></label>
+      <label>The big model costs <b id="priceV"></b>× the small one (and, being bigger, takes <b id="bigsV"></b> s; small: 2 s)<input id="price" type="range" min="2" max="30" step="1" value="10"></label>
+    </div>
+  </section></div>
+
+  <div class="stats o-stats">
+    <div class="stat"><div class="v" id="cost"></div><div class="k">cost per request (small model = 1)</div></div>
+    <div class="stat"><div class="v" id="bad"></div><div class="k">wrong notes per 1,000</div></div>
+    <div class="stat"><div class="v" id="wait"></div><div class="k">average wait</div></div>
+    <div class="stat"><div class="v" id="hard"></div><div class="k">wait on the hardest visit</div></div>
+  </div>
+  <div class="verdict o-verdict" id="verdict"></div>
+
+  <div class="two o-charts">
+    <section class="card">
+      <h2>Cost vs wrong notes</h2>
+      <p class="hint">Down and to the left is better. Click a dot to pick it.</p>
+      <svg id="scatter" viewBox="0 0 400 300" role="img" aria-label="Cost per request against wrong notes per thousand, one dot per strategy"></svg>
+    </section>
+    <section class="card curve-card">
+      <h2>What your eval set tells you</h2>
+      <p class="hint">How often the small model gets a visit wrong, by number of medications, and where the chosen strategy sends each kind of visit.</p>
+      <svg id="curve" viewBox="0 0 400 300" role="img" aria-label="Small model failure rate by number of medications, with routing per group"></svg>
+      <div class="legend">
+        <span><i style="background:var(--warn);height:3px;vertical-align:3px"></i>small model wrong</span>
+        <span><i style="background:var(--big);height:3px;vertical-align:3px"></i>big model wrong</span>
+        <span><i style="background:var(--line)"></i>share of visits (% on each bar)</span>
+        <span>Strip below: goes to <i style="background:var(--small);margin-left:4px"></i>small <i style="background:var(--casc);margin-left:4px"></i>cascade <i style="background:var(--big);margin-left:4px"></i>big</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card o-table">
+    <h2>All strategies, same settings</h2>
+    <div class="scroll"><table id="table"></table></div>
+  </section>
+
+  <div class="mini" aria-hidden="true"><span><b id="mCost"></b> cost</span><span><b id="mBad"></b> wrong/1k</span><span><b id="mWait"></b> wait</span></div>
+  <p class="note o-note">A toy model with made-up numbers, the same as <code>s2a.llmops.route</code>: the small model's failure rate climbs steeply from about five medications, the big model's stays low, and the visit mix has fewer complex visits. Replace these numbers with your own eval results. The check runs once per cascade request and costs 0.1 and 0.3 s.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Port of s2a.llmops (route_one, route). Keep in step with the Python.
+const MEDS_MIX = [0.12, 0.16, 0.16, 0.14, 0.11, 0.09, 0.07, 0.05, 0.04, 0.03, 0.03];
+const STRATEGIES = ["small", "big", "rule", "cascade", "hybrid"];
+const smallFail = (m, mid = 6, w = 1) => 0.03 + 0.92 / (1 + Math.exp(-(m - mid) / w));
+const bigFail = (m) => 0.01 + 0.002 * m;
+function routeOne(strategy, meds, { threshold = 5, recall = 0.7, falseAlarm = 0.05,
+    small = { cost: 1, seconds: 2 }, big = { cost: 10, seconds: 6 }, check = { cost: 0.1, seconds: 0.3 }, midpoint = 6 } = {}) {
+  if (!STRATEGIES.includes(strategy)) throw new Error("bad strategy");
+  const ps = smallFail(meds, midpoint), pb = bigFail(meds);
+  if (strategy === "big" || ((strategy === "rule" || strategy === "hybrid") && meds >= threshold))
+    return [big.cost, big.seconds, pb, 1, big.seconds];
+  if (strategy === "small" || strategy === "rule") return [small.cost, small.seconds, ps, 0, small.seconds];
+  const esc = ps * recall + (1 - ps) * falseAlarm;
+  return [small.cost + check.cost + esc * big.cost, small.seconds + check.seconds + esc * big.seconds,
+          ps * (1 - recall) + esc * pb, esc, small.seconds + check.seconds + big.seconds];
+}
+function route(strategy, kw = {}, mix = MEDS_MIX) {
+  const total = mix.reduce((a, b) => a + b, 0), acc = [0, 0, 0, 0];
+  mix.forEach((w, m) => routeOne(strategy, m, kw).slice(0, 4).forEach((v, i) => { acc[i] += w / total * v; }));
+  return { cost: acc[0], seconds: acc[1], bad: acc[2], toBig: acc[3], hardSeconds: routeOne(strategy, mix.length - 1, kw)[4] };
+}
+window.S2A = { routeOne, route, smallFail, bigFail };
+
+const NAMES = { small: "All small", big: "All big", rule: "Rule", cascade: "Cascade", hybrid: "Rule + cascade" };
+const COLOR = { small: "var(--small)", big: "var(--big)", rule: "var(--accent)", cascade: "var(--casc)", hybrid: "var(--hyb)" };
+let choice = "hybrid";
+
+function kw() {
+  const price = +$("price").value;
+  return { threshold: +$("thr").value, recall: +$("rec").value / 100, falseAlarm: +$("fa").value / 100,
+           big: { cost: price, seconds: bigSeconds(price) } };
+}
+// Bigger price usually means a bigger, slower model: a simple link so one slider moves both.
+const bigSeconds = (price) => +(2 + 0.4 * price).toFixed(1);
+
+function scatter(all) {
+  const W = 400, H = 300, L = 46, R = 14, T = 14, B = 36;
+  const xs = Object.values(all).map((r) => r.cost), ys = Object.values(all).map((r) => r.bad * 1000);
+  const xmax = Math.max(...xs) * 1.12, ymax = Math.max(...ys) * 1.15;
+  const x = (v) => L + v / xmax * (W - L - R), y = (v) => H - B - v / ymax * (H - T - B);
+  let s = "";
+  const xt = xmax > 20 ? 5 : xmax > 8 ? 2 : 1, yt = ymax > 200 ? 50 : ymax > 80 ? 20 : 10;
+  for (let v = 0; v <= xmax; v += xt) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H - B}" stroke="var(--line)" stroke-width=".6"/><text x="${x(v)}" y="${H - B + 14}" text-anchor="middle">${v}</text>`;
+  for (let v = 0; v <= ymax; v += yt) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  s += `<text x="${(W + L) / 2}" y="${H - 4}" text-anchor="middle">cost per request</text>`;
+  s += `<text transform="translate(12 ${(H - B + T) / 2}) rotate(-90)" text-anchor="middle">wrong notes per 1,000</text>`;
+  const pts = Object.entries(all).map(([n, r]) => ({ n, cx: x(r.cost), cy: y(r.bad * 1000) }));
+  // place labels, nudging any that would overlap
+  const placed = [];
+  for (const p of pts.sort((a, b) => a.cy - b.cy)) {
+    let ly = p.cy - 10, lx = p.cx, anchor = p.cx > W - 90 ? "end" : "start";
+    if (anchor === "start") lx += 9; else lx -= 9;
+    while (placed.some((q) => Math.abs(q.ly - ly) < 13 && Math.abs(q.lx - lx) < 80)) ly += 13;
+    placed.push({ lx, ly });
+    const on = p.n === choice;
+    s += `<g data-s="${p.n}" style="cursor:pointer"><circle cx="${p.cx}" cy="${p.cy}" r="${on ? 9 : 6}" fill="${COLOR[p.n]}" opacity="${on ? 1 : .75}" stroke="var(--bg)" stroke-width="2"/>
+          <text x="${lx}" y="${ly}" text-anchor="${anchor}" style="fill:var(--ink);font-size:12px;font-weight:${on ? 700 : 400}">${NAMES[p.n]}</text></g>`;
+  }
+  $("scatter").innerHTML = s;
+  for (const g of $("scatter").querySelectorAll("g[data-s]")) g.addEventListener("click", () => { choice = g.dataset.s; update(); });
+}
+
+function curve(k) {
+  const W = 400, H = 300, L = 40, R = 14, T = 14, B = 54;
+  const n = MEDS_MIX.length, bw = (W - L - R) / n;
+  const y = (v) => H - B - v * (H - T - B);
+  let s = "";
+  for (let v = 0; v <= 1; v += 0.25) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  const mixMax = Math.max(...MEDS_MIX);
+  for (let m = 0; m < n; m++) {
+    const x0 = L + m * bw;
+    const h = MEDS_MIX[m] / mixMax * 0.35;
+    s += `<rect x="${x0 + 3}" y="${y(h)}" width="${bw - 6}" height="${y(0) - y(h)}" fill="var(--line)" rx="2"><title>${Math.round(MEDS_MIX[m] * 100)}% of visits have ${m} medications</title></rect>`;
+    s += `<text x="${x0 + bw / 2}" y="${y(h) - 3}" text-anchor="middle" style="font-size:9px">${Math.round(MEDS_MIX[m] * 100)}%</text>`;
+    const [, , , pBig] = routeOne(choice, m, k);
+    const where = choice === "small" || (choice === "rule" && pBig === 0) ? "small"
+      : pBig === 1 ? "big" : "cascade";
+    const col = where === "small" ? "var(--small)" : where === "big" ? "var(--big)" : "var(--casc)";
+    s += `<rect x="${x0 + 2}" y="${H - B + 20}" width="${bw - 4}" height="10" rx="3" fill="${col}"><title>${m} meds: ${where}</title></rect>`;
+    s += `<text x="${x0 + bw / 2}" y="${H - B + 14}" text-anchor="middle">${m === n - 1 ? "10+" : m}</text>`;
+  }
+  const pts = [];
+  for (let m = 0; m < n; m++) pts.push(`${(L + m * bw + bw / 2).toFixed(1)},${y(smallFail(m)).toFixed(1)}`);
+  s += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for (let m = 0; m < n; m++) s += `<circle cx="${L + m * bw + bw / 2}" cy="${y(smallFail(m))}" r="3" fill="var(--warn)"><title>small model wrong on ${Math.round(smallFail(m) * 100)}% of ${m}-medication visits</title></circle>`;
+  const bpts = [];
+  for (let m = 0; m < n; m++) bpts.push(`${(L + m * bw + bw / 2).toFixed(1)},${y(bigFail(m)).toFixed(1)}`);
+  s += `<polyline points="${bpts.join(" ")}" fill="none" stroke="var(--big)" stroke-width="2.5" stroke-linejoin="round"><title>big model wrong: ${Math.round(bigFail(0) * 100)}–${Math.round(bigFail(n - 1) * 100)}%</title></polyline>`;
+  if (choice === "rule" || choice === "hybrid") {
+    const t = k.threshold;
+    if (t < n) { const xl = L + t * bw; s += `<line x1="${xl}" x2="${xl}" y1="${T}" y2="${H - B + 32}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${xl + (t > n - 3 ? -4 : 4)}" y="${y(0.62)}" text-anchor="${t > n - 3 ? "end" : "start"}" style="fill:var(--ink)">rule line</text>`; }
+  }
+  s += `<text x="${(W + L) / 2}" y="${H - 4}" text-anchor="middle">medications in the visit · bar below = where it goes</text>`;
+  $("curve").innerHTML = s;
+}
+
+function update() {
+  const k = kw();
+  $("thrV").textContent = k.threshold >= 11 ? "11 (never)" : k.threshold; $("recV").textContent = Math.round(k.recall * 100) + "%";
+  $("faV").textContent = Math.round(k.falseAlarm * 100) + "%"; $("priceV").textContent = k.big.cost; $("bigsV").textContent = k.big.seconds;
+  const usesRule = choice === "rule" || choice === "hybrid", usesCheck = choice === "cascade" || choice === "hybrid";
+  $("thrL").classList.toggle("off", !usesRule); $("recL").classList.toggle("off", !usesCheck); $("faL").classList.toggle("off", !usesCheck);
+  for (const b of document.querySelectorAll("#strategies button")) { b.classList.toggle("on", b.dataset.s === choice); b.setAttribute("aria-pressed", b.dataset.s === choice); }
+
+  const all = Object.fromEntries(STRATEGIES.map((s) => [s, route(s, k)]));
+  const r = all[choice];
+  $("cost").textContent = r.cost.toFixed(2); $("bad").textContent = (r.bad * 1000).toFixed(1);
+  $("wait").textContent = r.seconds.toFixed(1) + " s"; $("hard").textContent = r.hardSeconds.toFixed(1) + " s";
+  $("mCost").textContent = r.cost.toFixed(2); $("mBad").textContent = (r.bad * 1000).toFixed(1); $("mWait").textContent = r.seconds.toFixed(1) + " s";
+
+  const big = all.big, pctCost = Math.round(r.cost / big.cost * 100);
+  let v;
+  if (choice === "big") v = `<b>Safest, but every visit pays for it.</b> ${(big.bad * 1000).toFixed(1)} wrong per 1,000 at ${big.cost.toFixed(1)}× the small model's price, and every doctor waits ${big.seconds} s, even for a one-line visit. Compare <b>Rule + cascade</b>: ${(all.hybrid.bad * 1000).toFixed(1)} wrong per 1,000 at ${Math.round(all.hybrid.cost / big.cost * 100)}% of the cost.`;
+  else if (choice === "small") v = `<b>Cheap and fast, but wrong on ${(r.bad * 1000).toFixed(0)} notes in 1,000.</b> Fine for simple visits, as the curve shows; it falls apart from about five medications.`;
+  else if ((choice === "rule" || choice === "hybrid") && k.threshold >= 11) v = `<b>The rule line is off</b> (no visit has 11+ medications), so ${choice === "rule" ? "this is the same as <b>All small</b>" : "this is the same as a plain <b>Cascade</b>"}. Slide the line down to send hard visits straight to the big model.`;
+  else if (choice === "rule") v = `<b>${pctCost}% of all-big's cost, ${(r.bad * 1000).toFixed(1)} wrong per 1,000.</b> Simple and predictable. Visits just under the line go to the small model with no safety net; slide the line down to trade cost for fewer mistakes.`;
+  else if (choice === "cascade") v = `<b>${pctCost}% of all-big's cost, but only as good as its check.</b> The check misses ${Math.round((1 - k.recall) * 100)}% of wrong notes, so ${(r.bad * 1000).toFixed(1)} per 1,000 get through. And a hard visit that escalates waits ${r.hardSeconds.toFixed(1)} s: it pays for both models.`;
+  else v = `<b>${pctCost}% of all-big's cost, ${(r.bad * 1000).toFixed(1)} wrong per 1,000 (all-big: ${(big.bad * 1000).toFixed(1)}).</b> The rule sends obviously hard visits straight up, so they don't pay twice; the cascade handles the rest. The line and the check's catch rate come from your eval set.`;
+  $("verdict").innerHTML = v;
+
+  scatter(all); curve(k);
+  let t = "<tr><th>Strategy</th><th>Cost</th><th>Wrong per 1k</th><th>Avg wait</th><th>Worst wait</th><th>To big</th></tr>";
+  for (const [n, x] of Object.entries(all)) t += `<tr data-s="${n}" class="${n === choice ? "on" : ""}"><td>${NAMES[n]}</td><td>${x.cost.toFixed(2)}</td><td>${(x.bad * 1000).toFixed(1)}</td><td>${x.seconds.toFixed(1)} s</td><td>${x.hardSeconds.toFixed(1)} s</td><td>${Math.round(x.toBig * 100)}%</td></tr>`;
+  $("table").innerHTML = t;
+  for (const tr of $("table").querySelectorAll("tr[data-s]")) tr.addEventListener("click", () => { choice = tr.dataset.s; update(); });
+}
+
+for (const b of document.querySelectorAll("#strategies button")) b.addEventListener("click", () => { choice = b.dataset.s; update(); });
+for (const id of ["thr", "rec", "fa", "price"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
