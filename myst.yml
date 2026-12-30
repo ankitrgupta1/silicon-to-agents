@@ -44,6 +44,7 @@ project:
           children:
             - file: 04-architectures/transformer.md
             - file: 04-architectures/moe.md
+            - file: 04-architectures/efficient-attention.md
         - file: 05-training/training.md
           children:
             - file: 05-training/tiny-gpt.md
@@ -53,6 +54,7 @@ project:
             - file: 06-inference/kv-cache.md
             - file: 06-inference/inference-cost.md
             - file: 06-inference/request-lifecycle.md
+            - file: 06-inference/production.md
             - file: 06-inference/other-modalities.md
             - file: 06-inference/serving-engines.md
             - file: 06-inference/disaggregation.md
@@ -62,9 +64,16 @@ project:
           children:
             - file: 07-applications/prompting.md
             - file: 07-applications/rag.md
+            - file: 07-applications/context-engineering.md
+            - file: 07-applications/llmops.md
         - file: 08-agents/agents.md
           children:
             - file: 08-agents/agent-evals.md
+            - file: 08-agents/agent-loop.md
+            - file: 08-agents/mcp.md
+            - file: 08-agents/memory.md
+            - file: 08-agents/agent-skills.md
+            - file: 08-agents/multi-agent.md
         - file: cross-cutting/cross-cutting.md
     - title: Calculators & labs
       children:
@@ -81,6 +90,11 @@ project:
         - file: labs/prompting.ipynb
         - file: labs/rag.ipynb
         - file: labs/agent-evals.ipynb
+        - file: labs/multi-agent.ipynb
+        - file: labs/agent-skills.ipynb
+        - file: labs/memory.ipynb
+        - file: labs/mcp.ipynb
+        - file: labs/agent-loop.ipynb
     - file: CHANGELOG.md
 site:
   template: book-theme
