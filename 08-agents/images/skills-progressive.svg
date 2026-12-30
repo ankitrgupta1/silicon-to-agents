@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 760" width="480" height="760" role="img" aria-labelledby="t d">
+<title id="t">How an agent loads a skill: progressive disclosure</title>
+<desc id="d">Top: a shelf of six skills, showing only their names. The context below already holds the catalog of every skill's name and description. A task arrives: "Write a SOAP visit note for patient 42". All the spines light up at once, because the model reads every description together, then the clinical-note-soap spine is picked. Its instructions fly down into the context, then the one reference file the instructions point to. A meter shows about 620 tokens used, against about 1,300 if every skill were pasted into the prompt.</desc>
+<style>
+  :root { --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0;
+          --t1:#2f6feb; --t1s:#dbe7ff; --t2:#8250df; --t2s:#ece2ff; --t3:#1a7f37; --t3s:#d8f5df; --q:#bf3989; --spine:#eef1f4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d;
+            --t1:#4493f8; --t1s:#12264a; --t2:#ab7df8; --t2s:#2a1a4a; --t3:#3fb950; --t3s:#0f2d18; --q:#db61a2; --spine:#21262d; }
+  }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .h { font-size: 18px; font-weight: 700; }
+  .m { fill: var(--muted); }
+  .s { font-size: 14px; }
+  .b { font-weight: 600; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+  .anim { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .left { transform-box: fill-box; transform-origin: left center; }
+  .fb { transform-box: fill-box; transform-origin: center; }
+  /* Element styles are the final frame, so with motion off this is a complete still picture. */
+  .task { animation-name: task; }
+  @keyframes task { 0%, 6% { opacity: 0; transform: translateY(-10px) } 11% { opacity: 1; transform: none } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .scan { animation-name: scan; }
+  @keyframes scan { 0%, 13% { opacity: 0 } 16% { opacity: .35 } 25% { opacity: .35 } 29%, 100% { opacity: 0 } }
+  .pick { animation-name: pick; }
+  @keyframes pick { 0%, 25% { stroke-width: 0 } 30% { stroke-width: 4 } 96% { stroke-width: 4 } 100% { stroke-width: 0 } }
+  .fly { animation-name: fly; }
+  @keyframes fly { 0%, 33% { transform: translate(0, -436px) scale(.2, .14); opacity: 0 } 34% { opacity: 1 } 46% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .ref { animation-name: ref; }
+  @keyframes ref { 0%, 50% { fill-opacity: 0 } 54% { fill-opacity: .3 } 96% { fill-opacity: .3 } 100% { fill-opacity: 0 } }
+  .res { animation-name: res; }
+  @keyframes res { 0%, 55% { transform: translateY(-40px); opacity: 0 } 66% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .b1 { animation-name: b1; } @keyframes b1 { 0% { transform: scaleX(0) } 6% { transform: scaleX(1) } 100% { transform: scaleX(1) } }
+  .b2 { animation-name: b2; } @keyframes b2 { 0%, 40% { transform: scaleX(0) } 48% { transform: scaleX(1) } 96% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
+  .b3 { animation-name: b3; } @keyframes b3 { 0%, 60% { transform: scaleX(0) } 68% { transform: scaleX(1) } 96% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
+  .l1 { animation-name: l1; } @keyframes l1 { 0%, 4% { opacity: 0 } 7% { opacity: 1 } 38% { opacity: 1 } 41%, 100% { opacity: 0 } }
+  .l2 { animation-name: l2; } @keyframes l2 { 0%, 66% { opacity: 0 } 70% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .ghost { animation-name: ghost; } @keyframes ghost { 0%, 72% { opacity: 0 } 78% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } }
+</style>
+
+<rect width="480" height="760" fill="var(--bg)"/>
+
+<!-- the shelf -->
+<rect x="8" y="8" width="464" height="320" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="38">Installed skills: only the spines show</text>
+<text class="m s" x="26" y="60">name + one-line description, about 40 tokens each</text>
+<g>
+  <rect x="26" y="74" width="428" height="34" rx="7" fill="var(--spine)" stroke="var(--line)"/>
+  <rect x="26" y="114" width="428" height="34" rx="7" fill="var(--spine)" stroke="var(--line)"/>
+  <rect x="26" y="154" width="428" height="34" rx="7" fill="var(--spine)" stroke="var(--line)"/>
+  <rect x="26" y="194" width="428" height="34" rx="7" fill="var(--spine)" stroke="var(--line)"/>
+  <rect x="26" y="234" width="428" height="34" rx="7" fill="var(--spine)" stroke="var(--line)"/>
+  <rect x="26" y="274" width="428" height="34" rx="7" fill="var(--spine)" stroke="var(--line)"/>
+</g>
+<!-- the model reads every description at once, then picks one -->
+<g class="scan anim" style="opacity:0" fill="var(--q)">
+  <rect x="26" y="74" width="428" height="34" rx="7"/><rect x="26" y="114" width="428" height="34" rx="7"/>
+  <rect x="26" y="154" width="428" height="34" rx="7"/><rect x="26" y="194" width="428" height="34" rx="7"/>
+  <rect x="26" y="234" width="428" height="34" rx="7"/><rect x="26" y="274" width="428" height="34" rx="7"/>
+</g>
+<g><text class="mono" x="40" y="96">clinical-note-soap</text><text class="mono" x="40" y="136">discharge-summary</text><text class="mono" x="40" y="176">azure-deploy</text><text class="mono" x="40" y="216">pdf-forms</text><text class="mono" x="40" y="256">eval-runner</text><text class="mono" x="40" y="296">incident-postmortem</text></g>
+<rect class="pick anim" x="26" y="74" width="428" height="34" rx="7" fill="none" stroke="var(--q)" style="stroke-width:4"/>
+
+<g class="task anim">
+  <rect x="8" y="338" width="464" height="44" rx="12" fill="var(--bg)" stroke="var(--q)" stroke-width="2"/>
+  <text class="s" x="24" y="366"><tspan class="b">Task:</tspan> "Write a SOAP visit note for patient 42"</text>
+</g>
+
+<!-- the context -->
+<rect x="8" y="392" width="464" height="360" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="422">What's in the context</text>
+<rect x="26" y="434" width="428" height="40" rx="9" fill="var(--t1s)" stroke="var(--t1)"/>
+<text class="s b" x="40" y="459">1 · Catalog of all skills</text><text class="s m" x="440" y="459" text-anchor="end">always there</text>
+<g class="fly anim fb">
+  <rect x="26" y="484" width="428" height="122" rx="9" fill="var(--t2s)" stroke="var(--t2)"/>
+  <text class="s b" x="40" y="506">2 · clinical-note-soap/SKILL.md, on match</text>
+  <text class="s" x="40" y="528">1. Read the whole transcript first.</text>
+  <text class="s" x="40" y="548">2. Subjective, Objective, Assessment, Plan.</text>
+  <text class="s" x="40" y="568">7. Dose not in the transcript: "not stated".</text>
+  <rect class="ref anim" x="34" y="577" width="412" height="22" rx="5" fill="var(--t3)" style="fill-opacity:.3"/>
+  <text class="s" x="40" y="593">9. Abbreviations: references/abbreviations.md</text>
+</g>
+<g class="res anim">
+  <rect x="26" y="616" width="428" height="40" rx="9" fill="var(--t3s)" stroke="var(--t3)"/>
+  <text class="s b" x="40" y="641">3 · abbreviations.md, read because it was named</text>
+</g>
+
+<!-- meter: 428 px = 1,307 tokens (every skill pasted in) -->
+<text class="s b" x="26" y="682">Context used</text>
+<rect x="26" y="690" width="428" height="20" rx="5" fill="var(--bg)" stroke="var(--line)"/>
+<rect class="b1 anim left" x="26" y="690" width="78" height="20" fill="var(--t1)"/>
+<rect class="b2 anim left" x="104" y="690" width="91" height="20" fill="var(--t2)"/>
+<rect class="b3 anim left" x="195" y="690" width="34" height="20" fill="var(--t3)"/>
+<text class="l1 anim s b" x="112" y="705" style="opacity:0">≈ 240 tokens: catalog only</text>
+<text class="l2 anim s b" x="238" y="705">≈ 620 tokens</text>
+<g class="ghost anim">
+  <rect x="26" y="718" width="428" height="20" rx="5" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"/>
+  <text class="s m" x="240" y="733" text-anchor="middle">every skill pasted into the prompt: ≈ 1,300</text>
+</g>
+</svg>
