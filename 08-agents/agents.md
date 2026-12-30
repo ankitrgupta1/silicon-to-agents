@@ -15,7 +15,7 @@ Models that act: calling tools, planning, remembering and working with other age
 | [Multi-agent systems and A2A](multi-agent.md) | Lead and helpers, pipelines, handoffs, one writer, A2A between organisations | **draft** |
 | Frameworks | Patterns first, then frameworks (Agents SDKs, LangGraph, smolagents, others) | planned |
 | [Agent evals](agent-evals.md) | Grading the result and the path, pass@k vs pass^k, cost per task | **draft** |
-| Agent security | Prompt injection, permissions, sandboxing, human in the loop | planned |
+| [Agent security](agent-security.md) | Prompt injection, the lethal trifecta, layered defences, least access, sandboxing, approval fatigue | **draft** |
 
 ## Start here
 
