@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent loop, lap by lap · silicon-to-agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0;
+    --model: #8250df; --model-soft: #ece2ff; --code: #2f6feb; --code-soft: #dbe7ff;
+    --ok: #1a7f37; --ok-soft: #d8f5df; --warn: #bf8700; --warn-soft: #fff1c2; --bad: #cf222e; --bad-soft: #ffebe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --model: #ab7df8; --model-soft: #2a1a4a; --code: #4493f8; --code-soft: #12264a;
+      --ok: #3fb950; --ok-soft: #0f2d18; --warn: #d29922; --warn-soft: #3a2a07; --bad: #f85149; --bad-soft: #3c1618;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (min-width: 720px) { .scenarios { grid-template-columns: repeat(6, 1fr); } }
+  .scenarios button { font: inherit; font-size: 13.5px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+                      border-radius: 12px; padding: 8px 10px; cursor: pointer; line-height: 1.3; }
+  .scenarios button.on { border-color: var(--code); box-shadow: 0 0 0 1px var(--code); }
+  button:focus-visible { outline: 2px solid var(--code); outline-offset: 2px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .controls button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  .controls button.primary { background: var(--code); border-color: var(--code); color: #fff; }
+  .controls button:disabled { opacity: .45; cursor: default; }
+  .counters { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .counters b { color: var(--ink); }
+  .counters .hit b { color: var(--bad); }
+  .narr { font-size: 16px; margin: 12px 0 0; min-height: 52px; }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 780px) { .layout { grid-template-columns: 1fr 1fr; } }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-size: 12.5px; }
+  .msg { border: 1px solid var(--line); border-left-width: 5px; border-radius: 10px; padding: 7px 10px; margin-bottom: 7px; background: var(--bg); font-size: 13.5px; }
+  .msg .r { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 12px; margin-right: 6px; }
+  .msg.model { border-left-color: var(--model); }
+  .msg.tool { border-left-color: var(--code); }
+  .msg.err { border-left-color: var(--bad); background: var(--bad-soft); }
+  .msg.check { border-left-color: var(--warn); background: var(--warn-soft); }
+  .msg.start { border-left-color: var(--line); }
+  .msg.latest { box-shadow: 0 0 0 2px var(--code); }
+  .msg pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .outcome { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-weight: 600; }
+  .outcome.ok { background: var(--ok-soft); color: var(--ok); }
+  .outcome.warn { background: var(--warn-soft); color: var(--warn); }
+  .outcome.bad { background: var(--bad-soft); color: var(--bad); }
+  .list { max-height: 520px; overflow-y: auto; }
+  @media (max-width: 779px) { .list { max-height: 320px; } }
+  .hint { font-size: 12px; color: var(--muted); }
+  .note { color: var(--muted); font-size: 13px; }
+  @media (prefers-reduced-motion: no-preference) { .msg.latest { transition: box-shadow .2s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The agent loop, lap by lap</h1>
+  <p class="sub">A doctor asks for the note from patient 42's visit. Pick what happens, then step through: what the model asks for, what your code does, and when the loop stops. The model only ever proposes; your code runs the tools, checks the answer and enforces the caps.</p>
+
+  <section class="card">
+    <h2>What happens this time</h2>
+    <div class="scenarios" id="scenarios"></div>
+    <div class="controls">
+      <button id="prev">Back</button>
+      <button id="next" class="primary">Next</button>
+      <button id="end">Skip to end</button>
+      <span class="hint">or ← → keys</span>
+      <div class="counters"><span id="lapC">model calls <b id="lap"></b></span><span id="fixC">fix laps <b id="fix"></b></span></div>
+    </div>
+    <p class="narr" id="narr"></p>
+  </section>
+
+  <div class="layout">
+    <section class="card">
+      <h2>Where we are in the loop</h2>
+      <svg id="loop" viewBox="0 0 420 436" role="img" aria-label="The agent loop with the current step highlighted"></svg>
+    </section>
+    <section class="card">
+      <h2>The message list</h2>
+      <div class="list" id="list"></div>
+      <div id="outcome"></div>
+    </section>
+  </div>
+  <p class="note">The runs are generated by <code>s2a.agent.clinical_demo()</code> (the real loop with scripted model replies) and checked against it. Caps here: 6 model calls, 2 fix laps; the database tool is retried twice by code before the model hears about it.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DATA = /*DATA*/{"runs":{"happy":{"messages":[{"role":"system","content":"You write clinical notes. Never invent patient data. If a tool fails, say so."},{"role":"user","content":"Write the note for patient 42's visit on 10 Dec."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","name":"get_transcript","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_1","content":"Patient 42, 10 Dec 2026. Sore throat for 4 days, fever. Allergic to penicillin. Doctor prescribes azithromycin 500 mg once daily for 3 days."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_2","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_2","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":"Subjective: sore throat 4 days, fever. Allergy: penicillin.\nPlan: azithromycin 500 mg once daily for 3 days."}],"stopped_because":"answered","steps":3,"fixes":0,"problems":[]},"fix":{"messages":[{"role":"system","content":"You write clinical notes. Never invent patient data. If a tool fails, say so."},{"role":"user","content":"Write the note for patient 42's visit on 10 Dec."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","name":"get_transcript","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_1","content":"Patient 42, 10 Dec 2026. Sore throat for 4 days, fever. Allergic to penicillin. Doctor prescribes azithromycin 500 mg once daily for 3 days."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_2","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_2","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":"Subjective: sore throat 4 days, fever. Allergy: penicillin.\nPlan: azithromycin once daily for 3 days."},{"role":"user","content":"Your answer failed 1 check:\n1. azithromycin has no dose. The medication list says 500 mg.\nFix these using only the information you have. If something isn't there, say so; don't invent it."},{"role":"assistant","content":"Subjective: sore throat 4 days, fever. Allergy: penicillin.\nPlan: azithromycin 500 mg once daily for 3 days."}],"stopped_because":"answered","steps":4,"fixes":1,"problems":[]},"flag":{"messages":[{"role":"system","content":"You write clinical notes. Never invent patient data. If a tool fails, say so."},{"role":"user","content":"Write the note for patient 42's visit on 10 Dec."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","name":"get_transcript","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_1","content":"Patient 42, 10 Dec 2026. Sore throat for 4 days, fever. Allergic to penicillin. Doctor prescribes azithromycin 500 mg once daily for 3 days."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_2","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_2","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":"Subjective: sore throat 4 days, fever.\nPlan: azithromycin once daily for 3 days."},{"role":"user","content":"Your answer failed 2 checks:\n1. azithromycin has no dose. The medication list says 500 mg.\n2. The penicillin allergy in the transcript is missing.\nFix these using only the information you have. If something isn't there, say so; don't invent it."},{"role":"assistant","content":"Subjective: sore throat 4 days, fever.\nPlan: azithromycin once daily for 3 days."},{"role":"user","content":"Your answer failed 2 checks:\n1. azithromycin has no dose. The medication list says 500 mg.\n2. The penicillin allergy in the transcript is missing.\nFix these using only the information you have. If something isn't there, say so; don't invent it."},{"role":"assistant","content":"Subjective: sore throat 4 days, fever.\nPlan: azithromycin once daily for 3 days."}],"stopped_because":"flagged","steps":5,"fixes":2,"problems":["azithromycin has no dose. The medication list says 500 mg.","The penicillin allergy in the transcript is missing."]},"db_down":{"messages":[{"role":"system","content":"You write clinical notes. Never invent patient data. If a tool fails, say so."},{"role":"user","content":"Write the note for patient 42's visit on 10 Dec."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","name":"get_transcript","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_1","content":"Error: get_transcript failed (ConnectionError: patient database unavailable) after 3 tries. Don't guess the visit; tell the doctor the transcript is unavailable."},{"role":"assistant","content":"I couldn't fetch patient 42's transcript (database unavailable), so I haven't written the note. Please try again shortly."}],"stopped_because":"flagged","steps":2,"fixes":0,"problems":["No note was written. Nothing to fix by retrying; show the doctor why."]},"never_stops":{"messages":[{"role":"system","content":"You write clinical notes. Never invent patient data. If a tool fails, say so."},{"role":"user","content":"Write the note for patient 42's visit on 10 Dec."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","name":"get_transcript","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_1","content":"Patient 42, 10 Dec 2026. Sore throat for 4 days, fever. Allergic to penicillin. Doctor prescribes azithromycin 500 mg once daily for 3 days."},{"role":"assistant","content":null,"tool_calls":[{"id":"call_2","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_2","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_3","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_3","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_4","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_4","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_5","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_5","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_6","name":"get_medications","arguments":{"patient_id":42}}]},{"role":"tool","tool_call_id":"call_6","content":"[{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"}],"stopped_because":"max_steps","steps":6,"fixes":0,"problems":[]},"workflow":{"messages":[{"role":"system","content":"You write clinical notes. Never invent patient data. If a tool fails, say so."},{"role":"user","content":"Write the clinical note.\nTranscript: Patient 42, 10 Dec 2026. Sore throat for 4 days, fever. Allergic to penicillin. Doctor prescribes azithromycin 500 mg once daily for 3 days.\nMedications: [{\"drug\": \"azithromycin\", \"dose\": \"500 mg\", \"frequency\": \"once daily\", \"days\": 3}]"},{"role":"assistant","content":"Subjective: sore throat 4 days, fever. Allergy: penicillin.\nPlan: azithromycin once daily for 3 days."},{"role":"user","content":"Your answer failed 1 check:\n1. azithromycin has no dose. The medication list says 500 mg.\nFix these using only the information you have. If something isn't there, say so; don't invent it."},{"role":"assistant","content":"Subjective: sore throat 4 days, fever. Allergy: penicillin.\nPlan: azithromycin 500 mg once daily for 3 days."}],"stopped_because":"answered","steps":2,"fixes":1,"problems":[]}},"names":{"happy":"Everything works","fix":"Model forgets the dose","flag":"Model keeps getting it wrong","db_down":"Database is down","never_stops":"Model never says done","workflow":"Workflow instead of agent"},"max_steps":6,"max_fixes":2}/*END*/;
+window.S2A = { DATA };
+
+const BLURB = {
+  happy: "The model fetches what it needs, writes the note, and it passes the check.",
+  fix: "The note passes code review except one thing: a drug with no dose.",
+  flag: "The model keeps leaving out the dose and the allergy.",
+  db_down: "The patient database is down when the model asks for the transcript.",
+  never_stops: "The model keeps calling tools and never answers.",
+  workflow: "Your code fetches the transcript and meds itself; the model makes one call, no tools.",
+};
+
+let scenario = "fix", step = 0, events = [];
+
+function isFeedback(m) { return m.role === "user" && m.content.startsWith("Your answer failed"); }
+
+function buildEvents(run) {
+  const ev = [];
+  const msgs = run.messages;
+  const first = msgs.findIndex((m) => m.role === "user");
+  let lap = 0, fixes = 0;
+  ev.push({ node: scenario === "workflow" ? "fetch" : "start", upto: first, lap, fixes,
+    text: scenario === "workflow"
+      ? "<b>Workflow:</b> your code already knows the steps, so it fetches the transcript and medications itself and puts them in the prompt. No tools for the model."
+      : "<b>Start.</b> The app sends the system rule (\"never invent patient data\"), the doctor's request and the tool menu." });
+  for (let i = first + 1; i < msgs.length; i++) {
+    const m = msgs[i];
+    if (m.role === "assistant" && m.tool_calls) {
+      lap++;
+      const c = m.tool_calls[0];
+      ev.push({ node: "model", upto: i, lap, fixes, text: `<b>Model call ${lap}.</b> It asks for <code>${c.name}(${JSON.stringify(c.arguments)})</code>: finish_reason is <b>tool_calls</b>, so the loop keeps going.` });
+    } else if (m.role === "tool") {
+      const err = m.content.startsWith("Error");
+      ev.push({ node: "tools", upto: i, lap, fixes, err,
+        text: err ? "<b>Your code runs the tool, and it fails.</b> Code already retried the blips itself; now it tells the model <i>specifically</i> what failed and what to do (\"don't guess\"), in a tool message with the same id."
+                  : "<b>Your code runs the tool</b> and adds the result as a tool message with the same id. Back to the model." });
+    } else if (m.role === "assistant") {
+      lap++;
+      const next = msgs[i + 1];
+      ev.push({ node: "model", upto: i, lap, fixes, text: `<b>Model call ${lap}.</b> Plain text, finish_reason is <b>stop</b>: the model thinks it's done.` });
+      if (next && isFeedback(next)) {
+        const failed = next.content.split("\n").filter((l) => /^\d+\./.test(l)).map((l) => l.replace(/^\d+\.\s*/, "").split(".")[0]);
+        ev.push({ node: "check_fail", upto: i, lap, fixes, text: `<b>Exit check fails:</b> ${failed.join("; ")}. Code rules (doses) and a judge (allergy kept) look at the note before anyone sees it.` });
+      } else if (run.stopped_because === "flagged" && i === msgs.length - 1) ev.push({ node: "flag", upto: i, lap, fixes,
+        text: run.fixes ? `<b>Still failing after ${run.fixes} fix laps.</b> Stop looping. Show the note with the problems flagged, so the doctor checks before signing.`
+                        : `<b>Exit check: no note was written.</b> Retrying can't fix a database outage, so code doesn't loop: it shows the doctor why, flagged. Code never trusts "I couldn't" or "done" without checking.` });
+      else ev.push({ node: "done", upto: i, lap, fixes, text: "<b>Exit check passes.</b> Now the doctor sees the note." });
+    } else if (isFeedback(m)) {
+      fixes++;
+      ev.push({ node: "feedback", upto: i, lap, fixes, text: `<b>Fix lap ${fixes}.</b> Code adds one message saying exactly what failed and what to do, then calls the model again. A bare "try again" would get the same note back.` });
+    }
+  }
+  if (run.stopped_because === "max_steps") ev.push({ node: "cap", upto: msgs.length - 1, lap, fixes, text: `<b>Lap cap reached (${DATA.max_steps} model calls).</b> The model never said done; your code stops it so it can't loop forever and run up the bill.` });
+  return ev;
+}
+
+const NODES = {
+  start: [150, 14, 120, 40, "Request + tools", "--line"],
+  fetch: [150, 14, 120, 40, "Code fetches data", "--code"],
+  model: [140, 84, 140, 44, "Call the model", "--model"],
+  decide: [160, 160, 100, 40, "finish_reason?", "--line"],
+  tools: [4, 160, 104, 40, "Code runs tools", "--code"],
+  check: [150, 236, 120, 40, "Exit check", "--warn"],
+  feedback: [296, 236, 118, 40, "Specific feedback", "--warn"],
+  done: [150, 318, 120, 40, "Doctor sees note", "--ok"],
+  flag: [298, 318, 114, 40, "Flag for doctor", "--warn"],
+  cap: [300, 14, 112, 40, "Stop: lap cap", "--bad"],
+};
+const ACTIVE = { start: ["start"], fetch: ["fetch"], model: ["model", "decide"], tools: ["tools"], check_fail: ["check"], feedback: ["feedback"],
+                 done: ["check", "done"], flag: ["check", "flag"], cap: ["cap"] };
+
+function drawLoop(ev) {
+  const on = new Set(ACTIVE[ev.node] || []);
+  const err = ev.err;
+  const box = (k) => {
+    const [x, y, w, h, label, col] = NODES[k];
+    if (k === "start" && scenario === "workflow") return "";
+    if (k === "fetch" && scenario !== "workflow") return "";
+    const a = on.has(k), bad = a && ((k === "tools" && err) || (k === "check" && ev.node === "check_fail"));
+    const stroke = bad ? "var(--bad)" : `var(${col})`;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${a ? (bad ? "var(--bad-soft)" : "var(--card)") : "var(--bg)"}" stroke="${stroke}" stroke-width="${a ? 3 : 1.2}"/>
+            <text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" style="fill:var(--ink);font-weight:${a ? 700 : 500}">${label}</text>`;
+  };
+  const arrow = (d, label, lx, ly, hot) => `<path d="${d}" fill="none" stroke="${hot ? "var(--ink)" : "var(--line)"}" stroke-width="${hot ? 2 : 1.4}" marker-end="url(#ah${hot ? "h" : ""})"/>` +
+    (label ? `<text x="${lx}" y="${ly}" text-anchor="middle" style="fill:var(--muted);font-size:10.5px">${label}</text>` : "");
+  const n = ev.node;
+  let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+           <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  s += arrow("M210 54 V82", "", 0, 0, n === "start" || n === "fetch");
+  s += arrow("M210 128 V158", "", 0, 0, n === "model");
+  s += arrow("M160 180 H110", "tool_calls", 135, 174, n === "tools");
+  s += arrow("M56 160 V140 Q56 106 138 106", "", 0, 0, n === "tools");
+  s += arrow("M210 200 V234", "stop", 226, 222, ["check_fail", "done", "flag"].includes(n));
+  s += arrow("M270 256 H296", "fail", 283, 248, n === "check_fail" || n === "feedback");
+  s += arrow("M355 236 V106 H282", "", 0, 0, n === "feedback");
+  s += arrow("M210 276 V316", "pass", 226, 300, n === "done");
+  s += arrow("M355 276 V316", "fix cap hit", 386, 300, n === "flag");
+  s += arrow("M266 84 Q300 70 330 56", "cap hit", 312, 80, n === "cap");
+  for (const k of Object.keys(NODES)) s += box(k);
+  if (scenario === "workflow") {
+    s += `<rect x="0" y="150" width="126" height="60" fill="var(--card)" opacity=".8"/>`;
+    s += `<text x="62" y="236" text-anchor="middle" style="fill:var(--muted);font-size:11px">no tools: code</text><text x="62" y="250" text-anchor="middle" style="fill:var(--muted);font-size:11px">fixed the steps</text>`;
+  }
+  if (ev.err) {
+    const tries = +((DATA.runs[scenario].messages[ev.upto].content.match(/after (\d+) tries/) || [0, 1])[1]);
+    s += `<text x="56" y="222" text-anchor="middle" style="fill:var(--bad);font-size:11.5px;font-weight:600">${Array.from({ length: tries }, (_, i) => `try ${i + 1} ✗`).join(" ")}</text>`;
+  }
+  s += `<text x="210" y="392" text-anchor="middle" style="fill:var(--muted);font-size:11.5px">Caps, in code: ${DATA.max_steps} model calls, ${DATA.max_fixes} fix laps.</text>`;
+  s += `<text x="210" y="410" text-anchor="middle" style="fill:var(--muted);font-size:11.5px">Purple: the model decides · blue, amber: your code decides</text>`;
+  s += `<text x="210" y="426" text-anchor="middle" style="fill:var(--muted);font-size:11.5px">Green: shown to the doctor · red: stopped</text>`;
+  $("loop").innerHTML = s;
+}
+
+function esc(t) { return t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function renderList(run, upto) {
+  const msgs = run.messages.slice(0, upto + 1);
+  $("list").innerHTML = msgs.map((m, i) => {
+    let cls = "start", role = m.role, body = m.content || "";
+    if (m.role === "assistant" && m.tool_calls) { cls = "model"; body = m.tool_calls.map((c) => `${c.name}(${JSON.stringify(c.arguments)})  id ${c.id}`).join("\n"); role = "assistant · tool call"; }
+    else if (m.role === "assistant") { cls = "model"; role = "assistant · answer"; }
+    else if (m.role === "tool") { cls = m.content.startsWith("Error") ? "err" : "tool"; role = `tool · ${m.tool_call_id}`; }
+    else if (isFeedback(m)) { cls = "check"; role = "user · from the exit check"; }
+    return `<div class="msg ${cls} ${i === upto ? "latest" : ""}"><span class="r">${role}</span><pre>${esc(body)}</pre></div>`;
+  }).join("");
+  const list = $("list"); list.scrollTop = list.scrollHeight;     // scroll the list, not the page
+}
+
+function render() {
+  const run = DATA.runs[scenario], ev = events[step];
+  drawLoop(ev); renderList(run, ev.upto);
+  $("narr").innerHTML = ev.text;
+  $("lap").textContent = `${ev.lap} / ${DATA.max_steps}`; $("fix").textContent = `${ev.fixes} / ${DATA.max_fixes}`;
+  $("lapC").classList.toggle("hit", ev.node === "cap"); $("fixC").classList.toggle("hit", ev.node === "flag");
+  $("prev").disabled = step === 0; $("next").disabled = $("end").disabled = step === events.length - 1;
+  const done = step === events.length - 1;
+  const o = { answered: ["ok", "Outcome: the doctor sees a note that passed the checks."], flagged: ["warn", "Outcome: note shown with its problems flagged for the doctor."],
+              max_steps: ["bad", "Outcome: stopped by the lap cap. Nothing shown; log it and alert someone."] }[run.stopped_because];
+  const out = scenario === "db_down" ? ["warn", "Outcome: no note, flagged. The doctor sees why (the transcript was unavailable); nothing was made up."] : o;
+  $("outcome").innerHTML = done ? `<div class="outcome ${out[0]}">${out[1]}</div>` : "";
+}
+
+function pick(s) {
+  scenario = s; step = 0; events = buildEvents(DATA.runs[s]);
+  for (const b of $("scenarios").children) { b.classList.toggle("on", b.dataset.s === s); b.setAttribute("aria-pressed", b.dataset.s === s); }
+  render();
+}
+$("scenarios").innerHTML = Object.entries(DATA.names).map(([k, v]) => `<button data-s="${k}" title="${BLURB[k]}">${v}</button>`).join("");
+for (const b of $("scenarios").children) b.addEventListener("click", () => pick(b.dataset.s));
+$("next").onclick = () => { if (step < events.length - 1) { step++; render(); if (step === events.length - 1) $("prev").focus(); } };
+$("prev").onclick = () => { if (step > 0) { step--; render(); } };
+$("end").onclick = () => { step = events.length - 1; render(); $("prev").focus(); };
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
+window.S2A.buildEvents = (s) => { scenario = s; return buildEvents(DATA.runs[s]); };
+pick("fix");
+</script>
+</body>
+</html>
