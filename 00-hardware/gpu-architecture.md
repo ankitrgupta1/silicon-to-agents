@@ -50,7 +50,7 @@ flowchart LR
 
 *The H100's memory hierarchy, from tiny and fast to big and slow. Fast kernels keep data as far left as they can.*
 
-Fast kernels such as FlashAttention keep tiles in registers and shared memory and make as few trips to HBM as possible (see [Kernels, fusion and compilers](../01-systems/systems.md)).
+Fast kernels such as FlashAttention keep tiles in registers and shared memory and make as few trips to HBM as possible (see [Kernels, fusion and compilers](../01-systems/kernels-and-compilers.md)).
 
 ### Generations
 
@@ -80,7 +80,7 @@ flowchart LR
 
 ### Why FP4 needed new silicon
 
-A tensor core is fixed hardware built for particular number formats. Hopper's support FP16, BF16, FP8 and INT8 but not FP4, so 4-bit weights on Hopper must be converted up before multiplying: you save memory but get no extra speed. A 4-bit multiplier is a small, simple circuit; the harder parts are the extras (reading and applying a scale for every 16 values, accumulating at higher precision) and the bet of spending chip area before research showed block-scaled 4-bit models kept their quality. Hardware and model research move together (see [Quantization](../06-inference/inference.md)).
+A tensor core is fixed hardware built for particular number formats. Hopper's support FP16, BF16, FP8 and INT8 but not FP4, so 4-bit weights on Hopper must be converted up before multiplying: you save memory but get no extra speed. A 4-bit multiplier is a small, simple circuit; the harder parts are the extras (reading and applying a scale for every 16 values, accumulating at higher precision) and the bet of spending chip area before research showed block-scaled 4-bit models kept their quality. Hardware and model research move together (see [Quantization](../06-inference/quantization.md)).
 
 ### Instances: how you rent GPUs
 

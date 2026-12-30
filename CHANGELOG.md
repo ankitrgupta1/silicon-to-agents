@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Pictures for the last four pages without one: [the transformer block](04-architectures/transformer.md), a recorded [tiny GPT](05-training/tiny-gpt.md) training run with samples, the [chat template](07-applications/prompting.md), and [RAG](07-applications/rag.md) from question to cited answer.
 - Pictures for the four Prerequisites pages: a [matrix product](prereqs/linear-algebra.md) entry by entry and what LoRA trains, [cross-entropy](prereqs/probability.md) as a floor plus an excess, [backprop](prereqs/backprop.md) on the worked example, and the five-line [training loop](prereqs/pytorch.md) on a one-weight model.
 - Pictures for the four Foundations pages: [tokenization](03-foundations/tokenization.md) (a tokenizer learning its merges), [embeddings and positions](03-foundations/embeddings-positions.md) (RoPE dials and the embedding lookup), [attention](03-foundations/attention.md) (one word's scores, shares and blend) and the [objective](03-foundations/lm-objective.md) (guess, see, pay), plus `s2a.attention` and an [attention widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html).
 - Animated diagrams, batch 6, and the last five placed on their pages: [one tool call](07-applications/context-engineering.md), [the LLMOps request path](07-applications/llmops.md), [the agent loop](08-agents/agent-loop.md), [MCP over the wire](08-agents/mcp.md) and [A2A](08-agents/multi-agent.md).
@@ -86,5 +87,6 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Fixed
 
+- About twenty links that opened a layer overview now open the page they name (for example, disaggregation and the roofline).
 - Site rendering: diagram labels were cut off at the bottom on every page because the article's line spacing leaked into them; wide diagrams now keep a readable size on phones and scroll sideways; the stack explorer keeps your place when you switch theme; four pages no longer slide sideways on phones.
 

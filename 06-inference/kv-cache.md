@@ -81,7 +81,7 @@ How MLA, sliding windows and hybrids work, and which models use them: [Efficient
 | **Prefix caching** | Reuse the cache for shared prompt prefixes (system prompts, tool definitions, documents) across requests | Only helps when prefixes repeat exactly |
 | **Eviction / windows** | Keep only recent tokens plus a few "attention sink" tokens (StreamingLLM), or drop low-importance tokens (H2O) | Loses information; risky for retrieval-heavy tasks |
 | **Offloading** | Move cold cache blocks to CPU memory or SSD and bring them back when needed (e.g. LMCache) | Transfer latency |
-| **Disaggregated serving** | Run prefill and decode on different GPUs and ship the cache between them | Network cost; see [Inference](inference.md) |
+| **Disaggregated serving** | Run prefill and decode on different GPUs and ship the cache between them | Network cost; see [Disaggregated serving](disaggregation.md) |
 
 **Connection you see as a user:** API "prompt caching" discounts are prefix caching made visible. The provider keeps your repeated prefix's KV cache around, so it doesn't recompute it.
 

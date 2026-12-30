@@ -50,11 +50,11 @@ Split the layers into contiguous **stages**, one per GPU or group of GPUs, and p
 
 ### Expert parallelism (EP)
 
-In a mixture-of-experts (see [04 · Architectures](../04-architectures/architectures.md)) model, place different experts on different GPUs. After the router picks experts for each token, an **all-to-all** sends each token to the GPUs that hold its experts and brings the results back. Attention can be replicated or tensor-parallel. With 256 experts on 8 GPUs, each GPU holds 32 *whole* experts (not slices), plus its KV cache and a copy or shard of the shared attention. There are two all-to-alls per MoE layer: one to send tokens out to their experts, one to bring the results back.
+In a [mixture-of-experts](../04-architectures/moe.md) model, place different experts on different GPUs. After the router picks experts for each token, an **all-to-all** sends each token to the GPUs that hold its experts and brings the results back. Attention can be replicated or tensor-parallel. With 256 experts on 8 GPUs, each GPU holds 32 *whole* experts (not slices), plus its KV cache and a copy or shard of the shared attention. There are two all-to-alls per MoE layer: one to send tokens out to their experts, one to bring the results back.
 
 **Why EP is for throughput and TP for latency.** TP splits the *work* on each token, so each token finishes sooner. EP splits the *storage*: each GPU holds only its share of the experts, leaving lots of memory for KV cache and therefore very large batches. It doesn't make a single token faster, since each expert still runs whole on one GPU and tokens have to travel between GPUs.
 
-**Hot experts.** If the router keeps choosing experts that happen to sit on one GPU, that GPU becomes the bottleneck and every other GPU waits for it before the layer can finish. Besides training-time load balancing (see the MoE topic in [04 · Architectures](../04-architectures/architectures.md)), serving systems replicate the busiest experts onto other GPUs. DeepSeek's open-source [Expert Parallelism Load Balancer (EPLB)](https://github.com/deepseek-ai/eplb) duplicates heavily loaded experts and packs the copies across GPUs, and tries to keep experts of the same group on the same node to cut inter-node traffic.
+**Hot experts.** If the router keeps choosing experts that happen to sit on one GPU, that GPU becomes the bottleneck and every other GPU waits for it before the layer can finish. Besides training-time load balancing (see [Mixture of experts](../04-architectures/moe.md)), serving systems replicate the busiest experts onto other GPUs. DeepSeek's open-source [Expert Parallelism Load Balancer (EPLB)](https://github.com/deepseek-ai/eplb) duplicates heavily loaded experts and packs the copies across GPUs, and tries to keep experts of the same group on the same node to cut inter-node traffic.
 
 ![Animated: a router sends four tokens, A to D, each to the two GPUs that hold its chosen experts (an all-to-all); the GPUs run their jobs and send the results back to be combined. First the jobs are spread evenly, two per GPU, and all GPUs finish together. Then popular experts all sit on GPU 0, which gets four jobs while the other GPUs wait, so the layer takes twice as long. Finally copies of the busy experts on quieter GPUs (as EPLB does) even it out again](images/expert-parallel.svg)
 
@@ -165,7 +165,7 @@ Lab notebook: planned.
 ## Current consensus (as of 2026-12)
 
 - TP within a node over NVLink for latency; PP or EP across nodes; replicas for traffic.
-- Large MoE models are served with wide expert parallelism, often combined with [disaggregated](../06-inference/inference.md) prefill and decode.
+- Large MoE models are served with wide expert parallelism, often combined with [disaggregated](../06-inference/disaggregation.md) prefill and decode.
 - Serving engines (vLLM, SGLang, TensorRT-LLM) expose TP, PP and EP as configuration options.
 
 ## What changed

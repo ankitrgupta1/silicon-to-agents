@@ -6,7 +6,7 @@ pathways: [fundamentals, practitioner]
 level: intermediate
 prereqs: [architectures.transformer, foundations.lm-objective, prereqs.python-pytorch]
 status: stable
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 Training is a loop: show the model a batch of text, measure how badly it predicted each next token, work out how every weight contributed to that error (**backpropagation**), and nudge each weight a little in the direction that reduces it (**gradient descent**). Repeat a few thousand times and a model with random weights starts producing text that looks like its training data. The same loop, scaled up enormously, trains every LLM.
+
+![Animated: the held-out loss of a tiny GPT falls from 4.20 to 1.58 over 2,000 training steps while its samples change. At step 0 it writes random symbols. At 100, word-like strings. At 250, short real words. At 500 and 1,000, a character's name, a colon and a line of speech. At 2,000, verse-like lines that still don't mean much.](images/tiny-gpt.svg)
+
+*A real run of the lab below, recorded with [`tools/record_tiny_run.py`](../tools/record_tiny_run.py): 742,784 parameters, Shakespeare, about four minutes on two CPU cores. Your samples will differ in the details.*
 
 ## Intuition
 
@@ -92,6 +96,7 @@ The loop stays the same. What grows around it:
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added a recorded training run: the loss curve with samples at six points.
 
 ## Open questions
 

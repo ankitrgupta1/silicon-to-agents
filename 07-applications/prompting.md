@@ -6,7 +6,7 @@ pathways: [fundamentals, builder]
 level: intro
 prereqs: [foundations.lm-objective, foundations.tokenization]
 status: evolving
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-30
 review_every_days: 120
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 120
 ## TL;DR
 
 A prompt is the text a model continues. A chat API turns your messages into one string with special markers and leaves the assistant's turn open; the model predicts what comes next. Good prompts are **clear, specific and well structured**, show **examples** of what you want, and give the model room to **reason** when the task needs it. When the output must follow a format, don't just ask: use **structured outputs**, which make invalid output impossible. And because every request re-sends the prompt, **prompt caching** and the **context budget** decide much of an app's cost and speed.
+
+![Animated: a system message and a user message are joined into one string with special markers, ending in an open assistant turn. The model continues the string with “negative” and an end marker, and the app reads that back as the assistant's message.](images/chat-template.svg)
+
+*What “chat” really is: one string, left open for the model to continue. The layout is ChatML, rendered with `s2a.prompting`.*
 
 ## Intuition
 
@@ -62,11 +66,11 @@ Apps re-send the same prefix on every request: system prompt, tool definitions, 
 
 ### The context budget
 
-Everything shares one context window: system prompt, tool definitions, conversation history, retrieved documents and room for the answer. Long contexts are also slower and more expensive, and models tend to use information less reliably as contexts grow. Deciding what goes in the window is the subject of context engineering (see [07 Applications](applications.md)).
+Everything shares one context window: system prompt, tool definitions, conversation history, retrieved documents and room for the answer. Long contexts are also slower and more expensive, and models tend to use information less reliably as contexts grow. Deciding what goes in the window is the subject of context engineering (see [Context engineering](context-engineering.md)).
 
 ### Prompt injection
 
-Text the model reads, such as a web page, an email or a tool result, can contain instructions. The model can't reliably tell your instructions from instructions hidden in the data. This matters most for agents that act on what they read (see [08 Agents](../08-agents/agents.md)).
+Text the model reads, such as a web page, an email or a tool result, can contain instructions. The model can't reliably tell your instructions from instructions hidden in the data. This matters most for agents that act on what they read (see [Agent security](../08-agents/agent-security.md)).
 
 ## Code
 
@@ -99,11 +103,12 @@ Keeping that prefix cached costs about 750 MiB of GPU memory for a Llama-3-8B-sh
 - Clear instructions, relevant context, examples and an explicit output format remain the core of good prompting. Major providers publish prompt-engineering guides that broadly agree on these.
 - With reasoning models, prompts focus more on the goal, constraints and success criteria, and less on prescribing step-by-step reasoning.
 - Structured-output features with schema-constrained decoding are the standard way to get machine-readable output.
-- Prompts are treated like code: versioned, and tested against a set of examples before changes ship (see [Cross-cutting](../cross-cutting/cross-cutting.md): evals).
+- Prompts are treated like code: versioned, and tested against a set of examples before changes ship (see [Evals and LLMOps](llmops.md)).
 
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of the chat template, and links to the context engineering and agent security pages.
 
 ## Open questions
 

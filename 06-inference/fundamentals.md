@@ -150,7 +150,7 @@ Interactive widget: [Roofline explorer](https://ankitrgupta1.github.io/silicon-t
 ## Current consensus (as of 2026-12)
 
 - Continuous batching and paged KV caches are standard in serving engines (vLLM, SGLang, TensorRT-LLM).
-- Engines often split long prompts into chunks and mix them with decode steps ("chunked prefill") so a big prompt doesn't stall everyone else's tokens; at large scale, prefill and decode run on separate GPUs ([disaggregation](inference.md)).
+- Engines often split long prompts into chunks and mix them with decode steps ("chunked prefill") so a big prompt doesn't stall everyone else's tokens; at large scale, prefill and decode run on separate GPUs ([disaggregation](disaggregation.md)).
 - TTFT and per-user TPS are tracked as latency percentiles (p50, p90, p99), not averages.
 
 ## What changed

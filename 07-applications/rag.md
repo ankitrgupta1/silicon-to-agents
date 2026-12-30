@@ -6,7 +6,7 @@ pathways: [fundamentals, builder]
 level: intro
 prereqs: [applications.prompting, prereqs.linear-algebra]
 status: evolving
-last_reviewed: 2026-11-12
+last_reviewed: 2026-12-30
 review_every_days: 120
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 120
 ## TL;DR
 
 **Retrieval-augmented generation (RAG)** answers questions from your own documents: split them into chunks, find the chunks most relevant to the question, and put them in the prompt with instructions to answer only from them and cite them. Retrieval quality decides most of the result, so the core skills are chunking well, combining **keyword** and **dense** search (**hybrid**), and **measuring** retrieval with a small set of real questions.
+
+![Animated: the question “How many days until I get my money back?” goes to a keyword search and a dense search over six help pages. Both rank Returns first and Refunds second; they disagree on third place, Gift cards against Warranty. Merging the lists keeps the two both agree on. They go into the prompt as numbered sources, and the model answers: within 5 business days of the return, citing source 2.](images/rag.svg)
+
+*RAG on six short help pages. The rankings are real output from `s2a.rag`; the answer at the end is written by hand.*
 
 ## Intuition
 
@@ -92,12 +96,13 @@ messages = build_rag_messages("How much memory does the KV cache use?", hits)
 
 - Hybrid retrieval (keyword plus embeddings) followed by a reranker is the common production pattern.
 - Long context windows haven't made RAG obsolete: retrieval is still cheaper and faster than putting everything in context, works over collections far larger than any window, and gives clear citations. The two are often combined.
-- **Agentic RAG**, where the model decides when and what to search, possibly over several rounds, is increasingly common for complex questions (see [08 Agents](../08-agents/agents.md)).
+- **Agentic RAG**, where the model decides when and what to search, possibly over several rounds, is increasingly common for complex questions (see [The agent loop](../08-agents/agent-loop.md)).
 - Evaluation with a fixed question set is considered essential; retrieval changes that "look better" often aren't.
 
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of hybrid retrieval, from question to cited answer.
 
 ## Open questions
 

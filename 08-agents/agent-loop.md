@@ -167,7 +167,7 @@ clinical_demo("flag").problems      # still wrong after 2 fix laps: returned fla
 | 20 | 390,000 | 29,000 | 13.4× |
 | 50 | 1,725,000 | 59,000 | 29.2× |
 
-The gap widens with every step. This is why prompt caching matters more for agents than for single questions, and why long-running agents also compact or summarize old steps (see context engineering in [07 Applications](../07-applications/applications.md)).
+The gap widens with every step. This is why prompt caching matters more for agents than for single questions, and why long-running agents also compact or summarize old steps (see [Context engineering](../07-applications/context-engineering.md)).
 
 **Tool definitions take space too.** Every tool's name, description and schema is in the prompt on every step. Dozens of detailed tools can add thousands of tokens before the conversation even starts.
 
@@ -175,7 +175,7 @@ The gap widens with every step. This is why prompt caching matters more for agen
 
 - Native tool calling is a standard feature of model APIs, and models are trained specifically to use tools well.
 - Clear tool names and descriptions matter about as much as prompts do: they're how the model decides what to call.
-- The Model Context Protocol (MCP) has become a common way to package tools so any agent can use them (see the protocols topic in [08 Agents](agents.md)).
+- The Model Context Protocol (MCP) has become a common way to package tools so any agent can use them (see [MCP](mcp.md)).
 - Start with simple workflows, add agentic loops where tasks are open-ended, and invest in evaluation and guardrails before autonomy.
 
 ## What changed

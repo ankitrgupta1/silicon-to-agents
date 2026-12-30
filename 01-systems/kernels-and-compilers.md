@@ -82,7 +82,7 @@ For memory-bound work, time follows bytes moved, so fusing k elementwise kernels
 
 **PyTorch** is where the model is written. In normal ("eager") mode, each operation you write calls a matching, already-compiled kernel as it runs; PyTorch is the conductor choosing kernels, not translating your code into new ones. **[`torch.compile`](https://docs.pytorch.org/docs/stable/torch.compiler.html)** is the exception: it captures the whole model, fuses operations, and generates new kernels (usually in Triton), while still calling library kernels for big matrix multiplications ([PyTorch 2 paper](https://doi.org/10.1145/3620665.3640366)).
 
-Released models are usually shared as **safetensors** files on Hugging Face and loaded with the **Transformers** library, which is great for trying a model but too slow for serving many users. That gap is what [inference engines](../06-inference/inference.md) fill.
+Released models are usually shared as **safetensors** files on Hugging Face and loaded with the **Transformers** library, which is great for trying a model but too slow for serving many users. That gap is what [inference engines](../06-inference/serving-engines.md) fill.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
@@ -122,7 +122,7 @@ Each kernel launch from the CPU costs a few microseconds. A decode step can laun
 
 ### Profiling
 
-To find out why something is slow, profilers such as NVIDIA Nsight Systems and Nsight Compute, or the PyTorch profiler, show which kernels take the time and whether they are compute- or memory-bound (compare against the [roofline](../06-inference/inference.md)).
+To find out why something is slow, profilers such as NVIDIA Nsight Systems and Nsight Compute, or the PyTorch profiler, show which kernels take the time and whether they are compute- or memory-bound (compare against the [roofline](../06-inference/fundamentals.md)).
 
 ## Code
 

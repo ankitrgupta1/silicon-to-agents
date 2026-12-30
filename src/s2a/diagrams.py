@@ -14,6 +14,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from s2a.diagrams_apps import TARGETS as APPS
 from s2a.diagrams_foundations import TARGETS as FOUNDATIONS
 from s2a.diagrams_prereqs import TARGETS as PREREQS
 from s2a.flowsvg import Diagram, _esc
@@ -1586,6 +1587,7 @@ TARGETS = {
     "07-applications/images/llmops-path.svg": llmops_path,
     **FOUNDATIONS,
     **PREREQS,
+    **APPS,
 }
 
 

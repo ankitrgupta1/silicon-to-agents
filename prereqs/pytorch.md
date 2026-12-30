@@ -101,7 +101,7 @@ The [PyTorch basics lab](../labs/pytorch-basics.ipynb) runs each idea above, wit
 Things you'll meet in real training code, covered where they come up:
 
 - **Mixed precision** (`torch.autocast`): compute in 16-bit floats for speed and memory.
-- **`torch.compile`:** traces and optimizes a model for faster execution (see [01 Systems](../01-systems/systems.md)).
+- **`torch.compile`:** traces and optimizes a model for faster execution (see [Kernels, fusion and compilers](../01-systems/kernels-and-compilers.md)).
 - **Data loading, checkpointing and distributed training** (see [02 Distributed](../02-distributed/distributed.md)).
 - **Profiling:** finding where time and memory go.
 

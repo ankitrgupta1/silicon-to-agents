@@ -96,8 +96,8 @@ score(10, 7), score(1010, 1007)   # equal: only the offset (3) matters
 ## Current consensus (as of 2026-11)
 
 - RoPE is the default positional encoding for open LLMs, usually with a large base and a scaling method such as YaRN for long context.
-- Some recent architectures mix in layers with **no** positional encoding (NoPE), relying on the causal mask and other layers to carry order. Hybrid models with linear-attention or state-space layers get order from their recurrence (see [04 Architectures](../04-architectures/architectures.md)).
-- Separate **sentence embeddings** (one vector per passage, from models trained with contrastive learning) power search and RAG. These are related but distinct from a language model's token embeddings; see [07 Applications](../07-applications/applications.md).
+- Some recent architectures mix in layers with **no** positional encoding (NoPE), relying on the causal mask and other layers to carry order. Hybrid models with linear-attention or state-space layers get order from their recurrence (see [Efficient attention](../04-architectures/efficient-attention.md)).
+- Separate **sentence embeddings** (one vector per passage, from models trained with contrastive learning) power search and RAG. These are related but distinct from a language model's token embeddings; see [RAG basics](../07-applications/rag.md).
 
 ## What changed
 

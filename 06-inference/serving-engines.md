@@ -85,7 +85,7 @@ flowchart TB
 
 ### TensorRT-LLM
 
-NVIDIA's engine builds on the [TensorRT compiler](../01-systems/systems.md). The traditional workflow compiles an "engine" for one GPU type, maximum batch size, context length and precision; change any of those and you rebuild. That ahead-of-time optimisation is where its extra speed comes from. It also has more knobs to tune, and brand-new models can arrive later than in vLLM. NVIDIA has added a [PyTorch backend](https://nvidia.github.io/TensorRT-LLM/_sources/torch.md.txt) (from version 0.17) that runs models without the separate build step, narrowing the gap.
+NVIDIA's engine builds on the [TensorRT compiler](../01-systems/kernels-and-compilers.md). The traditional workflow compiles an "engine" for one GPU type, maximum batch size, context length and precision; change any of those and you rebuild. That ahead-of-time optimisation is where its extra speed comes from. It also has more knobs to tune, and brand-new models can arrive later than in vLLM. NVIDIA has added a [PyTorch backend](https://nvidia.github.io/TensorRT-LLM/_sources/torch.md.txt) (from version 0.17) that runs models without the separate build step, narrowing the gap.
 
 vLLM starts quickly because it mostly skips ahead-of-time building: it runs the model through PyTorch with fast kernels such as FlashAttention, with a short warm-up (`torch.compile` and CUDA-graph capture) at startup.
 
@@ -112,7 +112,7 @@ Sharing a prefix cache across users doesn't let anyone read another user's text:
 
 An engine makes one model fast on a few GPUs. **[Dynamo](https://github.com/ai-dynamo/dynamo)** works a level up, coordinating many engines (vLLM, SGLang or TensorRT-LLM) across many servers as one service. NVIDIA describes four core pieces ([NVIDIA](https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models)):
 
-1. **Disaggregated serving:** separate prefill and decode engines, with the KV cache moved between them by the NIXL transfer library ([Disaggregated serving](inference.md)).
+1. **Disaggregated serving:** separate prefill and decode engines, with the KV cache moved between them by the NIXL transfer library ([Disaggregated serving](disaggregation.md)).
 2. **KV-aware routing:** send each request to the engine already holding its cache.
 3. **KV cache management:** offload cold cache to CPU memory, SSD or remote storage and bring it back on a hit.
 4. **Planner:** watch traffic and change how many engines do prefill versus decode (say 5P3D to 4P4D).
