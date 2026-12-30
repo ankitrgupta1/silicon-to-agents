@@ -68,10 +68,10 @@ project:
             - file: 07-applications/llmops.md
         - file: 08-agents/agents.md
           children:
-            - file: 08-agents/agent-skills.md
             - file: 08-agents/agent-loop.md
             - file: 08-agents/mcp.md
             - file: 08-agents/memory.md
+            - file: 08-agents/agent-skills.md
         - file: cross-cutting/cross-cutting.md
     - title: Calculators & labs
       children:
