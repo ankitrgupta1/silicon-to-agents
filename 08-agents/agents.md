@@ -10,9 +10,9 @@ Models that act: calling tools, planning, remembering and working with other age
 | [Memory](memory.md) | Memory across sessions: facts as embedded rows, search by owner and meaning, replacing stale facts, memory poisoning | **draft** |
 | [MCP](mcp.md) | How MCP works (discovery, tools/list, tools/call), building a server, context cost, tool poisoning and pinning, the lethal trifecta | **draft** |
 | [Agent Skills](agent-skills.md) | SKILL.md, progressive disclosure, skills vs tools, trusting third-party skills | **draft** |
-| Other protocols | A2A, AGENTS.md (pin spec versions) | planned |
+| Other protocols | AGENTS.md (pin spec versions) | planned |
 | Agent types | Coding, deep research, computer-use and browser, voice | planned |
-| Multi-agent systems | Orchestrator-worker, handoffs, when one agent is better | planned |
+| [Multi-agent systems and A2A](multi-agent.md) | Lead and helpers, pipelines, handoffs, one writer, A2A between organisations | **draft** |
 | Frameworks | Patterns first, then frameworks (Agents SDKs, LangGraph, smolagents, others) | planned |
 | Agent evals | Task success, trajectories, cost per task | planned |
 | Agent security | Prompt injection, permissions, sandboxing, human in the loop | planned |

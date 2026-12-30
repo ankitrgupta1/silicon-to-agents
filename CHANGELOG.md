@@ -6,6 +6,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Added
 
+- Topic page: [Multi-agent systems and A2A](08-agents/multi-agent.md): when to use helper agents, briefs and short findings, one writer, costs, and A2A v1.0 (Agent Cards, tasks and their states), with an animated figure, `s2a.multi_agent` and a [lab](labs/multi-agent.ipynb).
 - Topic page: [Agent Skills](08-agents/agent-skills.md): SKILL.md and the spec, progressive disclosure, skills vs tools, and auditing third-party skills, with an animated figure, `s2a.skills`, a [lab](labs/agent-skills.ipynb) and an interactive widget, [the skill shelf](https://ankitrgupta1.github.io/silicon-to-agents/widgets/skill-shelf.html).
 - Topic page: [Agent memory across sessions](08-agents/memory.md): facts as embedded rows, search by owner and meaning, replacing stale facts, memory poisoning, with an animated figure, `s2a.memory`, a [lab](labs/memory.ipynb) and an interactive widget, [an agent's memory notebook](https://ankitrgupta1.github.io/silicon-to-agents/widgets/memory-notebook.html).
 - Topic page: [MCP, the Model Context Protocol](08-agents/mcp.md) (spec 2026-07-28): discovery and tool calls, building a server, context cost, tool poisoning and pinning, and the lethal trifecta, with `s2a.mcp`, a [lab](labs/mcp.ipynb) and an interactive widget, [MCP, message by message](https://ankitrgupta1.github.io/silicon-to-agents/widgets/mcp-flow.html).
