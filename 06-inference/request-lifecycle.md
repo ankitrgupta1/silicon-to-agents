@@ -49,11 +49,11 @@ sequenceDiagram
   participant V as vLLM pod (CPU side)
   participant GPU as GPUs
   A->>G: request (prompt + settings)
-  G->>G: check key, rate and token limits
+  G->>G: check limits
   G->>R: forward
-  R->>R: pick a pod (load, cached prefix)
+  R->>R: pick a pod
   R->>V: forward to that pod's port
-  V->>V: tokenize, add to the waiting queue
+  V->>V: tokenize, queue
   Note over V: waits until a seat, token budget and KV memory are free
   V->>GPU: prefill (in chunks if the prompt is long)
   GPU-->>V: first token
@@ -64,7 +64,7 @@ sequenceDiagram
     V-->>A: stream it
   end
   V-->>A: stop token or length limit: done
-  G->>G: count tokens for billing and limits
+  G->>G: count tokens
 ```
 
 *One request's timeline. The queue lives inside the vLLM pod; the words appear one by one because each token is streamed back as soon as it is made.*

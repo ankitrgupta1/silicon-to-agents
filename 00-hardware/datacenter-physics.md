@@ -99,7 +99,7 @@ sequenceDiagram
   H->>LB: mark server 4 unhealthy
   LB-->>S4: stop sending new requests
   LB->>S: retry in-flight requests (KV cache lost, prefill again)
-  Note over S: run at ~80% normally,<br/>so they absorb the extra load
+  Note over S,SP: run at ~80% normally, so servers 1–3 and 5–10 absorb the extra load
   H->>SP: start spare, load weights (minutes)
   SP->>LB: healthy, add to pool
   Note over S4: sent for repair

@@ -146,9 +146,8 @@ flowchart LR
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
 flowchart TB
   PR["Prompt"]:::neutral --> TE["Text encoder<br/>prompt → numbers"]:::compute
-  N["Pure noise<br/>in latent space"]:::idle --> DN["Denoiser<br/>remove a little noise"]:::compute
+  N["Pure noise<br/>in latent space"]:::idle --> DN["Denoiser<br/>remove a little noise,<br/><b>repeat for N steps</b><br/>(~20–50, or 1–4 distilled)"]:::compute
   TE --> DN
-  DN -- "repeat for N steps<br/>(~20–50, or 1–4 distilled)" --> DN
   DN --> VAE["VAE decoder<br/>latent → full image"]:::memory --> IMG["Image"]:::neutral
   classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
   classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
