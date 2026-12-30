@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 624" width="480" height="624" role="img" aria-labelledby="t d">
+<title id="t">RAG: look it up first, then answer</title>
+<desc id="d">The question &#x27;How many days until I get my money back?&#x27; goes to two searches over six help pages. Keyword search ranks Returns, Refunds, Gift cards. Dense search ranks Returns, Refunds, Warranty. Merging the lists keeps the two pages both agree on. Those go into the prompt as numbered sources, and the model answers: within 5 business days of the return, citing source 2.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 16.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes pk1 { 0%, 5.000% { transform: translate(124.0px,54.0px); opacity: 0 } 5.125% { opacity: 1 } 10.625% { transform: translate(124.0px,92.0px); opacity: 1 } 11.750%, 100% { transform: translate(124.0px,92.0px); opacity: 0 } }
+  @keyframes pk2 { 0%, 5.000% { transform: translate(356.0px,54.0px); opacity: 0 } 5.125% { opacity: 1 } 10.625% { transform: translate(356.0px,92.0px); opacity: 1 } 11.750%, 100% { transform: translate(356.0px,92.0px); opacity: 0 } }
+  @keyframes gl3 { 0%, 10.625% { opacity: 0 } 11.562%, 14.688% { opacity: 1 } 15.625%, 100% { opacity: 0 } }
+  @keyframes gl4 { 0%, 10.625% { opacity: 0 } 11.562%, 14.688% { opacity: 1 } 15.625%, 100% { opacity: 0 } }
+  @keyframes hd5 { 0%, 15.625% { opacity: 0 } 15.626%, 100% { opacity: 1 } }
+  @keyframes pk6 { 0%, 32.500% { transform: translate(37.6px,246.0px); opacity: 0 } 32.625% { opacity: 1 } 35.077% { transform: translate(37.6px,299.0px); opacity: 1 } 39.375% { transform: translate(126.0px,299.0px); opacity: 1 } 40.500%, 100% { transform: translate(126.0px,299.0px); opacity: 0 } }
+  @keyframes pk7 { 0%, 32.500% { transform: translate(442.4px,246.0px); opacity: 0 } 32.625% { opacity: 1 } 35.077% { transform: translate(442.4px,299.0px); opacity: 1 } 39.375% { transform: translate(354.0px,299.0px); opacity: 1 } 40.500%, 100% { transform: translate(354.0px,299.0px); opacity: 0 } }
+  @keyframes gl8 { 0%, 39.375% { opacity: 0 } 40.312%, 43.437% { opacity: 1 } 44.375%, 100% { opacity: 0 } }
+  @keyframes pk9 { 0%, 45.000% { transform: translate(240.0px,322.0px); opacity: 0 } 45.125% { opacity: 1 } 49.375% { transform: translate(240.0px,354.0px); opacity: 1 } 50.500%, 100% { transform: translate(240.0px,354.0px); opacity: 0 } }
+  @keyframes hd10 { 0%, 49.375% { opacity: 0 } 49.376%, 100% { opacity: 1 } }
+  @keyframes hd11 { 0%, 53.125% { opacity: 0 } 53.126%, 100% { opacity: 1 } }
+  @keyframes pk12 { 0%, 66.250% { transform: translate(240.0px,462.0px); opacity: 0 } 66.375% { opacity: 1 } 70.000% { transform: translate(240.0px,490.0px); opacity: 1 } 71.125%, 100% { transform: translate(240.0px,490.0px); opacity: 0 } }
+  @keyframes gl13 { 0%, 70.000% { opacity: 0 } 70.938%, 74.688% { opacity: 1 } 75.625%, 100% { opacity: 0 } }
+  @keyframes hd14 { 0%, 75.625% { opacity: 0 } 75.626%, 100% { opacity: 1 } }
+  @keyframes cp15 { 0%, 0.000% { opacity: 0 } 0.750%, 14.875% { opacity: 1 } 15.625%, 100% { opacity: 0 } }
+  @keyframes cp16 { 0%, 15.625% { opacity: 0 } 16.375%, 31.750% { opacity: 1 } 32.500%, 100% { opacity: 0 } }
+  @keyframes cp17 { 0%, 32.500% { opacity: 0 } 33.250%, 48.625% { opacity: 1 } 49.375%, 100% { opacity: 0 } }
+  @keyframes cp18 { 0%, 49.375% { opacity: 0 } 50.125%, 65.500% { opacity: 1 } 66.250%, 100% { opacity: 0 } }
+  @keyframes cp19 { 0%, 66.250% { opacity: 0 } 67.000%, 98.625% { opacity: 1 } 99.375%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="624" fill="var(--bg)"/>
+<path class="edge" d="M124.0 54.0 L124.0 92.0" marker-end="url(#arr)"/>
+<path class="edge" d="M356.0 54.0 L356.0 92.0" marker-end="url(#arr)"/>
+<path class="edge" d="M37.6 246.0 L37.6 299.0 L130.0 299.0" marker-end="url(#arr)"/>
+<path class="edge" d="M442.4 246.0 L442.4 299.0 L350.0 299.0" marker-end="url(#arr)"/>
+<rect x="40" y="14" width="400" height="40" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="240.0" y="39.0" text-anchor="middle">How many days until I get my money back?</text>
+<rect x="16" y="92" width="216" height="46" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="124.0" y="111.0" text-anchor="middle">Keyword search</text>
+<text class="s m" x="124.0" y="129.0" text-anchor="middle">same words</text>
+<rect x="248" y="92" width="216" height="46" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="356.0" y="111.0" text-anchor="middle">Dense search</text>
+<text class="s m" x="356.0" y="129.0" text-anchor="middle">similar meaning</text>
+<rect x="130" y="276" width="220" height="46" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/>
+<text class="t" x="240.0" y="295.0" text-anchor="middle">Merge the two lists</text>
+<text class="s m" x="240.0" y="313.0" text-anchor="middle">keep the best 2</text>
+<rect x="160" y="492" width="160" height="34" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="240.0" y="514.0" text-anchor="middle">Model</text>
+<rect x="16" y="356" width="448" height="106" rx="12" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="28" y="376">the prompt</text>
+<path class="edge" d="M240 322 L240 354" marker-end="url(#arr)"/><path class="edge" d="M240 462 L240 490" marker-end="url(#arr)"/>
+<g class="rm"><rect x="16" y="152" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="28" y="170.5">1 · Returns</text><rect x="16" y="184" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="28" y="202.5">2 · Refunds</text><rect x="16" y="216" width="216" height="27" rx="7" fill="var(--fl-idle)" stroke="var(--st-idle)"/><text class="s" x="28" y="234.5">3 · Gift cards</text><rect x="248" y="152" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="260" y="170.5">1 · Returns</text><rect x="248" y="184" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="260" y="202.5">2 · Refunds</text><rect x="248" y="216" width="216" height="27" rx="7" fill="var(--fl-idle)" stroke="var(--st-idle)"/><text class="s" x="260" y="234.5">3 · Warranty</text><text class="s" x="28" y="400"><tspan font-weight="700">[1] Returns</tspan>  …money back once the item arrives.</text><text class="s" x="28" y="422"><tspan font-weight="700">[2] Refunds</tspan>  …within 5 business days of the return.</text><text class="s m" x="28" y="448">Answer only from the sources, and cite them.</text><rect x="50" y="544" width="380" height="36" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="t" x="240" y="567" text-anchor="middle">Within 5 business days of the return [2]</text></g>
+<g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-net)"/></g>
+<rect class="anim glow" style="animation-name:gl3;stroke:var(--st-compute)" x="13" y="89" width="222" height="52" rx="14"/>
+<rect class="anim glow" style="animation-name:gl4;stroke:var(--st-net)" x="245" y="89" width="222" height="52" rx="14"/>
+<g class="anim packet" style="animation-name:hd5"><rect x="16" y="152" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="28" y="170.5">1 · Returns</text><rect x="16" y="184" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="28" y="202.5">2 · Refunds</text><rect x="16" y="216" width="216" height="27" rx="7" fill="var(--fl-idle)" stroke="var(--st-idle)"/><text class="s" x="28" y="234.5">3 · Gift cards</text><rect x="248" y="152" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="260" y="170.5">1 · Returns</text><rect x="248" y="184" width="216" height="27" rx="7" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="s" x="260" y="202.5">2 · Refunds</text><rect x="248" y="216" width="216" height="27" rx="7" fill="var(--fl-idle)" stroke="var(--st-idle)"/><text class="s" x="260" y="234.5">3 · Warranty</text></g>
+<g class="anim packet" style="animation-name:pk6"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-net)"/></g>
+<rect class="anim glow" style="animation-name:gl8;stroke:var(--st-cache)" x="127" y="273" width="226" height="52" rx="14"/>
+<g class="anim packet" style="animation-name:pk9"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:hd10"><text class="s" x="28" y="400"><tspan font-weight="700">[1] Returns</tspan>  …money back once the item arrives.</text><text class="s" x="28" y="422"><tspan font-weight="700">[2] Refunds</tspan>  …within 5 business days of the return.</text></g>
+<g class="anim packet" style="animation-name:hd11"><text class="s m" x="28" y="448">Answer only from the sources, and cite them.</text></g>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl13;stroke:var(--st-compute)" x="157" y="489" width="166" height="40" rx="14"/>
+<g class="anim packet" style="animation-name:hd14"><rect x="50" y="544" width="380" height="36" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="t" x="240" y="567" text-anchor="middle">Within 5 business days of the return [2]</text></g>
+<text class="anim cap caption" style="animation-name:cp15;opacity:0" x="240.0" y="608" text-anchor="middle">The question goes to two different searches</text>
+<text class="anim cap caption" style="animation-name:cp16;opacity:0" x="240.0" y="608" text-anchor="middle">Each finds a page the other doesn’t. Green: both agree</text>
+<text class="anim cap caption" style="animation-name:cp17;opacity:0" x="240.0" y="608" text-anchor="middle">Merging rewards pages that both lists rank high</text>
+<text class="anim cap caption" style="animation-name:cp18;opacity:0" x="240.0" y="608" text-anchor="middle">The best chunks go into the prompt, numbered</text>
+<text class="anim cap caption" style="animation-name:cp19;opacity:0" x="240.0" y="608" text-anchor="middle">The answer cites its source, so you can check it</text>
+<text class="rm s" x="240.0" y="610" text-anchor="middle">Two searches, one merged list, and an answer you can check.</text>
+</svg>

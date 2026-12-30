@@ -6,7 +6,7 @@ pathways: [fundamentals, practitioner]
 level: intermediate
 prereqs: [foundations.attention, foundations.embeddings-positions, foundations.lm-objective]
 status: stable
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 A language model is a stack of identical **blocks**. Each block does two things: **attention** lets tokens gather information from earlier tokens, and an **MLP** processes each token on its own. Both *add* their result to a running vector per token, the **residual stream**. Today's standard recipe is pre-norm with RMSNorm, grouped-query attention with RoPE, and a SwiGLU MLP. Most of a model's parameters sit in the MLPs, not in attention.
+
+![Animated: the vector for the token “it” runs straight down the residual stream. A copy goes through a norm and attention, which looks at earlier tokens, and is added back: it now refers to the cat. Another copy goes through a norm and the MLP, which works on this token alone, and is added back. In Llama 3 8B the block repeats 32 times; MLPs hold 70% of the parameters and attention 17%.](images/transformer-block.svg)
+
+*One block: two side trips, each ending in a plus sign. What the vector “holds” is an illustration; the parameter shares are computed from Llama 3 8B's published shape.*
 
 ## Intuition
 
@@ -86,7 +90,7 @@ logits.shape                    # (4, 100): vocabulary scores at each position
 LLAMA3_8B.param_count()         # 8,030,261,248
 ```
 
-It's forward-only: training needs automatic differentiation, which comes with the tiny GPT in [05 Training](../05-training/training.md).
+It's forward-only: training needs automatic differentiation, which comes with the [tiny GPT](../05-training/tiny-gpt.md).
 
 ## Numbers that matter
 
@@ -109,11 +113,12 @@ Where Llama 3 8B's 8.03 billion parameters live (computed by `LLAMA3_8B.param_br
 
 - The recipe above (pre-norm, RMSNorm, RoPE, GQA, SwiGLU, no biases) is the shared baseline of nearly all open dense LLMs.
 - Common refinements: normalizing queries and keys before the dot product (QK-norm) for stability, and other small changes to normalization and initialization.
-- The big architectural changes are happening *around* the block rather than inside it: replacing the dense MLP with a mixture of experts, and replacing some attention layers with linear-attention or state-space layers. See the planned pages in [04 Architectures](architectures.md).
+- The big architectural changes are happening *around* the block rather than inside it: replacing the dense MLP with a mixture of experts, and replacing some attention layers with linear-attention or state-space layers. See [Mixture of experts](moe.md) and [Efficient attention](efficient-attention.md).
 
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of one block and its residual stream.
 
 ## Open questions
 

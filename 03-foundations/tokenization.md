@@ -43,7 +43,7 @@ BPE builds that subword vocabulary from data: start with single bytes, find the 
 
 Two other algorithms are common. **WordPiece** (BERT) picks merges by likelihood rather than raw frequency. **Unigram** (in the SentencePiece library) starts with a large vocabulary and prunes it. Most modern LLMs use byte-level BPE.
 
-**Special tokens** are reserved IDs outside normal text, such as end-of-text and the markers that separate system, user, assistant and tool messages in chat templates. Tool calling depends on them (see [08 Agents](../08-agents/agents.md)).
+**Special tokens** are reserved IDs outside normal text, such as end-of-text and the markers that separate system, user, assistant and tool messages in chat templates. Tool calling depends on them (see [the agent loop](../08-agents/agent-loop.md)).
 
 ## Code
 

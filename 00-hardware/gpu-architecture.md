@@ -50,7 +50,7 @@ flowchart LR
 
 *The H100's memory hierarchy, from tiny and fast to big and slow. Fast kernels keep data as far left as they can.*
 
-Fast kernels such as FlashAttention keep tiles in registers and shared memory and make as few trips to HBM as possible (see [Kernels, fusion and compilers](../01-systems/systems.md)).
+Fast kernels such as FlashAttention keep tiles in registers and shared memory and make as few trips to HBM as possible (see [Kernels, fusion and compilers](../01-systems/kernels-and-compilers.md)).
 
 ### Generations
 

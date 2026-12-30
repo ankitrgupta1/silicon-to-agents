@@ -146,7 +146,7 @@ max_safe_utilization(10)                   # 0.9: ten replicas can absorb one fa
 
 ## What changed
 
-- 2026-12: First version, written from study sessions filling a gap in *Inference Engineering* (Kiely, 2026). Cost per token is covered in [Inference cost](../06-inference/inference.md).
+- 2026-12: First version, written from study sessions filling a gap in *Inference Engineering* (Kiely, 2026). Cost per token is covered in [Inference cost](../06-inference/inference-cost.md).
 - 2026-12: Added *Reliability at scale*: failure rates, how deployments plan for failure, a failover walkthrough and billing notes.
 
 ## Open questions

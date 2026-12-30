@@ -83,7 +83,7 @@ Each step uses more context and lowers the loss. Transformers take the same idea
 
 ## Variations on the objective
 
-- **Multi-token prediction:** extra output heads predict 2, 3 or more tokens ahead. This gives a richer training signal, and the heads can be reused as drafts for [speculative decoding](../06-inference/inference.md).
+- **Multi-token prediction:** extra output heads predict 2, 3 or more tokens ahead. This gives a richer training signal, and the heads can be reused as drafts for [speculative decoding](../06-inference/speculative-decoding.md).
 - **Stability tricks:** z-loss (penalizes logits from drifting very large) and label smoothing (never targets probability exactly 1).
 - **Masked language modeling** (BERT) predicts blanked-out tokens using both sides of the context. It's good for embeddings and classification, but it isn't a generative objective.
 - **Post-training** keeps the same machinery but changes what counts as a good answer: supervised fine-tuning on curated examples, then preference optimization and reinforcement learning (see [05 Training](../05-training/training.md)).

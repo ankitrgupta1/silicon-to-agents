@@ -152,7 +152,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "prompting",
      "status": "evolving",
      "level": "intro",
-     "reviewed": "2026-11-11",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -160,7 +160,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "rag",
      "status": "evolving",
      "level": "intro",
-     "reviewed": "2026-11-12",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {
@@ -362,7 +362,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "tiny-gpt",
      "status": "stable",
      "level": "intermediate",
-     "reviewed": "2026-11-09",
+     "reviewed": "2026-12-30",
      "widgets": []
     }
    ],
@@ -410,7 +410,7 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "url": "transformer",
      "status": "stable",
      "level": "intermediate",
-     "reviewed": "2026-11-09",
+     "reviewed": "2026-12-30",
      "widgets": []
     },
     {

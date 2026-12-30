@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 540" width="480" height="540" role="img" aria-labelledby="t d">
+<title id="t">One transformer block: two additions to a running vector</title>
+<desc id="d">The vector for the token &#x27;it&#x27; flows down the residual stream. A copy goes through a norm and attention, which brings information from earlier tokens, and is added back. Then a copy goes through a norm and the MLP, which works on this token alone, and is added back. Llama 3 8B repeats this 32 times. Its MLPs hold 70% of the parameters and attention 17%.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 14.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes hd1 { 0%, 100% { opacity: 1 } }
+  @keyframes pk2 { 0%, 2.857% { transform: translate(74.0px,50.0px); opacity: 0 } 3.000% { opacity: 1 } 10.000% { transform: translate(74.0px,120.0px); opacity: 1 } 11.286%, 100% { transform: translate(74.0px,120.0px); opacity: 0 } }
+  @keyframes pk3 { 0%, 10.714% { transform: translate(74.0px,120.0px); opacity: 0 } 10.857% { opacity: 1 } 22.857% { transform: translate(335.0px,120.0px); opacity: 1 } 24.143%, 100% { transform: translate(335.0px,120.0px); opacity: 0 } }
+  @keyframes gl4 { 0%, 18.571% { opacity: 0 } 19.643%, 24.643% { opacity: 1 } 25.714%, 100% { opacity: 0 } }
+  @keyframes pk5 { 0%, 25.714% { transform: translate(335.0px,142.0px); opacity: 0 } 25.857% { opacity: 1 } 27.013% { transform: translate(335.0px,178.0px); opacity: 1 } 36.429% { transform: translate(74.0px,178.0px); opacity: 1 } 37.714%, 100% { transform: translate(74.0px,178.0px); opacity: 0 } }
+  @keyframes hd6 { 0%, 36.429% { opacity: 0 } 36.430%, 100% { opacity: 1 } }
+  @keyframes pk7 { 0%, 38.571% { transform: translate(74.0px,178.0px); opacity: 0 } 38.714% { opacity: 1 } 44.286% { transform: translate(74.0px,244.0px); opacity: 1 } 45.571%, 100% { transform: translate(74.0px,244.0px); opacity: 0 } }
+  @keyframes pk8 { 0%, 45.000% { transform: translate(74.0px,244.0px); opacity: 0 } 45.143% { opacity: 1 } 57.143% { transform: translate(335.0px,244.0px); opacity: 1 } 58.429%, 100% { transform: translate(335.0px,244.0px); opacity: 0 } }
+  @keyframes gl9 { 0%, 52.857% { opacity: 0 } 53.929%, 58.929% { opacity: 1 } 60.000%, 100% { opacity: 0 } }
+  @keyframes pk10 { 0%, 60.000% { transform: translate(335.0px,266.0px); opacity: 0 } 60.143% { opacity: 1 } 61.299% { transform: translate(335.0px,302.0px); opacity: 1 } 70.714% { transform: translate(74.0px,302.0px); opacity: 1 } 72.000%, 100% { transform: translate(74.0px,302.0px); opacity: 0 } }
+  @keyframes hd11 { 0%, 70.714% { opacity: 0 } 70.715%, 100% { opacity: 1 } }
+  @keyframes pk12 { 0%, 72.857% { transform: translate(74.0px,302.0px); opacity: 0 } 73.000% { opacity: 1 } 78.571% { transform: translate(74.0px,358.0px); opacity: 1 } 79.857%, 100% { transform: translate(74.0px,358.0px); opacity: 0 } }
+  @keyframes cp13 { 0%, 0.000% { opacity: 0 } 0.857%, 9.857% { opacity: 1 } 10.714%, 100% { opacity: 0 } }
+  @keyframes cp14 { 0%, 10.714% { opacity: 0 } 11.571%, 37.000% { opacity: 1 } 37.857%, 100% { opacity: 0 } }
+  @keyframes cp15 { 0%, 37.857% { opacity: 0 } 38.714%, 71.286% { opacity: 1 } 72.143%, 100% { opacity: 0 } }
+  @keyframes cp16 { 0%, 72.143% { opacity: 0 } 73.000%, 98.429% { opacity: 1 } 99.286%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="540" fill="var(--bg)"/>
+<rect x="16" y="62" width="448" height="280" rx="16" fill="var(--panel)" stroke="var(--gline)"/><text class="g" x="28" y="81"></text>
+<rect x="30" y="12" width="88" height="34" rx="11" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/>
+<text class="t" x="74.0" y="34.0" text-anchor="middle">“it”</text>
+<rect x="130" y="98" width="66" height="44" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="163.0" y="125.0" text-anchor="middle" style="fill:var(--muted)">norm</text>
+<rect x="222" y="98" width="226" height="44" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="335.0" y="116.0" text-anchor="middle">Attention</text>
+<text class="s m" x="335.0" y="134.0" text-anchor="middle">look at earlier tokens</text>
+<rect x="130" y="222" width="66" height="44" rx="11" fill="var(--fl-idle)" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<text class="t" x="163.0" y="249.0" text-anchor="middle" style="fill:var(--muted)">norm</text>
+<rect x="222" y="222" width="226" height="44" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="335.0" y="240.0" text-anchor="middle">MLP</text>
+<text class="s m" x="335.0" y="258.0" text-anchor="middle">think about this one alone</text>
+<text class="g" x="452" y="82" text-anchor="end">one block · repeated 32× in Llama 3 8B</text>
+<path class="edge" d="M74 46 L74 352" style="stroke-width:5"/><path d="M65 350 L83 350 L74 366 z" fill="var(--line)"/>
+<path class="edge" d="M74 120 L130 120" marker-end="url(#arr)"/><path class="edge" d="M196 120 L222 120" marker-end="url(#arr)"/><path class="edge" d="M335 142 L335 178 L88 178" marker-end="url(#arr)"/><circle cx="74" cy="178" r="13" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text class="h" x="74" y="184" text-anchor="middle">+</text>
+<path class="edge" d="M74 244 L130 244" marker-end="url(#arr)"/><path class="edge" d="M196 244 L222 244" marker-end="url(#arr)"/><path class="edge" d="M335 266 L335 302 L88 302" marker-end="url(#arr)"/><circle cx="74" cy="302" r="13" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text class="h" x="74" y="308" text-anchor="middle">+</text>
+<text class="s m" x="16" y="392" text-anchor="start">what the vector for “it” now holds (an illustration)</text>
+<text class="s m" x="16" y="466">where the parameters are</text><rect x="16" y="474" width="314.5" height="22" rx="5" fill="var(--pk-req)"/><text class="pk" x="173.2" y="490" text-anchor="middle">MLPs 70%</text><rect x="332.5" y="474" width="72.9" height="22" rx="5" fill="var(--pk-net)"/><text class="pk" x="368.9" y="490" text-anchor="middle">att. 17%</text><rect x="407.4" y="474" width="56.6" height="22" rx="5" fill="var(--fl-idle)" stroke="var(--st-idle)"/><text class="g" x="435.7" y="490" text-anchor="middle">rest</text>
+<g class="rm"><rect x="16" y="404" width="62" height="34" rx="9" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/><text class="s" x="47.0" y="426" text-anchor="middle">“it”</text><rect x="84" y="404" width="166" height="34" rx="9" fill="var(--fl-net)" stroke="var(--st-net)"/><text class="s" x="167.0" y="426" text-anchor="middle">+ refers to the cat</text><rect x="256" y="404" width="208" height="34" rx="9" fill="var(--fl-compute)" stroke="var(--st-compute)"/><text class="s" x="360.0" y="426" text-anchor="middle">+ so: an animal, tired</text></g>
+<g class="anim packet" style="animation-name:hd1"><rect x="16" y="404" width="62" height="34" rx="9" fill="var(--fl-neutral)" stroke="var(--st-neutral)"/><text class="s" x="47.0" y="426" text-anchor="middle">“it”</text></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk3"><circle r="7" fill="var(--pk-net)"/></g>
+<rect class="anim glow" style="animation-name:gl4;stroke:var(--st-net)" x="219" y="95" width="232" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk5"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:hd6"><rect x="84" y="404" width="166" height="34" rx="9" fill="var(--fl-net)" stroke="var(--st-net)"/><text class="s" x="167.0" y="426" text-anchor="middle">+ refers to the cat</text></g>
+<g class="anim packet" style="animation-name:pk7"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:pk8"><circle r="7" fill="var(--pk-req)"/></g>
+<rect class="anim glow" style="animation-name:gl9;stroke:var(--st-compute)" x="219" y="219" width="232" height="50" rx="14"/>
+<g class="anim packet" style="animation-name:pk10"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd11"><rect x="256" y="404" width="208" height="34" rx="9" fill="var(--fl-compute)" stroke="var(--st-compute)"/><text class="s" x="360.0" y="426" text-anchor="middle">+ so: an animal, tired</text></g>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-tok)"/></g>
+<text class="anim cap caption" style="animation-name:cp13;opacity:0" x="240.0" y="524" text-anchor="middle">One vector per token runs straight down</text>
+<text class="anim cap caption" style="animation-name:cp14;opacity:0" x="240.0" y="524" text-anchor="middle">1 · Attention gathers from earlier tokens, then adds</text>
+<text class="anim cap caption" style="animation-name:cp15;opacity:0" x="240.0" y="524" text-anchor="middle">2 · The MLP works on this token alone, then adds</text>
+<text class="anim cap caption" style="animation-name:cp16;opacity:0" x="240.0" y="524" text-anchor="middle">Nothing is replaced, only added. On to the next block</text>
+<text class="rm s" x="240.0" y="526" text-anchor="middle">Each block adds twice: first from attention, then the MLP.</text>
+</svg>

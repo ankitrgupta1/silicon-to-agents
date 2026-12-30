@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 512" width="480" height="512" role="img" aria-labelledby="t d">
+<title id="t">What the model actually receives</title>
+<desc id="d">Your code sends a system message and a user message. The chat template joins them into one string with special markers and leaves an assistant turn open at the end. The model continues the text: it writes &#x27;negative&#x27; and then the end marker. Your app reads that as the assistant&#x27;s message.</desc>
+<style>
+  :root { --pktext:#ffffff; --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#8c959f; --gline:#d1d9e0; --fl-compute:#dbe7ff;--st-compute:#2f6feb;--fl-net:#ece2ff;--st-net:#8250df;--fl-memory:#fff1c2;--st-memory:#bf8700;--fl-cache:#d8f5df;--st-cache:#1a7f37;--fl-neutral:#eef1f4;--st-neutral:#8c959f;--fl-idle:#f6f8fa;--st-idle:#c1c8cf;--fl-bad:#ffebe9;--st-bad:#cf222e;--pk-req:#2f6feb;--pk-tok:#1a7f37;--pk-net:#8250df;--pk-warn:#bf8700;--pk-bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --pktext:#0d1117; --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --gline:#30363d; --fl-compute:#12264a;--st-compute:#4493f8;--fl-net:#2a1a4a;--st-net:#ab7df8;--fl-memory:#3a2a07;--st-memory:#d29922;--fl-cache:#0f2d18;--st-cache:#3fb950;--fl-neutral:#21262d;--st-neutral:#8b949e;--fl-idle:#161b22;--st-idle:#484f58;--fl-bad:#3a1213;--st-bad:#f85149;--pk-req:#4493f8;--pk-tok:#3fb950;--pk-net:#ab7df8;--pk-warn:#d29922;--pk-bad:#f85149; } }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .t { font-weight: 650; font-size: 16px; } .s { font-size: 14.5px; } .m { fill: var(--muted); } .h { font-size: 18px; font-weight: 700; }
+  .g { font-size: 13px; fill: var(--muted); font-weight: 600; }
+  .pk { font-size: 13px; font-weight: 700; fill: var(--pktext); }
+  .cap { font-size: 15px; font-weight: 600; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; } .edge.d { stroke-dasharray: 5 5; }
+  .num { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; } .numt { font-size: 11.5px; font-weight: 700; fill: var(--muted); }
+  .glow { fill: none; stroke-width: 3.5; opacity: 0; }
+  .anim { animation-duration: 14.0s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .rm { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } .packet, .glow, .caption { display: none; } .rm { display: inline; } }
+  @keyframes pk1 { 0%, 5.714% { transform: translate(125.0px,98.0px); opacity: 0 } 5.857% { opacity: 1 } 13.571% { transform: translate(125.0px,190.0px); opacity: 1 } 14.857%, 100% { transform: translate(125.0px,190.0px); opacity: 0 } }
+  @keyframes pk2 { 0%, 17.143% { transform: translate(355.0px,98.0px); opacity: 0 } 17.286% { opacity: 1 } 25.000% { transform: translate(355.0px,244.0px); opacity: 1 } 26.286%, 100% { transform: translate(355.0px,244.0px); opacity: 0 } }
+  @keyframes hd3 { 0%, 12.857% { opacity: 0 } 12.858%, 100% { opacity: 1 } }
+  @keyframes hd4 { 0%, 14.286% { opacity: 0 } 14.287%, 100% { opacity: 1 } }
+  @keyframes hd5 { 0%, 24.286% { opacity: 0 } 24.287%, 100% { opacity: 1 } }
+  @keyframes hd6 { 0%, 25.714% { opacity: 0 } 25.715%, 100% { opacity: 1 } }
+  @keyframes hd7 { 0%, 35.714% { opacity: 0 } 35.715%, 100% { opacity: 1 } }
+  @keyframes hd8 { 0%, 37.143% { opacity: 0 } 37.144%, 50.000% { opacity: 1 } 50.001%, 100% { opacity: 0 } }
+  @keyframes hd9 { 0%, 50.000% { opacity: 0 } 50.001%, 54.286% { opacity: 1 } 54.287%, 100% { opacity: 0 } }
+  @keyframes hd10 { 0%, 54.286% { opacity: 0 } 54.287%, 60.000% { opacity: 1 } 60.001%, 100% { opacity: 0 } }
+  @keyframes hd11 { 0%, 60.000% { opacity: 0 } 60.001%, 100% { opacity: 1 } }
+  @keyframes pk12 { 0%, 65.714% { transform: translate(125.0px,335.0px); opacity: 0 } 65.857% { opacity: 1 } 72.857% { transform: translate(125.0px,410.0px); opacity: 1 } 74.143%, 100% { transform: translate(125.0px,410.0px); opacity: 0 } }
+  @keyframes hd13 { 0%, 72.857% { opacity: 0 } 72.858%, 100% { opacity: 1 } }
+  @keyframes cp14 { 0%, 0.000% { opacity: 0 } 0.857%, 34.857% { opacity: 1 } 35.714%, 100% { opacity: 0 } }
+  @keyframes cp15 { 0%, 35.714% { opacity: 0 } 36.571%, 49.143% { opacity: 1 } 50.000%, 100% { opacity: 0 } }
+  @keyframes cp16 { 0%, 50.000% { opacity: 0 } 50.857%, 64.143% { opacity: 1 } 65.000%, 100% { opacity: 0 } }
+  @keyframes cp17 { 0%, 65.000% { opacity: 0 } 65.857%, 98.429% { opacity: 1 } 99.286%, 100% { opacity: 0 } }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker><marker id="arr2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker></defs>
+<rect width="480" height="512" fill="var(--bg)"/>
+<rect x="16" y="40" width="218" height="58" rx="11" fill="var(--fl-net)" stroke="var(--st-net)"/>
+<text class="t" x="125.0" y="61.0" text-anchor="middle">system</text>
+<text class="s m" x="125.0" y="79.0" text-anchor="middle">Classify reviews. One word.</text>
+<rect x="246" y="40" width="218" height="58" rx="11" fill="var(--fl-compute)" stroke="var(--st-compute)"/>
+<text class="t" x="355.0" y="61.0" text-anchor="middle">user</text>
+<text class="s m" x="355.0" y="79.0" text-anchor="middle">Arrived broken, no reply.</text>
+<text class="s m" x="16" y="28" text-anchor="start">what your code sends</text>
+<text class="s m" x="16" y="152" text-anchor="start">what the model sees: one long string</text>
+<rect x="16" y="164" width="448" height="206" rx="12" fill="var(--panel)" stroke="var(--gline)"/>
+<text class="s m" x="452" y="358" text-anchor="end">gold = special marker tokens</text>
+<text class="s m" x="16" y="402" text-anchor="start">what your app gets back</text>
+<rect x="16" y="412" width="218" height="50" rx="11" fill="none" stroke="var(--st-idle)" stroke-dasharray="4 3"/>
+<g class="rm"><rect x="26" y="176" width="4" height="22" rx="2" fill="var(--pk-net)"/><text x="40" y="192" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_start|&gt;</tspan><tspan>system</tspan></text><rect x="26" y="203" width="4" height="22" rx="2" fill="var(--pk-net)"/><text x="40" y="219" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan>Classify reviews. One word.</tspan><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_end|&gt;</tspan></text><rect x="26" y="230" width="4" height="22" rx="2" fill="var(--pk-req)"/><text x="40" y="246" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_start|&gt;</tspan><tspan>user</tspan></text><rect x="26" y="257" width="4" height="22" rx="2" fill="var(--pk-req)"/><text x="40" y="273" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan>Arrived broken, no reply.</tspan><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_end|&gt;</tspan></text><rect x="26" y="284" width="4" height="22" rx="2" fill="var(--pk-tok)"/><text x="40" y="300" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_start|&gt;</tspan><tspan>assistant</tspan></text><text x="40" y="327" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700"><tspan style="fill:var(--pk-tok)">negative</tspan><tspan style="fill:var(--pk-warn)">&lt;|im_end|&gt;</tspan></text><rect x="16" y="412" width="218" height="50" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="t" x="125" y="433" text-anchor="middle">assistant</text><text class="s m" x="125" y="451" text-anchor="middle">negative</text></g>
+<g class="anim packet" style="animation-name:pk1"><circle r="7" fill="var(--pk-net)"/></g>
+<g class="anim packet" style="animation-name:pk2"><circle r="7" fill="var(--pk-req)"/></g>
+<g class="anim packet" style="animation-name:hd3"><rect x="26" y="176" width="4" height="22" rx="2" fill="var(--pk-net)"/><text x="40" y="192" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_start|&gt;</tspan><tspan>system</tspan></text></g>
+<g class="anim packet" style="animation-name:hd4"><rect x="26" y="203" width="4" height="22" rx="2" fill="var(--pk-net)"/><text x="40" y="219" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan>Classify reviews. One word.</tspan><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_end|&gt;</tspan></text></g>
+<g class="anim packet" style="animation-name:hd5"><rect x="26" y="230" width="4" height="22" rx="2" fill="var(--pk-req)"/><text x="40" y="246" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_start|&gt;</tspan><tspan>user</tspan></text></g>
+<g class="anim packet" style="animation-name:hd6"><rect x="26" y="257" width="4" height="22" rx="2" fill="var(--pk-req)"/><text x="40" y="273" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan>Arrived broken, no reply.</tspan><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_end|&gt;</tspan></text></g>
+<g class="anim packet" style="animation-name:hd7"><rect x="26" y="284" width="4" height="22" rx="2" fill="var(--pk-tok)"/><text x="40" y="300" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"><tspan style="fill:var(--pk-warn);font-weight:700">&lt;|im_start|&gt;</tspan><tspan>assistant</tspan></text></g>
+<g class="anim packet" style="animation-name:hd8"><rect x="40" y="314" width="9" height="17" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:hd9"><text x="40" y="327" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700"><tspan style="fill:var(--pk-tok)">neg</tspan></text></g>
+<g class="anim packet" style="animation-name:hd10"><text x="40" y="327" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700"><tspan style="fill:var(--pk-tok)">negative</tspan></text></g>
+<g class="anim packet" style="animation-name:hd11"><text x="40" y="327" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700"><tspan style="fill:var(--pk-tok)">negative</tspan><tspan style="fill:var(--pk-warn)">&lt;|im_end|&gt;</tspan></text></g>
+<g class="anim packet" style="animation-name:pk12"><circle r="7" fill="var(--pk-tok)"/></g>
+<g class="anim packet" style="animation-name:hd13"><rect x="16" y="412" width="218" height="50" rx="11" fill="var(--fl-cache)" stroke="var(--st-cache)"/><text class="t" x="125" y="433" text-anchor="middle">assistant</text><text class="s m" x="125" y="451" text-anchor="middle">negative</text></g>
+<text class="anim cap caption" style="animation-name:cp14;opacity:0" x="240.0" y="494" text-anchor="middle">The chat template joins your messages into one string</text>
+<text class="anim cap caption" style="animation-name:cp15;opacity:0" x="240.0" y="494" text-anchor="middle">It leaves the assistant’s turn open…</text>
+<text class="anim cap caption" style="animation-name:cp16;opacity:0" x="240.0" y="494" text-anchor="middle">…and the model simply continues the text</text>
+<text class="anim cap caption" style="animation-name:cp17;opacity:0" x="240.0" y="494" text-anchor="middle">The end marker tells your app the turn is over</text>
+<text class="rm s" x="240.0" y="498" text-anchor="middle">Your messages become one string. The model continues it.</text>
+</svg>
