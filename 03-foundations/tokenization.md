@@ -6,7 +6,7 @@ pathways: [fundamentals, builder, practitioner]
 level: intro
 prereqs: []
 status: stable
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 Models don't read characters or words. They read **tokens**: chunks of text from a fixed vocabulary, usually learned by **byte-pair encoding (BPE)**. Tokenization decides how much a prompt costs, how much fits in context, and explains odd failures like miscounting letters or worse performance in some languages.
+
+![Animated: the sentence “the cat sat on the mat” starts as 22 single characters. One pair of neighbours at a time is glued together, most common first: at, th, the, ␣the, ␣c, ␣cat and so on. After 12 merges the sentence is six tokens: the, ␣cat, ␣sat, ␣on, ␣the, ␣mat. An unseen word, “cats”, splits into ␣cat and s.](images/bpe-merges.svg)
+
+*A tokenizer learning. These are the real merges `s2a.bpe` makes on three short sentences, with how often it found each pair.*
 
 ## Intuition
 
@@ -86,6 +90,7 @@ tok.decode(tok.encode("naïve 東京"))  # round-trips any text, via raw bytes
 
 - 2026-11: First version of this page.
 - 2026-11: Added hidden answers to *Check yourself*.
+- 2026-12: Added an animated picture of BPE merging, drawn from `s2a.bpe`.
 
 ## Open questions
 

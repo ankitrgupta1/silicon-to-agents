@@ -6,7 +6,7 @@ pathways: [fundamentals, practitioner]
 level: intro
 prereqs: [foundations.tokenization, prereqs.linear-algebra]
 status: stable
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 An **embedding** turns each token ID into a vector of numbers the model can compute with; similar meanings end up as nearby vectors. Attention alone ignores word order, so models also need **positional information**. Today that's almost always **RoPE**, which rotates queries and keys by an angle based on position, so attention sees how far apart two tokens are.
+
+![Animated: two dials, one that turns 1 radian per position and one that turns 0.1. Each has a query arrow and a key arrow. While both tokens move along together, 3 positions apart, both arrows turn but the angle between them stays the same, and the score stays 0.23. When only the query moves on, the gap grows to 4, 5 and 6, the angles change and the score changes.](images/rope.svg)
+
+*RoPE in one picture: position turns the arrows, but only the **gap** between two tokens changes their score. Numbers from `s2a.positions`, with a small base (100) so the slow dial visibly moves.*
 
 ## Intuition
 
@@ -27,6 +31,18 @@ An **embedding** turns each token ID into a vector of numbers the model can comp
 ### Token embeddings
 
 The embedding table is a matrix $E$ of shape (vocabulary size × model width $d$). Looking up token $t$ just takes row $t$. Mathematically it's a one-hot vector times $E$, but in practice it's an index lookup. At the other end, the model turns its final vector back into scores over the vocabulary with an output matrix of the same shape. Some models reuse $E$ for both (**weight tying**); many large models keep them separate.
+
+```mermaid
+flowchart LR
+  T["token<br/><b>␣cat</b>"]:::neutral --> I["ID<br/><b>261</b>"]:::neutral
+  I -- "pick row 261" --> E[("table E<br/>one row<br/>per token")]:::memory
+  E --> V["vector<br/>d numbers"]:::compute
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  classDef neutral fill:#eef1f4,stroke:#8c959f,stroke-width:1px,rx:12,ry:12,color:#1f2328
+```
+
+*An embedding is a lookup: the ID picks a row, and the row is the vector. 261 is this token's ID in the [tokenization](tokenization.md) example.*
 
 ### Absolute positions
 
@@ -86,6 +102,7 @@ score(10, 7), score(1010, 1007)   # equal: only the offset (3) matters
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added pictures: an animated RoPE dial and the embedding lookup.
 
 ## Open questions
 

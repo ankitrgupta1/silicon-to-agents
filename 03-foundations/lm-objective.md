@@ -6,7 +6,7 @@ pathways: [fundamentals, practitioner]
 level: intro
 prereqs: [foundations.tokenization, prereqs.probability-information]
 status: stable
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 An LLM is trained on one task: **predict the next token**. For every position in its training text, it outputs a probability for each token in the vocabulary. The loss, **cross-entropy**, is how surprised it was by the token that actually came next. **Perplexity** turns that loss into an intuitive number: roughly how many tokens the model is torn between. Everything an LLM knows comes from getting better at this one objective.
+
+![Animated: the model reads “The capital of” and spreads its guesses; the real next word, France, had 5%, so the loss is 3.00. After “The capital of France” it gives “is” 60%: loss 0.51. After “The capital of France is” it gives “Paris” 80%: loss 0.22. The average loss is 1.24.](images/next-token.svg)
+
+*Three guesses, three losses. The probabilities are made up; the losses are −ln of the one on the real word, computed with `s2a.lm`. The average, 1.24, is a perplexity of 3.5: about as unsure as choosing between three or four words.*
 
 ## Intuition
 
@@ -93,6 +97,7 @@ Each step uses more context and lowers the loss. Transformers take the same idea
 ## What changed
 
 - 2026-11: First version of this page.
+- 2026-12: Added an animated picture of guessing, seeing the real token and paying the loss.
 
 ## Open questions
 

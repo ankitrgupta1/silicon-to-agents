@@ -6,7 +6,7 @@ pathways: [fundamentals, builder, practitioner]
 level: intro
 prereqs: [prereqs.linear-algebra, prereqs.probability-information]
 status: stable
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-30
 review_every_days: 180
 ---
 
@@ -15,6 +15,10 @@ review_every_days: 180
 ## TL;DR
 
 Attention lets each token build its representation by taking a weighted average of information from other tokens, with weights computed from how well they match. It is the core operation of the transformer. The variants (MHA, MQA, GQA, MLA) mostly trade quality against the memory that inference must keep around: the KV cache.
+
+![Animated: in “The cat sat because it was tired”, the word “it” sends its query to itself and each earlier word. The scores are The 0.18, cat 3.58, sat 1.09, because 0.21, it 1.84. Softmax turns them into shares: 3%, 75%, 6%, 3% and 13%. The new vector for “it” blends the values in those shares, so it is mostly “cat”. The later words, was and tired, are hidden.](images/attention.svg)
+
+*How “it” finds “cat”. The two-number vectors are hand-picked for the example; the scores and shares come from `s2a.attention`. Try other words, or change what “it” looks for, in the [attention widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html).*
 
 ## Intuition
 
@@ -44,6 +48,39 @@ $$
 **Multi-head attention (MHA)** runs $h$ smaller attention operations in parallel, each with its own projections, so different heads can track different relationships (syntax, coreference, position). Their outputs are concatenated and projected back to size $d$.
 
 ### Why the variants exist: the KV cache
+
+```mermaid
+flowchart TB
+  subgraph MHA["MHA · 4 KV heads for 4 queries"]
+    direction TB
+    a1["Q1"]:::compute --> k1["KV 1"]:::memory
+    a2["Q2"]:::compute --> k2["KV 2"]:::memory
+    a3["Q3"]:::compute --> k3["KV 3"]:::memory
+    a4["Q4"]:::compute --> k4["KV 4"]:::memory
+  end
+  subgraph GQA["GQA · 2 shared KV heads: half the cache"]
+    direction TB
+    b1["Q1"]:::compute --> g1["KV 1"]:::memory
+    b2["Q2"]:::compute --> g1
+    b3["Q3"]:::compute --> g2["KV 2"]:::memory
+    b4["Q4"]:::compute --> g2
+  end
+  subgraph MQA["MQA · 1 KV head: a quarter of the cache"]
+    direction TB
+    c1["Q1"]:::compute --> m1["KV 1"]:::memory
+    c2["Q2"]:::compute --> m1
+    c3["Q3"]:::compute --> m1
+    c4["Q4"]:::compute --> m1
+  end
+  MHA ~~~ GQA ~~~ MQA
+  classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
+  classDef memory fill:#fff1c2,stroke:#bf8700,stroke-width:1px,rx:12,ry:12,color:#3d2b00
+  style MHA fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style GQA fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+  style MQA fill:#f6f8fa,stroke:#d1d9e0,color:#59636e,rx:16,ry:16
+```
+
+*Only the gold boxes are kept in memory for every token. Sharing them between query heads is what shrinks the cache.*
 
 When generating, the model reuses the keys and values of all previous tokens instead of recomputing them. That stored data is the **KV cache**, and it often limits how many users or how much context a GPU can serve. Per token, per layer, it holds $2 \times (\text{number of KV heads}) \times d_{\text{head}}$ numbers.
 
@@ -82,6 +119,8 @@ out = causal_attention(X, *(rng.normal(size=(d, d_k)) for _ in range(3)))
 print(out.shape)  # (5, 8)
 ```
 
+[`s2a.attention`](../src/s2a/attention.py) has a tested version, and the toy example from the picture. Interactive widget: [what does this word look at?](https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html). The [transformer block lab](../labs/transformer-block.ipynb) runs attention inside a whole model.
+
 ## Numbers that matter
 
 Using the [KV-cache calculator](../calculators/kv-cache.ipynb) with a Llama-3-8B-style configuration (32 layers, 32 query heads, head dimension 128, BF16):
@@ -105,6 +144,7 @@ Attention compute grows with the square of sequence length, which is why long co
 - 2026-11: First version of this page.
 - 2026-11: Added hidden answers to *Check yourself*.
 - 2026-12: Linked the new [Efficient attention](../04-architectures/efficient-attention.md) page for MLA and hybrids.
+- 2026-12: Added an animated picture, an interactive widget with `s2a.attention`, and a diagram of shared KV heads.
 
 ## Open questions
 
