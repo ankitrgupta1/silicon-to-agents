@@ -70,6 +70,7 @@ project:
           children:
             - file: 08-agents/agent-loop.md
             - file: 08-agents/mcp.md
+            - file: 08-agents/memory.md
         - file: cross-cutting/cross-cutting.md
     - title: Calculators & labs
       children:
@@ -85,6 +86,7 @@ project:
         - file: labs/tiny-gpt.ipynb
         - file: labs/prompting.ipynb
         - file: labs/rag.ipynb
+        - file: labs/memory.ipynb
         - file: labs/mcp.ipynb
         - file: labs/agent-loop.ipynb
     - file: CHANGELOG.md

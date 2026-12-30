@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 680" width="480" height="680" role="img" aria-labelledby="t d">
+<title id="t">How an agent recalls a memory</title>
+<desc id="d">Top: a map of saved facts, one pin per fact, with similar facts close together; blue pins are Dr. Shah's, purple are Dr. Lee's. A request from Dr. Shah drops onto the map as a pink pin, a search ring grows around it, Dr. Lee's facts fade out, and the two nearest of Dr. Shah's facts light up. Bottom: those two facts fly down into what the model is sent, between the stable system prompt and the request.</desc>
+<style>
+  :root { --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0;
+          --shah:#2f6feb; --lee:#8250df; --q:#bf3989; --ok:#1a7f37; --okbg:#d8f5df; --mem:#9a6700; --membg:#fff1c2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d;
+            --shah:#4493f8; --lee:#ab7df8; --q:#db61a2; --ok:#3fb950; --okbg:#0f2d18; --mem:#d29922; --membg:#3a2a07; }
+  }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .h { font-size: 18px; font-weight: 700; }
+  .m { fill: var(--muted); }
+  .s { font-size: 14px; }
+  .b { font-weight: 600; }
+  .anim { animation-duration: 14s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .fb { transform-box: fill-box; transform-origin: center; }
+  /* The element styles are the final frame, so with motion off this is a complete still picture. */
+  .req { animation-name: req; }
+  @keyframes req { 0% { opacity: 0 } 5% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .qpin { animation-name: qpin; }
+  @keyframes qpin { 0%, 6% { transform: translateY(-90px); opacity: 0 } 14% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .ring { animation-name: ring; }
+  @keyframes ring { 0%, 15% { transform: scale(.05); opacity: 0 } 18% { opacity: .9 } 30% { transform: scale(1); opacity: .6 } 96% { transform: scale(1); opacity: .6 } 100% { opacity: 0 } }
+  .other { animation-name: other; }
+  @keyframes other { 0%, 31% { opacity: 1 } 38% { opacity: .18 } 96% { opacity: .18 } 100% { opacity: 1 } }
+  .filt { animation-name: filt; }
+  @keyframes filt { 0%, 31% { opacity: 0 } 37% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .hit { animation-name: hit; }
+  @keyframes hit { 0%, 40% { stroke-width: 0 } 46% { stroke-width: 5 } 96% { stroke-width: 5 } 100% { stroke-width: 0 } }
+  .link { stroke-dasharray: 100; animation-name: link; }
+  @keyframes link { 0%, 44% { stroke-dashoffset: 100 } 52% { stroke-dashoffset: 0 } 96% { stroke-dashoffset: 0; opacity: 1 } 100% { opacity: 0 } }
+  .fly1 { animation-name: fly1; }
+  @keyframes fly1 { 0%, 54% { transform: translate(-4px, -445px) scale(.06); opacity: 0 } 55% { opacity: 1 } 65% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .fly2 { animation-name: fly2; }
+  @keyframes fly2 { 0%, 60% { transform: translate(78px, -447px) scale(.06); opacity: 0 } 61% { opacity: 1 } 71% { transform: none; opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  .cap { animation-name: cap; }
+  @keyframes cap { 0%, 72% { opacity: 0 } 78% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } }
+</style>
+
+<rect width="480" height="680" fill="var(--bg)"/>
+
+<!-- the notebook as a map -->
+<rect x="8" y="8" width="464" height="398" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="38">The notebook: one pin per saved fact</text>
+<text class="m s" x="26" y="60">Close pins = similar meaning</text>
+<g stroke="var(--line)" stroke-dasharray="3 4">
+  <line x1="240" y1="225" x2="240" y2="98"/><line x1="240" y1="225" x2="330" y2="135"/><line x1="240" y1="225" x2="367" y2="225"/>
+  <line x1="240" y1="225" x2="330" y2="315"/><line x1="240" y1="225" x2="150" y2="315"/><line x1="240" y1="225" x2="150" y2="135"/>
+</g>
+<text class="m s" x="240" y="90" text-anchor="middle">note length</text>
+<text class="m s" x="342" y="127">format</text>
+<text class="m s" x="376" y="230">medication</text>
+<text class="m s" x="336" y="334">allergy</text>
+<text class="m s" x="146" y="334" text-anchor="end">schedule</text>
+<text class="m s" x="144" y="127" text-anchor="end">tone</text>
+
+<!-- Dr. Shah (blue) -->
+<circle cx="236" cy="112" r="9" fill="var(--shah)"/>
+<circle cx="318" cy="146" r="9" fill="var(--shah)"/>
+<circle cx="360" cy="236" r="9" fill="var(--shah)"/>
+<circle cx="170" cy="296" r="9" fill="var(--shah)"/>
+<!-- Dr. Lee (purple), faded by the doctor filter -->
+<g class="other anim" style="opacity:.18">
+  <circle cx="262" cy="124" r="9" fill="var(--lee)"/>
+  <circle cx="330" cy="172" r="9" fill="var(--lee)"/>
+  <circle cx="320" cy="292" r="9" fill="var(--lee)"/>
+  <circle cx="170" cy="160" r="9" fill="var(--lee)"/>
+</g>
+<!-- search ring, links, highlights, request pin -->
+<circle class="ring anim fb" cx="280" cy="128" r="56" fill="var(--q)" fill-opacity=".07" stroke="var(--q)" stroke-dasharray="5 4" style="opacity:.6"/>
+<line class="link anim" x1="280" y1="128" x2="236" y2="112" stroke="var(--q)" stroke-width="3"/>
+<line class="link anim" x1="280" y1="128" x2="318" y2="146" stroke="var(--q)" stroke-width="3"/>
+<circle class="hit anim" cx="236" cy="112" r="13" fill="none" stroke="var(--q)" style="stroke-width:5"/>
+<circle class="hit anim" cx="318" cy="146" r="13" fill="none" stroke="var(--q)" style="stroke-width:5"/>
+<g class="qpin anim">
+  <path d="M280 128 l-10 -18 a11 11 0 1 1 20 0 z" fill="var(--q)"/>
+  <circle cx="280" cy="103" r="4.5" fill="var(--bg)"/>
+</g>
+<g class="filt anim">
+  <rect x="26" y="356" width="428" height="36" rx="18" fill="var(--bg)" stroke="var(--line)"/>
+  <circle cx="48" cy="374" r="7" fill="var(--shah)"/><text class="s" x="62" y="379">Dr. Shah's facts only</text>
+  <circle cx="246" cy="374" r="7" fill="var(--lee)" opacity=".4"/><text class="s m" x="260" y="379">Dr. Lee's filtered out</text>
+</g>
+
+<!-- what the model is sent -->
+<rect x="8" y="418" width="464" height="254" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="448">What the model is sent</text>
+<rect x="26" y="460" width="428" height="40" rx="10" fill="var(--okbg)" stroke="var(--ok)"/>
+<text class="s b" x="40" y="485">System prompt + tools</text><text class="s m" x="440" y="485" text-anchor="end">stable on top: cached</text>
+<rect x="26" y="510" width="428" height="104" rx="10" fill="none" stroke="var(--mem)" stroke-dasharray="5 4"/>
+<text class="s b" x="40" y="532" style="fill:var(--mem)">Memory found for this request</text>
+<g class="fly1 anim fb">
+  <rect x="38" y="542" width="404" height="30" rx="8" fill="var(--membg)" stroke="var(--mem)"/>
+  <circle cx="54" cy="557" r="6" fill="var(--shah)"/><text class="s" x="68" y="562">Prefers short notes, under 150 words</text>
+</g>
+<g class="fly2 anim fb">
+  <rect x="38" y="578" width="404" height="30" rx="8" fill="var(--membg)" stroke="var(--mem)"/>
+  <circle cx="54" cy="593" r="6" fill="var(--shah)"/><text class="s" x="68" y="598">Uses SOAP format with headings</text>
+</g>
+<g class="req anim">
+  <rect x="26" y="624" width="428" height="40" rx="10" fill="var(--bg)" stroke="var(--q)" stroke-width="2"/>
+  <text class="s" x="40" y="649"><tspan class="b">Request (Dr. Shah):</tspan> "Write a short SOAP note for patient 42"</text>
+</g>
+<text class="cap anim m s" x="454" y="448" text-anchor="end">your app does this</text>
+</svg>
