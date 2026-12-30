@@ -79,3 +79,8 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 - [KV cache](06-inference/kv-cache.md): new section on prefix caching in practice (exact matching, prompt layout, pricing, preemption, cache-aware routing, long contexts) and two more *Check yourself* questions.
 - Layer overview pages are named after their layer (e.g. `00-hardware/hardware.md`) so site URLs are readable, like `/hardware`.
 - GitHub Actions updated to their Node 24 versions.
+
+### Fixed
+
+- Site rendering: diagram labels were cut off at the bottom on every page because the article's line spacing leaked into them; wide diagrams now keep a readable size on phones and scroll sideways; the stack explorer keeps your place when you switch theme; four pages no longer slide sideways on phones.
+

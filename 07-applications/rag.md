@@ -77,7 +77,7 @@ messages = build_rag_messages("How much memory does the KV cache use?", hits)
 
 **Recall from the lab**, on two small question sets about this repo:
 
-| Method | Keyword-style (20 questions) recall@1 / @5 | Paraphrased (10 questions) recall@1 / @5 |
+| Method | Keyword-style (20 questions) recall@1 / recall@5 | Paraphrased (10 questions) recall@1 / recall@5 |
 |---|---|---|
 | BM25 | 0.85 / 1.00 | 0.90 / 1.00 |
 | Dense (LSA) | 0.90 / 1.00 | 0.80 / 1.00 |
