@@ -148,7 +148,7 @@ def cross_entropy_bars() -> Diagram:
         d.caption(a, b, cap)
     d.caption(4 * step, d.loop - .1, "Training shrinks the gold part. Nothing removes the green")
     d.still_draw(bars(rows[3][1]) + "".join(loss_row(k) for k in range(4)))
-    d.still("Top: the last model, confident and wrong. Training shrinks the gold.")
+    d.still("Bars on top: the last model. Training shrinks the gold part.")
     return d
 
 
@@ -321,7 +321,7 @@ def training_loop() -> Diagram:
     last = laps[-1]
     d.still_draw("".join(num(j, v) for j, v in enumerate([f2(last["new"]), f2(last["pred"]), f2(last["loss"]), f2(last["grad"])]))
                  + "".join(loss_bar(n) for n in range(3)))
-    d.still("Three laps of the same five lines: the loss falls 16 → 5.76 → 2.07.")
+    d.still("Three laps of the same lines: loss falls 16 → 5.76 → 2.07.")
     return d
 
 

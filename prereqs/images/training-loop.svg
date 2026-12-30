@@ -154,5 +154,5 @@
 <g class="anim packet" style="animation-name:hd60"><text class="s m" x="16" y="408">lap 3 loss</text><rect x="92" y="392" width="38.9" height="21" rx="5" fill="var(--pk-warn)"/><text class="t" x="138.9" y="408">2.07</text></g>
 <text class="anim cap caption" style="animation-name:cp61;opacity:0" x="240.0" y="452" text-anchor="middle">Same five lines again, and again</text>
 <text class="anim cap caption" style="animation-name:cp62;opacity:0" x="240.0" y="452" text-anchor="middle">The weight heads for 3 and the loss falls</text>
-<text class="rm s" x="240.0" y="460" text-anchor="middle">Three laps of the same five lines: the loss falls 16 → 5.76 → 2.07.</text>
+<text class="rm s" x="240.0" y="460" text-anchor="middle">Three laps of the same lines: loss falls 16 → 5.76 → 2.07.</text>
 </svg>

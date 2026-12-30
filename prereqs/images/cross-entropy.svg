@@ -59,5 +59,5 @@
 <g class="anim packet" style="animation-name:hd15"><text class="s" x="16" y="376">Confident and wrong</text><rect x="172" y="358" width="69.4" height="26" rx="5" fill="var(--pk-tok)"/><rect x="241.4" y="358" width="164.9" height="26" rx="5" fill="var(--pk-warn)"/><text class="t" x="414.3" y="376">2.707</text></g>
 <text class="anim cap caption" style="animation-name:cp16;opacity:0" x="240.0" y="426" text-anchor="middle">Sure of the wrong answer costs by far the most</text>
 <text class="anim cap caption" style="animation-name:cp17;opacity:0" x="240.0" y="426" text-anchor="middle">Training shrinks the gold part. Nothing removes the green</text>
-<text class="rm s" x="240.0" y="434" text-anchor="middle">Top: the last model, confident and wrong. Training shrinks the gold.</text>
+<text class="rm s" x="240.0" y="434" text-anchor="middle">Bars on top: the last model. Training shrinks the gold part.</text>
 </svg>
