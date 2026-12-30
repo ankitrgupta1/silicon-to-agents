@@ -4,10 +4,6 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ## Unreleased
 
-### Changed
-
-- AGENTS.md: after fixing what a design reviewer found, the same reviewer checks the fixes before the pull request.
-
 ### Added
 
 - Repo rule in `AGENTS.md`: pictures first. Every page gets diagrams, and core ideas get an animated SVG at the top that plays on GitHub and the site.
@@ -70,6 +66,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Changed
 
+- AGENTS.md: after fixing what a design reviewer found, the same reviewer checks the fixes before the pull request.
 - [KV cache](06-inference/kv-cache.md): new section on prefix caching in practice (exact matching, prompt layout, pricing, preemption, cache-aware routing, long contexts) and two more *Check yourself* questions.
 - Layer overview pages are named after their layer (e.g. `00-hardware/hardware.md`) so site URLs are readable, like `/hardware`.
 - GitHub Actions updated to their Node 24 versions.
