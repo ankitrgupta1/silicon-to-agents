@@ -1,7 +1,8 @@
 """Record the run shown in the "Train a tiny GPT" picture.
 
-Same seed, model, data and optimizer as labs/tiny-gpt.ipynb, pausing at a few steps to measure
-the held-out loss and take a sample. Needs PyTorch; takes about five minutes on two CPU cores.
+Same setup as labs/tiny-gpt.ipynb (seed, model, data, optimizer, 2,000 steps), pausing at a few
+steps to measure the held-out loss and take a sample. Measuring draws random batches too, so the
+training batches aren't the exact ones the lab sees. Needs PyTorch; takes about five minutes on two CPU cores.
 Paste the output into TINY_RUN in src/s2a/diagrams_apps.py. Different PyTorch versions or
 hardware can change the exact letters.
 

@@ -100,7 +100,7 @@
 <text class="anim cap caption" style="animation-name:cp6;opacity:0" x="240.0" y="452" text-anchor="middle">How wrong was the guess?</text>
 <g class="anim packet" style="animation-name:hd7"><rect x="20" y="122" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="122" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
 <g class="anim packet" style="animation-name:hd8"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
-<text class="anim cap caption" style="animation-name:cp9;opacity:0" x="240.0" y="452" text-anchor="middle">Clear the last lap’s gradient</text>
+<text class="anim cap caption" style="animation-name:cp9;opacity:0" x="240.0" y="452" text-anchor="middle">Clear any old gradient first</text>
 <g class="anim packet" style="animation-name:hd10"><rect x="20" y="160" width="440" height="32" rx="8" fill="var(--pk-req)" opacity=".18"/><rect x="20" y="160" width="5" height="32" rx="2" fill="var(--pk-req)"/></g>
 <g class="anim packet" style="animation-name:hd11"><rect x="358" y="250" width="106" height="66" rx="11" fill="none" stroke="var(--pk-req)" stroke-width="3"/></g>
 <text class="anim cap caption" style="animation-name:cp12;opacity:0" x="240.0" y="452" text-anchor="middle">Backward: which way should the weight move?</text>

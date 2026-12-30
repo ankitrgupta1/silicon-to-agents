@@ -121,7 +121,7 @@ MLA doesn't change who looks at what: every token still attends to every earlier
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   H["token's hidden state"]:::neutral --> Z["down-projection<br/>(learned 'zip')"]:::compute --> L[("small latent<br/>stored in KV cache<br/>e.g. 576 numbers<br/>instead of 32,768")]:::cache
   L --> UP["up-projection<br/>(learned 'unzip')<br/>K and V for every head"]:::compute --> A["attention, as usual,<br/>over every past token"]:::memory
   classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44

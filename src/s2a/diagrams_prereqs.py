@@ -24,11 +24,11 @@ def matmul() -> Diagram:
     B = np.array([[2, 1], [0, 3], [1, 1]])
     C = A @ B
     S, G = 44, 6                                    # cell size and gap
-    ax, ay, bx, by = 24, 176, 262, 28
+    ax, ay, bx, by = 24, 196, 262, 24
     cx, cy = bx, ay
     at = lambda x0, y0, i, j: (x0 + j * (S + G), y0 + i * (S + G))
     step = 2.6
-    d = Diagram(480, 400, loop=step * 4 + 3.0,
+    d = Diagram(480, 420, loop=step * 4 + 3.0,
                 title="A matrix product is a grid of dot products",
                 desc=(f"A has 2 rows of 3 numbers and B has 3 rows of 2. Each of the 4 answers takes one row of A and one "
                       f"column of B, multiplies them pair by pair and adds up: for example row 1 times column 1 is "
@@ -50,14 +50,15 @@ def matmul() -> Diagram:
         a, b = n * step, (n + 1) * step
         d.show(grid(A, ax, ay, lambda r, c: r == i, "neutral") + grid(B, bx, by, lambda r, c: c == j, "neutral", "memory"), a, b)
         terms = " + ".join(f"{A[i, k]}×{B[k, j]}" for k in range(3))
-        d.ticker(240, 318, [(a, b, f"row {i + 1} · column {j + 1}  =  {terms}  =  {C[i, j]}")], anchor="middle")
+        d.ticker(240, 338, [(a, b, f"row {i + 1} · column {j + 1}  =  {terms}  =  {C[i, j]}")], anchor="middle")
         x, y = at(cx, cy, i, j)
         d.show(_cell(x, y, S, S, int(C[i, j]), "cache", bold=True), a + 1.0, b)
         d.show(_cell(x, y, S, S, int(C[i, j]), "cache"), b, d.loop)
     d.caption(0, 2 * step, "One row and one column make one answer")
     d.caption(2 * step, 4 * step, "Every answer is independent, so a GPU does them at once")
     d.caption(4 * step, d.loop - .1, "(2, 3) @ (3, 2) → (2, 2): the 3s match and disappear")
-    d.still_draw(grid(C, cx, cy, kind="cache") + '<text class="t" x="240" y="318" text-anchor="middle">'
+    d.still_draw(grid(A, ax, ay, lambda r, c: r == 0, "neutral") + grid(B, bx, by, lambda r, c: c == 0, "neutral", "memory")
+                 + grid(C, cx, cy, lambda r, c: (r, c) == (0, 0), "cache", "cache") + '<text class="t" x="240" y="338" text-anchor="middle">'
                  f'row 1 · column 1  =  1×2 + 2×0 + 0×1  =  {C[0, 0]}</text>')
     d.still("Each answer is one row of A times one column of B, added up.")
     d.still("(2, 3) @ (3, 2) → (2, 2): the 3s match and disappear.")
@@ -95,7 +96,7 @@ def lora_shapes() -> Diagram:
 MODELS = [("Perfect", [0.7, 0.2, 0.1], "The model matches the truth: only the floor is left"),
           ("Close", [0.6, 0.3, 0.1], "Slightly off: a little extra surprise"),
           ("Uniform guess", [1 / 3, 1 / 3, 1 / 3], "“I don’t know” costs more"),
-          ("Confident and wrong", [0.05, 0.05, 0.9], "Sure of the wrong answer costs by far the most")]
+          ("Sure but wrong", [0.05, 0.05, 0.9], "Sure of the wrong answer costs by far the most")]
 
 
 def cross_entropy_bars() -> Diagram:
@@ -259,7 +260,7 @@ def training_loop() -> Diagram:
     assert [round(p["loss"], 2) for p in laps] == [16.0, 5.76, 2.07]
     assert [round(p["new"], 2) for p in laps] == [1.8, 2.28, 2.57]
     lines = ["pred = model(x)", "loss = loss_fn(pred, y)", "optimizer.zero_grad()", "loss.backward()", "optimizer.step()"]
-    says = ["Forward: guess, with the current weight", "How wrong was the guess?", "Clear the last lap’s gradient",
+    says = ["Forward: guess, with the current weight", "How wrong was the guess?", "Clear any old gradient first",
             "Backward: which way should the weight move?", "Move the weight a small step that way"]
     tick = [1.7, .72, .6]                          # slow first lap, then faster
     lap_t = [0.0]

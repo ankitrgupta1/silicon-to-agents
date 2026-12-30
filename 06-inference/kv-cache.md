@@ -131,7 +131,7 @@ GPU memory is small, so engines move colder cache blocks to CPU memory or local 
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   HOT["GPU HBM<br/>active and hot prefix blocks<br/>fastest · tens of GB"]:::cache
   WARM["CPU memory<br/>recently used prefixes<br/>hundreds of GB"]:::memory
   COLD["Local SSD / remote store<br/>long-lived shared prefixes<br/>TBs"]:::neutral

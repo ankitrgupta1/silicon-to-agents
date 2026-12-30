@@ -87,6 +87,7 @@ Big deployments therefore assume failure and design for it:
 **A worked example.** A model is served on 10 servers of 8 GPUs, one tensor-parallel replica each. One GPU on server 4 starts throwing memory errors; since all 8 GPUs work on every token, the whole server stalls.
 
 ```mermaid
+%%{init: {'sequence': {'wrap': true, 'width': 118, 'actorMargin': 14}}}%%
 sequenceDiagram
   autonumber
   participant H as Health checks
@@ -98,7 +99,7 @@ sequenceDiagram
   H->>LB: mark server 4 unhealthy
   LB-->>S4: stop sending new requests
   LB->>S: retry in-flight requests (KV cache lost, prefill again)
-  Note over S: run at ~80% normally,<br/>so they absorb the extra load
+  Note over S,SP: run at ~80% normally, so servers 1–3 and 5–10 absorb the extra load
   H->>SP: start spare, load weights (minutes)
   SP->>LB: healthy, add to pool
   Note over S4: sent for repair

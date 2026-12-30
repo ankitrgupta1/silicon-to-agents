@@ -75,6 +75,23 @@ One branch (through the smooth SiLU activation) acts as a gate that decides how 
 | MLP | ReLU, 2 matrices, 4× width | SwiGLU, 3 matrices |
 | Biases | Yes | Mostly none |
 
+### Reading a real config file
+
+Every open model ships a `config.json` with its shape. These are the lines worth finding first, from Llama 3 8B ([a public copy by NousResearch](https://huggingface.co/NousResearch/Meta-Llama-3-8B/blob/main/config.json)) and [DeepSeek-V3](https://huggingface.co/deepseek-ai/DeepSeek-V3/raw/52af7fb234cc798f0f08a1f573e315488d77ce66/config.json) (checked 2026-12-30). A dash means the field isn't there:
+
+| Field | What it tells you | Llama / DeepSeek |
+|---|---|---|
+| `num_hidden_layers` | How many blocks | 32 / 61 |
+| `hidden_size` | Width of the residual stream | 4,096 / 7,168 |
+| `num_attention_heads` | Query heads | 32 / 128 |
+| `num_key_value_heads` | Fewer than query heads: GQA. 1: MQA. Same: usually MHA | 8 / 128 |
+| `kv_lora_rank` | Present: MLA, whatever the line above says | – / 512 |
+| `n_routed_experts` | Present: a [mixture of experts](moe.md) | – / 256 |
+| `num_experts_per_tok` | Experts each token uses | – / 8 |
+| `intermediate_size` | MLP width (in DeepSeek-V3, of its few dense layers) | 14,336 / 18,432 |
+
+DeepSeek-V3 is the trap: its KV-head count alone looks like plain multi-head attention. Field names differ between model families, so when one is missing, search the file for "expert", "window" and "rank". A sliding-window field can be present but empty or switched off, so check its value too.
+
 ## Code
 
 [`s2a.transformer`](../src/s2a/transformer.py) is a complete modern transformer forward pass in about 100 lines of NumPy, reusing the RoPE and softmax code from earlier topics. The [transformer block lab](../labs/transformer-block.ipynb) steps through it.
@@ -119,6 +136,7 @@ Where Llama 3 8B's 8.03 billion parameters live (computed by `LLAMA3_8B.param_br
 
 - 2026-11: First version of this page.
 - 2026-12: Added an animated picture of one block and its residual stream.
+- 2026-12: Added how to read a model's `config.json`, with two real ones.
 
 ## Open questions
 

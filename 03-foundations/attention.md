@@ -16,7 +16,7 @@ review_every_days: 180
 
 Attention lets each token build its representation by taking a weighted average of information from other tokens, with weights computed from how well they match. It is the core operation of the transformer. The variants (MHA, MQA, GQA, MLA) mostly trade quality against the memory that inference must keep around: the KV cache.
 
-![Animated: in “The cat sat because it was tired”, the word “it” sends its query to itself and each earlier word. The scores are The 0.18, cat 3.58, sat 1.09, because 0.21, it 1.84. Softmax turns them into shares: 3%, 75%, 6%, 3% and 13%. The new vector for “it” blends the values in those shares, so it is mostly “cat”. The later words, was and tired, are hidden.](images/attention.svg)
+![Animated: in “The cat sat because it was tired”, the word “it” sends its query to itself and each earlier word. The scores are The 0.18, cat 3.58, sat 1.09, because 0.21, it 1.84. Softmax turns them into shares: 3%, 75%, 6%, 3% and 13%. What attention adds to “it” is a blend of the values in those shares, so it is mostly “cat”. The later words, was and tired, are hidden.](images/attention.svg)
 
 *How “it” finds “cat”. The two-number vectors are hand-picked for the example; the scores and shares come from `s2a.attention`. Try other words, or change what “it” looks for, in the [attention widget](https://ankitrgupta1.github.io/silicon-to-agents/widgets/attention.html).*
 

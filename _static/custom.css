@@ -37,6 +37,11 @@ html.dark body { background: #0b1120; }
 /* Mermaid measures its labels before they're placed in the article, so the
    taller text spacing above would push every label out of its box. */
 .article foreignObject p, .article foreignObject li { line-height: inherit; }
+/* Panels inside diagrams are drawn light; in dark mode the pale arrows would
+   vanish on them, so let the page show through. (Their colours are set inline as
+   !important in each diagram, so opacity is what CSS can still change.) */
+html.dark .article svg[id^="mermaid-"] .cluster > rect { fill-opacity: 0.07; stroke-opacity: 0.3; }
+html.dark .article svg[id^="mermaid-"] .cluster-label :is(p, span, div) { color: #cbd5e1 !important; }
 /* Narrow diagrams sit in the middle of the column. */
 .article svg[id^="mermaid-"] { display: block; margin-inline: auto; }
 /* On a phone a wide diagram would shrink until its text can't be read. Keep it
@@ -86,7 +91,7 @@ html.dark .myst-outline { background: rgba(11, 17, 32, 0.95) !important; }
 @media (max-width: 1023px) {
   .myst-outline .myst-outline-list { columns: 2; column-gap: 1rem; font-size: 0.82rem; line-height: 1.35; }
   .myst-outline .myst-outline-item { break-inside: avoid; }
-  .myst-outline .myst-outline-item:not(:has(> a.pl-2)) { display: none; }
+  .myst-outline-list:has(> li:nth-child(n + 2) > a.pl-2) > li:not(:has(> a.pl-2)) { display: none; }
 }
 
 /* ---------- Tables ---------- */

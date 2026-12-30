@@ -68,11 +68,11 @@ A common layout is **TP inside each server and PP (or EP) across servers**. With
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   subgraph NODE["One 8-GPU server (HGX H100 class)"]
-    direction LR
+    direction TB
     subgraph GPUS["8 × H100 · 80 GB HBM each"]
-      direction TB
+      direction LR
       G0["GPU 0"]:::compute
       G1["GPU 1"]:::compute
       G2["GPU 2 … 6"]:::compute

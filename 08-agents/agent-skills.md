@@ -69,7 +69,7 @@ Keep `SKILL.md` under about 500 lines and move detail into `references/`, one le
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}}}%%
-flowchart LR
+flowchart TB
   T1["Tier 1 · at startup<br/>every skill's name + description<br/>≈100 tokens each"]:::compute -->|"task matches a description"| T2["Tier 2 · on match<br/>that skill's whole SKILL.md<br/>< 5,000 tokens recommended"]:::net
   T2 -->|"instructions point to a file"| T3["Tier 3 · as needed<br/>references/, scripts/, assets/<br/>read or run only then"]:::cache
   classDef compute fill:#dbe7ff,stroke:#2f6feb,stroke-width:1px,rx:12,ry:12,color:#0b1f44
