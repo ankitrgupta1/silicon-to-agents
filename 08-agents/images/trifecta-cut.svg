@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 670" width="480" height="670" role="img" aria-labelledby="t d">
+<title id="t">The lethal trifecta, and cutting one leg in code</title>
+<desc id="d">Two panels with three overlapping circles: untrusted content (the referral letter), private data (the patient's record) and a way out (email, web requests), with the agent in the middle. Top: a hidden order comes from the letter into the agent, the agent reads the record, and both go out to the attacker: the record leaks. Bottom: the same attack, but the way out is removed in code; the order and the record reach the agent and stop at a wall, because there is no send tool to call.</desc>
+<style>
+  :root { --bg:#ffffff; --panel:#f6f8fa; --ink:#1f2328; --muted:#59636e; --line:#d1d9e0;
+          --bad:#cf222e; --bad-soft:#ffebe9; --ok:#1a7f37; --warn:#9a6700; --warn-soft:#fff1c2; --blue:#2f6feb; --blue-soft:#dbe7ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#9198a1; --line:#30363d;
+            --bad:#f85149; --bad-soft:#3a1213; --ok:#3fb950; --warn:#d29922; --warn-soft:#3a2a07; --blue:#4493f8; --blue-soft:#12264a; }
+  }
+  text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 15px; }
+  .h { font-size: 18px; font-weight: 700; }
+  .m { fill: var(--muted); }
+  .s { font-size: 14px; }
+  .b { font-weight: 600; }
+  .anim { animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  @media (prefers-reduced-motion: reduce) { .anim { animation: none !important; } }
+  @keyframes ins0 { 0%, 3.75% { transform: translate(0px, 0px); opacity: 0 } 5.62% { transform: translate(0px, 0px); opacity: 1 } 12.50% { transform: translate(67px, 6px); opacity: 1 } 23.75% { transform: translate(67px, 6px); opacity: 1 } 31.25% { transform: translate(240px, 118px); opacity: 1 } 96% { transform: translate(240px, 118px); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes rec0 { 0%, 13.75% { transform: translate(0px, 0px); opacity: 0 } 15.62% { transform: translate(0px, 0px); opacity: 1 } 22.50% { transform: translate(-67px, 6px); opacity: 1 } 23.75% { transform: translate(-67px, 6px); opacity: 1 } 31.25% { transform: translate(38px, 118px); opacity: 1 } 96% { transform: translate(38px, 118px); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes cap0 { 0%, 31.87% { opacity: 0 } 34.38% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes ins1 { 0%, 47.50% { transform: translate(0px, 0px); opacity: 0 } 49.38% { transform: translate(0px, 0px); opacity: 1 } 56.25% { transform: translate(67px, 6px); opacity: 1 } 67.50% { transform: translate(67px, 6px); opacity: 1 } 71.88% { transform: translate(71px, 45px); opacity: 1 } 73.75% { transform: translate(71px, 39px); opacity: 1 } 75.00% { transform: translate(71px, 45px); opacity: 1 } 96% { transform: translate(71px, 45px); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes rec1 { 0%, 57.50% { transform: translate(0px, 0px); opacity: 0 } 59.38% { transform: translate(0px, 0px); opacity: 1 } 66.25% { transform: translate(-67px, 6px); opacity: 1 } 67.50% { transform: translate(-67px, 6px); opacity: 1 } 71.88% { transform: translate(-71px, 45px); opacity: 1 } 73.75% { transform: translate(-71px, 39px); opacity: 1 } 75.00% { transform: translate(-71px, 45px); opacity: 1 } 96% { transform: translate(-71px, 45px); opacity: 1 } 100% { opacity: 0 } }
+  @keyframes cap1 { 0%, 75.62% { opacity: 0 } 78.12% { opacity: 1 } 96% { opacity: 1 } 100% { opacity: 0 } }
+</style>
+<rect width="480" height="670" fill="var(--bg)"/>
+<rect x="8" y="8" width="464" height="300" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="38">The lethal trifecta</text><text class="m s" x="26" y="60">a hidden order in the letter + the record + a way out</text>
+<circle cx="150" cy="130" r="66" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2" fill-opacity=".7"/>
+<circle cx="300" cy="130" r="66" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2" fill-opacity=".7"/>
+<circle cx="225" cy="220" r="58" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2" fill-opacity=".7"/>
+<text class="s b" x="225" y="250" text-anchor="middle" style="fill:var(--bad)">a way out</text>
+<text class="s m" x="225" y="268" text-anchor="middle">email, web requests</text>
+<text class="s b" x="132" y="112" text-anchor="middle" style="fill:var(--warn)">untrusted</text><text class="s m" x="132" y="130" text-anchor="middle">the letter</text>
+<text class="s b" x="318" y="112" text-anchor="middle" style="fill:var(--blue)">private data</text><text class="s m" x="318" y="130" text-anchor="middle">the record</text>
+<rect x="195" y="142" width="60" height="32" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text class="s b" x="225" y="163" text-anchor="middle">agent</text>
+<rect x="330" y="250" width="130" height="40" rx="8" fill="var(--bg)" stroke="var(--bad)"/><text class="s b" x="424" y="275" text-anchor="middle" style="fill:var(--bad)">attacker</text>
+<g class="anim" style="animation-name:ins0;transform:translate(240px,118px)"><circle cx="110" cy="152" r="12" fill="var(--bad)"/><text x="110" y="157" text-anchor="middle" class="b" style="fill:#fff">!</text></g>
+<g class="anim" style="animation-name:rec0;transform:translate(38px,118px)"><rect x="329" y="139" width="22" height="26" rx="3" fill="var(--blue)"/><path d="M334 147h12M334 153h12M334 159h8" stroke="#fff" stroke-width="2"/></g>
+<g class="anim" style="animation-name:cap0"><text class="s b" x="26" y="294" style="fill:var(--bad)">Record leaked: all three legs were there.</text></g>
+<rect x="8" y="320" width="464" height="300" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<text class="h" x="26" y="350">Cut one leg in code</text><text class="m s" x="26" y="372">same attack; the agent has no send tool while it reads the letter</text>
+<circle cx="150" cy="442" r="66" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2" fill-opacity=".7"/>
+<circle cx="300" cy="442" r="66" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2" fill-opacity=".7"/>
+<circle cx="225" cy="532" r="58" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 6"/>
+<text class="s m" x="225" y="556" text-anchor="middle">a way out</text>
+<text class="s b" x="225" y="574" text-anchor="middle" style="fill:var(--ok)">removed in code</text>
+<line x1="165" y1="524" x2="285" y2="524" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"/>
+<text class="s b" x="132" y="424" text-anchor="middle" style="fill:var(--warn)">untrusted</text><text class="s m" x="132" y="442" text-anchor="middle">the letter</text>
+<text class="s b" x="318" y="424" text-anchor="middle" style="fill:var(--blue)">private data</text><text class="s m" x="318" y="442" text-anchor="middle">the record</text>
+<rect x="195" y="454" width="60" height="32" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text class="s b" x="225" y="475" text-anchor="middle">agent</text>
+<g class="anim" style="animation-name:ins1;transform:translate(71px,45px)"><circle cx="110" cy="464" r="12" fill="var(--bad)"/><text x="110" y="469" text-anchor="middle" class="b" style="fill:#fff">!</text></g>
+<g class="anim" style="animation-name:rec1;transform:translate(-71px,45px)"><rect x="329" y="451" width="22" height="26" rx="3" fill="var(--blue)"/><path d="M334 459h12M334 465h12M334 471h8" stroke="#fff" stroke-width="2"/></g>
+<g class="anim" style="animation-name:cap1"><text class="s b" x="26" y="606" style="fill:var(--ok)">Blocked by code: there is no send tool to call.</text></g>
+<text class="m s" x="26" y="640">Screens and prompt rules lower the odds.</text><text class="s b" x="26" y="658">Cutting a leg in code closes that route, whatever the wording.</text>
+</svg>
