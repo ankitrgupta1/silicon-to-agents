@@ -74,6 +74,7 @@ All notable changes to this knowledge base. Releases use calendar versioning (`v
 
 ### Changed
 
+- Layer overview pages rewritten: why the layer matters, what it takes from the layer below and gives to the one above, a reading order with the question each page answers, a self-test, and what isn't covered yet. The cross-cutting page now follows one question (cost, quality, safety, speed) through the stack. Pages and labs in the sidebar are in reading order, and two missing labs (context engineering, evals and LLMOps) are on the site.
 - Thirteen wide diagrams redrawn top to bottom so their text is readable on the page (it was 6.7–9 px), and the pale grey labels on dashed boxes are darker everywhere.
 - [Builder](pathways/builder.md) and [Practitioner](pathways/practitioner.md) paths link to the pages that now exist; only data and scaling laws, post-training and state-space models are still marked planned.
 - AGENTS.md: after fixing what a design reviewer found, the same reviewer checks the fixes before the pull request.

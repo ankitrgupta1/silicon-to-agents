@@ -64,19 +64,6 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      ]
     },
     {
-     "title": "Agent memory across sessions",
-     "url": "memory",
-     "status": "evolving",
-     "level": "intermediate",
-     "reviewed": "2026-12-24",
-     "widgets": [
-      {
-       "name": "Memory notebook",
-       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/memory-notebook.html"
-      }
-     ]
-    },
-    {
      "title": "Agent Skills",
      "url": "agent-skills",
      "status": "evolving",
@@ -86,6 +73,19 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
       {
        "name": "Skill shelf",
        "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/skill-shelf.html"
+      }
+     ]
+    },
+    {
+     "title": "Agent memory across sessions",
+     "url": "memory",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-24",
+     "widgets": [
+      {
+       "name": "Memory notebook",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/memory-notebook.html"
       }
      ]
     },
@@ -126,16 +126,16 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    ],
    "coming": [
     {
-     "title": "Other protocols",
-     "covers": "AGENTS.md (pin spec versions)"
-    },
-    {
      "title": "Agent types",
-     "covers": "Coding, deep research, computer-use and browser, voice"
+     "covers": "Coding, deep research, computer use and voice"
     },
     {
      "title": "Frameworks",
-     "covers": "Patterns first, then frameworks (Agents SDKs, LangGraph, smolagents, others)"
+     "covers": "Patterns first, then the Agents SDKs, LangGraph, smolagents and others"
+    },
+    {
+     "title": "AGENTS.md",
+     "covers": "Telling coding agents how a repository works"
     }
    ]
   },
@@ -201,7 +201,11 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "coming": [
     {
      "title": "Fine-tuning for apps",
-     "covers": "When to fine-tune vs prompt vs retrieve; serving LoRA adapters"
+     "covers": "When to fine-tune, prompt or retrieve; serving LoRA adapters"
+    },
+    {
+     "title": "RAG in depth",
+     "covers": "Vector indexes, query rewriting and measuring answers (the basics are in RAG basics)"
     }
    ]
   },
@@ -240,15 +244,41 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      ]
     },
     {
-     "title": "Inference Cost and Product Decisions",
-     "url": "inference-cost",
+     "title": "Quantization",
+     "url": "quantization",
      "status": "evolving",
-     "level": "intro",
-     "reviewed": "2026-12-15",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
      "widgets": [
       {
-       "name": "Cost per token",
-       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/cost-per-token.html"
+       "name": "Quantization explorer",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html"
+      }
+     ]
+    },
+    {
+     "title": "Speculative Decoding",
+     "url": "speculative-decoding",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-26",
+     "widgets": [
+      {
+       "name": "Speculative decoding",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html"
+      }
+     ]
+    },
+    {
+     "title": "Serving Engines, Orchestration and Benchmarking",
+     "url": "serving-engines",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-07",
+     "widgets": [
+      {
+       "name": "PagedAttention",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html"
       }
      ]
     },
@@ -264,6 +294,14 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
        "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/continuous-batching.html"
       }
      ]
+    },
+    {
+     "title": "Disaggregated Serving",
+     "url": "disaggregation",
+     "status": "evolving",
+     "level": "advanced",
+     "reviewed": "2026-12-25",
+     "widgets": []
     },
     {
      "title": "Running Inference in Production: Autoscaling, Cold Starts and Observability",
@@ -283,62 +321,33 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      ]
     },
     {
+     "title": "Inference Cost and Product Decisions",
+     "url": "inference-cost",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-15",
+     "widgets": [
+      {
+       "name": "Cost per token",
+       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/cost-per-token.html"
+      }
+     ]
+    },
+    {
      "title": "Other Modalities: Vision, Speech, Images and Video",
      "url": "other-modalities",
      "status": "evolving",
      "level": "intermediate",
      "reviewed": "2026-12-15",
      "widgets": []
-    },
-    {
-     "title": "Serving Engines, Orchestration and Benchmarking",
-     "url": "serving-engines",
-     "status": "evolving",
-     "level": "intermediate",
-     "reviewed": "2026-12-07",
-     "widgets": [
-      {
-       "name": "PagedAttention",
-       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/paged-attention.html"
-      }
-     ]
-    },
-    {
-     "title": "Disaggregated Serving",
-     "url": "disaggregation",
-     "status": "evolving",
-     "level": "advanced",
-     "reviewed": "2026-12-25",
-     "widgets": []
-    },
-    {
-     "title": "Speculative Decoding",
-     "url": "speculative-decoding",
-     "status": "evolving",
-     "level": "intermediate",
-     "reviewed": "2026-12-26",
-     "widgets": [
-      {
-       "name": "Speculative decoding",
-       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/speculative-decoding.html"
-      }
-     ]
-    },
-    {
-     "title": "Quantization",
-     "url": "quantization",
-     "status": "evolving",
-     "level": "intermediate",
-     "reviewed": "2026-12-07",
-     "widgets": [
-      {
-       "name": "Quantization explorer",
-       "url": "https://ankitrgupta1.github.io/silicon-to-agents/widgets/quantization.html"
-      }
-     ]
     }
    ],
-   "coming": []
+   "coming": [
+    {
+     "title": "Local engines",
+     "covers": "llama.cpp, Ollama and MLX in depth (running a model on your own machine is introduced in GPU architecture)"
+    }
+   ]
   },
   {
    "id": "05",
@@ -360,30 +369,30 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "coming": [
     {
      "title": "Data",
-     "covers": "Web crawls, deduplication, quality filtering, mixing, synthetic data"
+     "covers": "Web crawls, deduplication, quality filtering, synthetic data"
     },
     {
-     "title": "Pretraining & scaling laws",
-     "covers": "Chinchilla, over-training, μP, LR schedules, stability"
+     "title": "Pretraining and scaling laws",
+     "covers": "Chinchilla, over-training, learning-rate schedules, stability"
     },
     {
      "title": "Post-training",
-     "covers": "SFT, chat templates, LoRA/QLoRA, preference optimization (RLHF, DPO)"
+     "covers": "SFT, chat templates, LoRA and QLoRA, preference optimization (LoRA's maths is in Linear algebra)"
     },
     {
      "title": "RL for reasoning",
-     "covers": "Verifiable rewards, GRPO, reasoning models, reward hacking"
+     "covers": "Verifiable rewards, GRPO, reward hacking"
     },
     {
      "title": "Test-time compute",
-     "covers": "Chain of thought, best-of-N, verifier-guided search, thinking budgets"
+     "covers": "Chain of thought, best-of-N, thinking budgets"
     },
     {
-     "title": "Distillation & merging",
+     "title": "Distillation and merging",
      "covers": "Teaching small models from large ones; combining models"
     },
     {
-     "title": "Alignment & interpretability",
+     "title": "Alignment and interpretability",
      "covers": "Constitutional approaches, refusals, probing, sparse autoencoders"
     }
    ]
@@ -434,15 +443,15 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "coming": [
     {
      "title": "State-space models",
-     "covers": "Mamba, RWKV and other recurrent alternatives in depth (linear attention, Gated DeltaNet and hybrids are in Efficient attention)"
+     "covers": "Mamba, RWKV and other recurrent designs in depth (linear attention and hybrids are in Efficient attention)"
     },
     {
      "title": "Other directions",
-     "covers": "Diffusion LMs, recurrent depth, byte-level models, long context"
+     "covers": "Diffusion language models, recurrent depth, byte-level models"
     },
     {
-     "title": "Multimodal",
-     "covers": "Vision encoders, connectors, native multimodal models"
+     "title": "Multimodal models",
+     "covers": "Native multimodal designs (how vision and speech are served is in Other modalities)"
     }
    ]
   },
@@ -514,27 +523,27 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "coming": [
     {
      "title": "Collectives",
-     "covers": "All-reduce, all-gather, all-to-all; NCCL; ring vs tree"
+     "covers": "All-reduce, all-gather and all-to-all; NCCL; ring against tree"
     },
     {
-     "title": "ZeRO & FSDP",
+     "title": "Data and context parallelism",
+     "covers": "Copies of the model on different data; one long sequence split across GPUs"
+    },
+    {
+     "title": "ZeRO and FSDP",
      "covers": "Sharding optimizer state, gradients and weights"
     },
     {
-     "title": "Memory techniques",
-     "covers": "Activation checkpointing, gradient accumulation, mixed precision, FP8 training"
-    },
-    {
-     "title": "Frameworks",
-     "covers": "Megatron-Core, DeepSpeed, TorchTitan, JAX/MaxText"
+     "title": "Training memory",
+     "covers": "Activation checkpointing, gradient accumulation, mixed precision"
     },
     {
      "title": "Reliability at scale",
-     "covers": "Checkpointing, fault tolerance, loss spikes"
+     "covers": "Checkpointing and recovery (failure rates are in Datacenter physics)"
     },
     {
      "title": "RL infrastructure",
-     "covers": "Separating rollouts from learning; inference engines in the loop"
+     "covers": "Separating rollouts from learning, with inference engines in the loop"
     }
    ]
   },
@@ -557,28 +566,24 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    ],
    "coming": [
     {
-     "title": "CUDA programming model",
-     "covers": "Grids, blocks, threads, memory coalescing, shared memory, occupancy"
+     "title": "CUDA programming in depth",
+     "covers": "Grids, blocks, threads, memory coalescing, occupancy (the basics are in Kernels, fusion and compilers)"
     },
     {
-     "title": "Kernel languages",
-     "covers": "Triton, CUTLASS/CuTe, ThunderKittens, TileLang, ROCm/HIP, Pallas"
+     "title": "Writing a kernel",
+     "covers": "Matrix multiply and attention from scratch in Triton or CUDA"
     },
     {
-     "title": "Key kernels",
-     "covers": "GEMM, softmax, RMSNorm fusion, FlashAttention, MoE grouped GEMM"
+     "title": "Compiler internals",
+     "covers": "XLA, MLIR and what the graph looks like at each stage"
     },
     {
-     "title": "Compilers & graphs",
-     "covers": "`torch.compile`, XLA, MLIR, CUDA graphs, mega-kernels"
-    },
-    {
-     "title": "Profiling",
-     "covers": "Nsight, PyTorch profiler, roofline analysis"
+     "title": "Profiling lab",
+     "covers": "Reading a real Nsight or PyTorch profiler trace"
     },
     {
      "title": "AI-written kernels",
-     "covers": "LLM-driven kernel search and benchmarks"
+     "covers": "Models that search for faster kernels, and how to benchmark them fairly"
     }
    ]
   },
@@ -590,6 +595,22 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "restsOn": "The bottom of the stack: electrons, wires and watts.",
    "url": "hardware",
    "topics": [
+    {
+     "title": "GPU Architecture and Generations",
+     "url": "gpu-architecture",
+     "status": "evolving",
+     "level": "intro",
+     "reviewed": "2026-12-09",
+     "widgets": []
+    },
+    {
+     "title": "High Bandwidth Memory (HBM)",
+     "url": "hbm",
+     "status": "evolving",
+     "level": "intermediate",
+     "reviewed": "2026-12-09",
+     "widgets": []
+    },
     {
      "title": "Interconnects: NVLink, InfiniBand and Ethernet",
      "url": "interconnects",
@@ -605,36 +626,24 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
      "level": "intro",
      "reviewed": "2026-12-14",
      "widgets": []
-    },
-    {
-     "title": "High Bandwidth Memory (HBM)",
-     "url": "hbm",
-     "status": "evolving",
-     "level": "intermediate",
-     "reviewed": "2026-12-09",
-     "widgets": []
-    },
-    {
-     "title": "GPU Architecture and Generations",
-     "url": "gpu-architecture",
-     "status": "evolving",
-     "level": "intro",
-     "reviewed": "2026-12-09",
-     "widgets": []
     }
    ],
    "coming": [
     {
      "title": "Number formats",
-     "covers": "FP32, BF16, FP8, FP4 (NVFP4, MXFP4) and what each costs"
+     "covers": "FP32, BF16, FP8 and FP4 side by side (what they mean for inference is in Quantization)"
     },
     {
      "title": "Current accelerators",
-     "covers": "NVIDIA, AMD Instinct, Google TPUs, Trainium, wafer-scale and inference chips"
+     "covers": "AMD Instinct, Google TPUs, Trainium and wafer-scale chips in depth (a short tour is in GPU architecture)"
+    },
+    {
+     "title": "Other links",
+     "covers": "PCIe, UALink and the TPU interconnect"
     },
     {
      "title": "Hardware cards",
-     "covers": "Versioned, sourced spec sheets used by the calculators"
+     "covers": "Versioned, sourced spec sheets that the calculators can read"
     }
    ]
   }
@@ -684,11 +693,11 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "coming": [
     {
      "title": "Optimization",
-     "covers": "SGD, momentum, Adam/AdamW, learning-rate schedules"
+     "covers": "SGD, momentum, Adam and AdamW, learning-rate schedules (AdamW in brief is in Train a tiny GPT)"
     },
     {
      "title": "ML basics",
-     "covers": "MLPs, overfitting, regularization, train/val/test splits"
+     "covers": "MLPs, overfitting, regularization, train, validation and test splits"
     }
    ]
   },
@@ -702,20 +711,12 @@ Each layer builds on the one below, from the silicon at the bottom to the agents
    "topics": [],
    "coming": [
     {
-     "title": "Evals",
-     "covers": "Benchmark design, contamination, LLM-as-judge, significance, eval harnesses"
+     "title": "Benchmarks",
+     "covers": "How public benchmarks are built, contamination, reading a leaderboard"
     },
     {
-     "title": "Safety & security",
-     "covers": "Alignment concepts, red-teaming, jailbreaks, supply chain"
-    },
-    {
-     "title": "Cost & economics",
-     "covers": "Dollars per token across hardware; build vs buy"
-    },
-    {
-     "title": "Multimodal & on-device",
-     "covers": "Vision and audio across the stack; running models locally"
+     "title": "Model safety",
+     "covers": "Alignment, red-teaming, jailbreaks, supply chain"
     }
    ]
   }
